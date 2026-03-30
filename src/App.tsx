@@ -12,6 +12,7 @@ import Profile from "./pages/Profile";
 import ProductForm from "./pages/ProductForm";
 import ProductList from "./pages/ProductList";
 import Shop from "./pages/Shop";
+import Orders from "./pages/Orders";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
