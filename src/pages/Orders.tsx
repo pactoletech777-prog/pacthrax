@@ -4,7 +4,7 @@ import { useMyOrders } from '@/hooks/useOrders';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatPrice } from '@/lib/image-utils';
-import { ArrowLeft, Package, Clock, CheckCircle2, Truck } from 'lucide-react';
+import { ArrowLeft, Package, Clock, CheckCircle2, Truck, Download } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
