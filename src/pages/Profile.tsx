@@ -1,0 +1,166 @@
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useProfile, useUpdateProfile } from '@/hooks/useProfile';
+import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Skeleton } from '@/components/ui/skeleton';
+import { compressImage, slugify } from '@/lib/image-utils';
+import { toast } from 'sonner';
+import { ArrowLeft, Camera, Save, Copy, Share2 } from 'lucide-react';
+
+const CATEGORIES = [
+  'Coiffure & Beauté', 'Vêtements & Mode', 'Alimentation',
+  'Électronique', 'Services', 'Artisanat', 'Autre'
+];
+
+export default function Profile() {
+  const navigate = useNavigate();
+  const { data: profile, isLoading } = useProfile();
+  const updateProfile = useUpdateProfile();
+  const { user } = useAuth();
+
+  const [businessName, setBusinessName] = useState('');
+  const [whatsapp, setWhatsapp] = useState('');
+  const [description, setDescription] = useState('');
+  const [category, setCategory] = useState('');
+  const [logoUrl, setLogoUrl] = useState('');
+  const [uploading, setUploading] = useState(false);
+
+  useEffect(() => {
+    if (profile) {
+      setBusinessName(profile.business_name);
+      setWhatsapp(profile.whatsapp_number);
+      setDescription(profile.description ?? '');
+      setCategory(profile.category ?? '');
+      setLogoUrl(profile.logo_url ?? '');
+    }
+  }, [profile]);
+
+  const uploadLogo = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user) return;
+    setUploading(true);
+    try {
+      const compressed = await compressImage(file, 400);
+      const path = `${user.id}/logo.webp`;
+      const { error } = await supabase.storage.from('seller-logos').upload(path, compressed, { upsert: true, contentType: 'image/webp' });
+      if (error) throw error;
+      const { data: { publicUrl } } = supabase.storage.from('seller-logos').getPublicUrl(path);
+      setLogoUrl(publicUrl);
+      toast.success('Logo mis à jour !');
+    } catch {
+      toast.error('Erreur upload');
+    }
+    setUploading(false);
+  };
+
+  const handleSave = () => {
+    const slug = slugify(businessName);
+    updateProfile.mutate(
+      { business_name: businessName, whatsapp_number: whatsapp, description, category, logo_url: logoUrl, slug },
+      {
+        onSuccess: () => toast.success('Profil mis à jour !'),
+        onError: () => toast.error('Erreur'),
+      }
+    );
+  };
+
+  const copyLink = () => {
+    if (!profile?.slug) return;
+    const url = `${window.location.origin}/shop/${profile.slug}`;
+    navigator.clipboard.writeText(url);
+    toast.success('Lien copié !');
+  };
+
+  if (isLoading) {
+    return <div className="min-h-screen bg-background p-6 space-y-4">
+      <Skeleton className="h-8 w-32" />
+      <Skeleton className="h-24 w-24 rounded-full mx-auto" />
+      <Skeleton className="h-12 w-full" />
+    </div>;
+  }
+
+  return (
+    <div className="min-h-screen bg-background pb-8">
+      <div className="flex items-center gap-3 px-6 py-4">
+        <button onClick={() => navigate('/dashboard')} className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+          <ArrowLeft className="w-5 h-5" />
+        </button>
+        <h1 className="text-xl font-bold text-foreground">Mon profil</h1>
+      </div>
+
+      <div className="px-6 space-y-6">
+        {/* Logo */}
+        <div className="flex flex-col items-center gap-3">
+          <div className="relative">
+            {logoUrl ? (
+              <img src={logoUrl} alt="Logo" className="w-24 h-24 rounded-full object-cover border-4 border-primary/20" />
+            ) : (
+              <div className="w-24 h-24 rounded-full bg-muted flex items-center justify-center border-4 border-primary/20">
+                <Camera className="w-8 h-8 text-muted-foreground" />
+              </div>
+            )}
+            <label className="absolute bottom-0 right-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center cursor-pointer">
+              <Camera className="w-4 h-4 text-primary-foreground" />
+              <input type="file" accept="image/*" className="hidden" onChange={uploadLogo} disabled={uploading} />
+            </label>
+          </div>
+        </div>
+
+        {/* Link */}
+        {profile?.slug && (
+          <div className="flex items-center gap-2 bg-muted rounded-xl p-3">
+            <p className="flex-1 text-sm text-foreground truncate">
+              paylink.app/<span className="font-semibold text-primary">{profile.slug}</span>
+            </p>
+            <button onClick={copyLink} className="text-primary">
+              <Copy className="w-5 h-5" />
+            </button>
+          </div>
+        )}
+
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Nom du business</label>
+            <Input value={businessName} onChange={(e) => setBusinessName(e.target.value)} className="h-14 rounded-xl text-lg" maxLength={50} />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-medium">WhatsApp</label>
+            <Input type="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} className="h-14 rounded-xl text-lg" />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Description</label>
+            <Textarea value={description} onChange={(e) => setDescription(e.target.value)} className="rounded-xl" rows={3} maxLength={200} placeholder="Décris ton activité en quelques mots..." />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Catégorie</label>
+            <div className="flex flex-wrap gap-2">
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setCategory(cat)}
+                  className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                    category === cat ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <Button onClick={handleSave} disabled={updateProfile.isPending} className="w-full h-14 rounded-xl text-lg gap-2" size="lg">
+          <Save className="w-5 h-5" />
+          {updateProfile.isPending ? 'Sauvegarde...' : 'Sauvegarder'}
+        </Button>
+      </div>
+    </div>
+  );
+}

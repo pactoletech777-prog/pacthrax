@@ -1,16 +1,61 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { Button } from '@/components/ui/button';
+import { ShoppingBag, ArrowRight, Zap, Share2, BarChart3 } from 'lucide-react';
+import { useEffect } from 'react';
 
-// IMPORTANT: Fully REPLACE this with your own code
-const PlaceholderIndex = () => {
-  // PLACEHOLDER: Replace this entire return statement with the user's app.
-  // The inline background color is intentionally not part of the design system.
+export default function Index() {
+  const navigate = useNavigate();
+  const { user, loading } = useAuth();
+
+  useEffect(() => {
+    if (!loading && user) navigate('/dashboard');
+  }, [user, loading, navigate]);
+
+  const features = [
+    { icon: Zap, title: 'Boutique en 2 min', desc: 'Ajoute tes produits et partage ton lien' },
+    { icon: Share2, title: 'Vends via WhatsApp', desc: 'Tes clients commandent en un clic' },
+    { icon: BarChart3, title: 'Suis tes ventes', desc: 'Tableau de bord simple et clair' },
+  ];
+
   return (
-    <div className="flex min-h-screen items-center justify-center" style={{ backgroundColor: '#fcfbf8' }}>
-      <img data-lovable-blank-page-placeholder="REMOVE_THIS" src="/placeholder.svg" alt="Your app will live here!" />
+    <div className="min-h-screen bg-background flex flex-col">
+      {/* Hero */}
+      <div className="bg-primary px-6 pt-12 pb-16 rounded-b-[2.5rem] text-center">
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary-foreground/20 mb-6">
+          <ShoppingBag className="w-8 h-8 text-primary-foreground" />
+        </div>
+        <h1 className="text-3xl font-bold text-primary-foreground mb-3">PayLink</h1>
+        <p className="text-primary-foreground/80 text-lg max-w-xs mx-auto leading-relaxed">
+          Crée ta boutique en ligne et vends via WhatsApp en 2 minutes
+        </p>
+      </div>
+
+      {/* Features */}
+      <div className="px-6 -mt-6 space-y-3 flex-1">
+        {features.map(({ icon: Icon, title, desc }) => (
+          <div key={title} className="flex items-start gap-4 bg-card rounded-2xl p-4 shadow-sm border">
+            <div className="w-12 h-12 rounded-xl bg-accent/20 flex items-center justify-center flex-shrink-0">
+              <Icon className="w-6 h-6 text-accent" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-foreground">{title}</h3>
+              <p className="text-sm text-muted-foreground">{desc}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* CTA */}
+      <div className="px-6 py-8 space-y-3">
+        <Button onClick={() => navigate('/login')} className="w-full h-14 text-lg rounded-xl gap-2" size="lg">
+          Créer ma boutique gratuite
+          <ArrowRight className="w-5 h-5" />
+        </Button>
+        <p className="text-center text-xs text-muted-foreground">
+          Gratuit • Sans carte bancaire • Prêt en 2 min
+        </p>
+      </div>
     </div>
   );
-};
-
-const Index = PlaceholderIndex;
-
-export default Index;
+}
