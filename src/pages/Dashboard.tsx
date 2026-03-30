@@ -1,0 +1,185 @@
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { useProfile } from '@/hooks/useProfile';
+import { useMyProducts } from '@/hooks/useProducts';
+import { useMyOrders } from '@/hooks/useOrders';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { formatPrice } from '@/lib/image-utils';
+import {
+  Plus, Eye, Share2, ShoppingBag, Package, TrendingUp,
+  LogOut, User, ChevronRight
+} from 'lucide-react';
+import { toast } from 'sonner';
+import { useEffect } from 'react';
+
+export default function Dashboard() {
+  const navigate = useNavigate();
+  const { user, signOut } = useAuth();
+  const { data: profile, isLoading: profileLoading } = useProfile();
+  const { data: products, isLoading: productsLoading } = useMyProducts();
+  const { data: orders } = useMyOrders();
+
+  useEffect(() => {
+    if (profile && !profile.business_name) {
+      navigate('/setup');
+    }
+  }, [profile, navigate]);
+
+  const totalOrders = orders?.length ?? 0;
+  const totalRevenue = orders?.reduce((sum, o: any) => sum + (o.products?.price ?? 0), 0) ?? 0;
+
+  const shareLink = () => {
+    if (!profile?.slug) return;
+    const url = `${window.location.origin}/shop/${profile.slug}`;
+    if (navigator.share) {
+      navigator.share({ title: profile.business_name, url });
+    } else {
+      navigator.clipboard.writeText(url);
+      toast.success('Lien copié !');
+    }
+  };
+
+  if (profileLoading) {
+    return (
+      <div className="min-h-screen bg-background p-6 space-y-4">
+        <Skeleton className="h-10 w-48" />
+        <Skeleton className="h-32 w-full rounded-xl" />
+        <Skeleton className="h-32 w-full rounded-xl" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background pb-6">
+      {/* Header */}
+      <div className="bg-primary px-6 pt-8 pb-12 rounded-b-3xl">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <p className="text-primary-foreground/70 text-sm">Bienvenue 👋</p>
+            <h1 className="text-xl font-bold text-primary-foreground">
+              {profile?.business_name || 'Ma boutique'}
+            </h1>
+          </div>
+          <div className="flex gap-2">
+            <button onClick={() => navigate('/profile')} className="w-10 h-10 rounded-full bg-primary-foreground/20 flex items-center justify-center">
+              <User className="w-5 h-5 text-primary-foreground" />
+            </button>
+            <button onClick={signOut} className="w-10 h-10 rounded-full bg-primary-foreground/20 flex items-center justify-center">
+              <LogOut className="w-5 h-5 text-primary-foreground" />
+            </button>
+          </div>
+        </div>
+
+        {/* Stats */}
+        <div className="grid grid-cols-2 gap-3">
+          <Card className="bg-primary-foreground/15 border-0">
+            <CardContent className="p-4">
+              <ShoppingBag className="w-6 h-6 text-accent mb-2" />
+              <p className="text-2xl font-bold text-primary-foreground">{totalOrders}</p>
+              <p className="text-xs text-primary-foreground/70">Commandes</p>
+            </CardContent>
+          </Card>
+          <Card className="bg-primary-foreground/15 border-0">
+            <CardContent className="p-4">
+              <TrendingUp className="w-6 h-6 text-accent mb-2" />
+              <p className="text-2xl font-bold text-primary-foreground">{formatPrice(totalRevenue)}</p>
+              <p className="text-xs text-primary-foreground/70">Revenus estimés</p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      {/* Actions */}
+      <div className="px-6 -mt-4 space-y-4">
+        <div className="grid grid-cols-3 gap-3">
+          <Button onClick={() => navigate('/products/new')} className="h-20 flex-col gap-1 rounded-xl" variant="default">
+            <Plus className="w-6 h-6" />
+            <span className="text-xs">Ajouter</span>
+          </Button>
+          <Button onClick={() => profile?.slug && navigate(`/shop/${profile.slug}`)} className="h-20 flex-col gap-1 rounded-xl" variant="outline">
+            <Eye className="w-6 h-6" />
+            <span className="text-xs">Ma boutique</span>
+          </Button>
+          <Button onClick={shareLink} className="h-20 flex-col gap-1 rounded-xl bg-accent text-accent-foreground hover:bg-accent/90">
+            <Share2 className="w-6 h-6" />
+            <span className="text-xs">Partager</span>
+          </Button>
+        </div>
+
+        {/* Products */}
+        <div>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-lg font-semibold text-foreground">Mes produits</h2>
+            <button onClick={() => navigate('/products')} className="text-sm text-primary flex items-center gap-1">
+              Tout voir <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          {productsLoading ? (
+            <div className="space-y-3">
+              {[1, 2].map((i) => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}
+            </div>
+          ) : !products?.length ? (
+            <Card className="border-dashed">
+              <CardContent className="p-8 text-center">
+                <Package className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+                <p className="text-muted-foreground font-medium">Aucun produit</p>
+                <p className="text-sm text-muted-foreground mb-4">Ajoute ton premier produit !</p>
+                <Button onClick={() => navigate('/products/new')} className="rounded-xl">
+                  <Plus className="w-4 h-4 mr-2" /> Ajouter un produit
+                </Button>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="space-y-3">
+              {products.slice(0, 5).map((product) => (
+                <Card key={product.id} className="overflow-hidden cursor-pointer hover:shadow-md transition-shadow" onClick={() => navigate(`/products/edit/${product.id}`)}>
+                  <CardContent className="p-3 flex items-center gap-3">
+                    {product.image_url ? (
+                      <img src={product.image_url} alt={product.name} className="w-14 h-14 rounded-lg object-cover" loading="lazy" />
+                    ) : (
+                      <div className="w-14 h-14 rounded-lg bg-muted flex items-center justify-center">
+                        <Package className="w-6 h-6 text-muted-foreground" />
+                      </div>
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-foreground truncate">{product.name}</p>
+                      <p className="text-sm font-semibold text-primary">{formatPrice(product.price)}</p>
+                    </div>
+                    <ChevronRight className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Recent orders */}
+        {orders && orders.length > 0 && (
+          <div>
+            <h2 className="text-lg font-semibold text-foreground mb-3">Commandes récentes</h2>
+            <div className="space-y-2">
+              {orders.slice(0, 5).map((order: any) => (
+                <Card key={order.id}>
+                  <CardContent className="p-3 flex items-center justify-between">
+                    <div>
+                      <p className="font-medium text-foreground text-sm">{order.products?.name ?? 'Produit'}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {new Date(order.created_at).toLocaleDateString('fr-FR')}
+                      </p>
+                    </div>
+                    <span className="text-sm font-semibold text-primary">
+                      {formatPrice(order.products?.price ?? 0)}
+                    </span>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,108 @@
+import { useParams } from 'react-router-dom';
+import { useProfileBySlug } from '@/hooks/useProfile';
+import { useSellerProducts } from '@/hooks/useProducts';
+import { useTrackOrder } from '@/hooks/useOrders';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Card, CardContent } from '@/components/ui/card';
+import { formatPrice, buildWhatsAppUrl } from '@/lib/image-utils';
+import { ShoppingBag, MessageCircle, Store } from 'lucide-react';
+
+export default function Shop() {
+  const { slug } = useParams();
+  const { data: profile, isLoading: profileLoading, error: profileError } = useProfileBySlug(slug);
+  const { data: products, isLoading: productsLoading } = useSellerProducts(profile?.user_id);
+  const trackOrder = useTrackOrder();
+
+  const handleOrder = (productId: string, productName: string, price: number) => {
+    if (!profile) return;
+    // Track the click
+    trackOrder.mutate({ seller_id: profile.user_id, product_id: productId });
+    // Open WhatsApp
+    const url = buildWhatsAppUrl(profile.whatsapp_number, productName, price, profile.business_name);
+    window.open(url, '_blank');
+  };
+
+  if (profileLoading) {
+    return (
+      <div className="min-h-screen bg-background p-6 space-y-4">
+        <Skeleton className="h-20 w-20 rounded-full mx-auto" />
+        <Skeleton className="h-6 w-48 mx-auto" />
+        <Skeleton className="h-40 w-full rounded-xl" />
+        <Skeleton className="h-40 w-full rounded-xl" />
+      </div>
+    );
+  }
+
+  if (profileError || !profile) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 text-center">
+        <Store className="w-16 h-16 text-muted-foreground mb-4" />
+        <h1 className="text-xl font-bold text-foreground mb-2">Boutique introuvable</h1>
+        <p className="text-muted-foreground">Ce lien ne correspond à aucune boutique.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background pb-8">
+      {/* Header */}
+      <div className="bg-primary px-6 pt-8 pb-10 rounded-b-3xl text-center">
+        {profile.logo_url ? (
+          <img src={profile.logo_url} alt={profile.business_name} className="w-20 h-20 rounded-full object-cover mx-auto border-4 border-primary-foreground/30 mb-3" loading="lazy" />
+        ) : (
+          <div className="w-20 h-20 rounded-full bg-primary-foreground/20 flex items-center justify-center mx-auto mb-3">
+            <ShoppingBag className="w-10 h-10 text-primary-foreground" />
+          </div>
+        )}
+        <h1 className="text-2xl font-bold text-primary-foreground">{profile.business_name}</h1>
+        {profile.description && (
+          <p className="text-primary-foreground/80 text-sm mt-1 max-w-xs mx-auto">{profile.description}</p>
+        )}
+        {profile.category && (
+          <span className="inline-block mt-2 px-3 py-1 rounded-full text-xs bg-primary-foreground/20 text-primary-foreground">
+            {profile.category}
+          </span>
+        )}
+      </div>
+
+      {/* Products */}
+      <div className="px-4 -mt-4">
+        {productsLoading ? (
+          <div className="grid grid-cols-2 gap-3">
+            {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-56 rounded-2xl" />)}
+          </div>
+        ) : !products?.length ? (
+          <div className="text-center py-16">
+            <ShoppingBag className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+            <p className="text-muted-foreground">Aucun produit pour le moment</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-3">
+            {products.map((product) => (
+              <Card key={product.id} className="overflow-hidden rounded-2xl border-0 shadow-md">
+                {product.image_url ? (
+                  <img src={product.image_url} alt={product.name} className="w-full h-36 object-cover" loading="lazy" />
+                ) : (
+                  <div className="w-full h-36 bg-muted flex items-center justify-center">
+                    <ShoppingBag className="w-10 h-10 text-muted-foreground" />
+                  </div>
+                )}
+                <CardContent className="p-3 space-y-2">
+                  <p className="font-semibold text-foreground text-sm leading-tight truncate">{product.name}</p>
+                  <p className="text-primary font-bold text-sm">{formatPrice(product.price)}</p>
+                  <button
+                    onClick={() => handleOrder(product.id, product.name, product.price)}
+                    className="w-full flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-xl py-2.5 text-sm font-semibold transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    Commander
+                  </button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

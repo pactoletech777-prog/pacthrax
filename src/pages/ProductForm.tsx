@@ -1,0 +1,185 @@
+import { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { useAddProduct, useUpdateProduct, useDeleteProduct, useMyProducts } from '@/hooks/useProducts';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { compressImage } from '@/lib/image-utils';
+import { toast } from 'sonner';
+import { ArrowLeft, Camera, Trash2, Save } from 'lucide-react';
+
+export default function ProductForm() {
+  const { id } = useParams();
+  const isEdit = !!id;
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { data: products } = useMyProducts();
+  const addProduct = useAddProduct();
+  const updateProduct = useUpdateProduct();
+  const deleteProduct = useDeleteProduct();
+
+  const [name, setName] = useState('');
+  const [price, setPrice] = useState('');
+  const [description, setDescription] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
+  const [uploading, setUploading] = useState(false);
+
+  useEffect(() => {
+    if (isEdit && products) {
+      const p = products.find((p) => p.id === id);
+      if (p) {
+        setName(p.name);
+        setPrice(String(p.price));
+        setDescription(p.description ?? '');
+        setImageUrl(p.image_url ?? '');
+      }
+    }
+  }, [isEdit, id, products]);
+
+  const uploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user) return;
+    setUploading(true);
+    try {
+      const compressed = await compressImage(file);
+      const path = `${user.id}/${Date.now()}.webp`;
+      const { error } = await supabase.storage.from('product-images').upload(path, compressed, { contentType: 'image/webp' });
+      if (error) throw error;
+      const { data: { publicUrl } } = supabase.storage.from('product-images').getPublicUrl(path);
+      setImageUrl(publicUrl);
+    } catch {
+      toast.error('Erreur upload image');
+    }
+    setUploading(false);
+  };
+
+  const handleSubmit = () => {
+    if (!name.trim() || !price) {
+      toast.error('Nom et prix sont obligatoires');
+      return;
+    }
+    const priceNum = parseInt(price, 10);
+    if (isNaN(priceNum) || priceNum < 0) {
+      toast.error('Prix invalide');
+      return;
+    }
+
+    if (isEdit) {
+      updateProduct.mutate(
+        { id, name, price: priceNum, description, image_url: imageUrl },
+        {
+          onSuccess: () => { toast.success('Produit mis à jour !'); navigate('/dashboard'); },
+          onError: () => toast.error('Erreur'),
+        }
+      );
+    } else {
+      addProduct.mutate(
+        { seller_id: user!.id, name, price: priceNum, description, image_url: imageUrl },
+        {
+          onSuccess: () => { toast.success('Produit ajouté ! 🎉'); navigate('/dashboard'); },
+          onError: () => toast.error('Erreur'),
+        }
+      );
+    }
+  };
+
+  const handleDelete = () => {
+    if (!id) return;
+    if (confirm('Supprimer ce produit ?')) {
+      deleteProduct.mutate(id, {
+        onSuccess: () => { toast.success('Produit supprimé'); navigate('/dashboard'); },
+      });
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-background pb-8">
+      <div className="flex items-center gap-3 px-6 py-4">
+        <button onClick={() => navigate(-1)} className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+          <ArrowLeft className="w-5 h-5" />
+        </button>
+        <h1 className="text-xl font-bold text-foreground">
+          {isEdit ? 'Modifier le produit' : 'Nouveau produit'}
+        </h1>
+      </div>
+
+      <div className="px-6 space-y-6">
+        {/* Photo */}
+        <label className="block cursor-pointer">
+          {imageUrl ? (
+            <img src={imageUrl} alt="Produit" className="w-full h-48 rounded-2xl object-cover" />
+          ) : (
+            <div className="w-full h-48 rounded-2xl bg-muted flex flex-col items-center justify-center gap-2 border-2 border-dashed border-border">
+              <Camera className="w-10 h-10 text-muted-foreground" />
+              <p className="text-sm text-muted-foreground">
+                {uploading ? 'Upload...' : 'Ajouter une photo'}
+              </p>
+            </div>
+          )}
+          <input type="file" accept="image/*" className="hidden" onChange={uploadImage} disabled={uploading} />
+        </label>
+
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Nom du produit *</label>
+            <Input
+              placeholder="Ex: Tresse africaine"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="h-14 rounded-xl text-lg"
+              maxLength={80}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Prix (FCFA) *</label>
+            <Input
+              type="number"
+              inputMode="numeric"
+              placeholder="5000"
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              className="h-14 rounded-xl text-lg"
+              min="0"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Description (optionnel)</label>
+            <Textarea
+              placeholder="Décris ton produit..."
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="rounded-xl"
+              rows={3}
+              maxLength={300}
+            />
+          </div>
+        </div>
+
+        <Button
+          onClick={handleSubmit}
+          disabled={addProduct.isPending || updateProduct.isPending}
+          className="w-full h-14 rounded-xl text-lg gap-2"
+          size="lg"
+        >
+          <Save className="w-5 h-5" />
+          {isEdit ? 'Mettre à jour' : 'Ajouter le produit'}
+        </Button>
+
+        {isEdit && (
+          <Button
+            onClick={handleDelete}
+            variant="destructive"
+            className="w-full h-14 rounded-xl text-lg gap-2"
+            size="lg"
+          >
+            <Trash2 className="w-5 h-5" /> Supprimer
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
