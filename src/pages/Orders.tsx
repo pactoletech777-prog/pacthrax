@@ -46,6 +46,26 @@ export default function Orders() {
     return null;
   };
 
+  const exportCSV = () => {
+    if (!orders?.length) return;
+    const header = 'Date,Produit,Prix (FCFA),Statut\n';
+    const rows = orders.map((o: any) => {
+      const date = new Date(o.created_at).toLocaleDateString('fr-FR');
+      const name = (o.products?.name ?? 'Produit').replace(/,/g, ' ');
+      const price = o.products?.price ?? 0;
+      const status = STATUS_CONFIG[o.status]?.label ?? o.status;
+      return `${date},${name},${price},${status}`;
+    }).join('\n');
+    const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `commandes-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success('Export téléchargé !');
+  };
+
   return (
     <div className="min-h-screen bg-background pb-8">
       <div className="flex items-center gap-3 px-6 py-4">
