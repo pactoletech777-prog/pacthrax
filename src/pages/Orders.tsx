@@ -1,0 +1,137 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useMyOrders } from '@/hooks/useOrders';
+import { Card, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { formatPrice } from '@/lib/image-utils';
+import { ArrowLeft, Package, Clock, CheckCircle2, Truck } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+
+const STATUSES = [
+  { value: 'all', label: 'Tout', icon: Package },
+  { value: 'pending', label: 'En attente', icon: Clock },
+  { value: 'confirmed', label: 'Confirmée', icon: CheckCircle2 },
+  { value: 'delivered', label: 'Livrée', icon: Truck },
+] as const;
+
+const STATUS_CONFIG: Record<string, { label: string; color: string; icon: typeof Clock }> = {
+  pending: { label: 'En attente', color: 'bg-amber-100 text-amber-800', icon: Clock },
+  confirmed: { label: 'Confirmée', color: 'bg-blue-100 text-blue-800', icon: CheckCircle2 },
+  delivered: { label: 'Livrée', color: 'bg-emerald-100 text-emerald-800', icon: Truck },
+};
+
+export default function Orders() {
+  const navigate = useNavigate();
+  const { data: orders, isLoading } = useMyOrders();
+  const [filter, setFilter] = useState('all');
+  const qc = useQueryClient();
+
+  const filtered = filter === 'all' ? orders : orders?.filter((o: any) => o.status === filter);
+
+  const updateStatus = async (orderId: string, newStatus: string) => {
+    const { error } = await supabase.from('orders').update({ status: newStatus }).eq('id', orderId);
+    if (error) {
+      toast.error('Erreur de mise à jour');
+    } else {
+      toast.success(`Commande ${STATUS_CONFIG[newStatus]?.label.toLowerCase()}`);
+      qc.invalidateQueries({ queryKey: ['orders'] });
+    }
+  };
+
+  const nextStatus = (current: string) => {
+    if (current === 'pending') return 'confirmed';
+    if (current === 'confirmed') return 'delivered';
+    return null;
+  };
+
+  return (
+    <div className="min-h-screen bg-background pb-8">
+      <div className="flex items-center gap-3 px-6 py-4">
+        <button onClick={() => navigate('/dashboard')} className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+          <ArrowLeft className="w-5 h-5" />
+        </button>
+        <h1 className="text-xl font-bold text-foreground">Commandes</h1>
+        {orders && <span className="ml-auto text-sm text-muted-foreground">{orders.length} total</span>}
+      </div>
+
+      {/* Filters */}
+      <div className="px-6 mb-4">
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {STATUSES.map(({ value, label, icon: Icon }) => (
+            <button
+              key={value}
+              onClick={() => setFilter(value)}
+              className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+                filter === value ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="px-6 space-y-3">
+        {isLoading ? (
+          [1, 2, 3].map((i) => <Skeleton key={i} className="h-24 w-full rounded-xl" />)
+        ) : !filtered?.length ? (
+          <div className="text-center py-16">
+            <Package className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+            <p className="text-lg font-medium text-muted-foreground">Aucune commande</p>
+            <p className="text-sm text-muted-foreground">
+              {filter !== 'all' ? 'Aucune commande avec ce statut' : 'Les commandes apparaîtront ici'}
+            </p>
+          </div>
+        ) : (
+          filtered.map((order: any) => {
+            const config = STATUS_CONFIG[order.status] || STATUS_CONFIG.pending;
+            const StatusIcon = config.icon;
+            const next = nextStatus(order.status);
+
+            return (
+              <Card key={order.id} className="overflow-hidden rounded-2xl">
+                <CardContent className="p-4 space-y-3">
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center gap-3">
+                      {order.products?.image_url ? (
+                        <img src={order.products.image_url} alt="" className="w-12 h-12 rounded-xl object-cover" loading="lazy" />
+                      ) : (
+                        <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center">
+                          <Package className="w-5 h-5 text-muted-foreground" />
+                        </div>
+                      )}
+                      <div>
+                        <p className="font-semibold text-foreground text-sm">{order.products?.name ?? 'Produit'}</p>
+                        <p className="text-primary font-bold text-sm">{formatPrice(order.products?.price ?? 0)}</p>
+                      </div>
+                    </div>
+                    <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${config.color}`}>
+                      <StatusIcon className="w-3 h-3" />
+                      {config.label}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between text-xs text-muted-foreground">
+                    <span>{new Date(order.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+                  </div>
+
+                  {next && (
+                    <button
+                      onClick={() => updateStatus(order.id, next)}
+                      className="w-full py-2.5 rounded-xl text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                    >
+                      Marquer comme {STATUS_CONFIG[next].label.toLowerCase()}
+                    </button>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+}
