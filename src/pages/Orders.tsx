@@ -4,7 +4,7 @@ import { useMyOrders } from '@/hooks/useOrders';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatPrice } from '@/lib/image-utils';
-import { ArrowLeft, Package, Clock, CheckCircle2, Truck } from 'lucide-react';
+import { ArrowLeft, Package, Clock, CheckCircle2, Truck, Download } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -46,6 +46,26 @@ export default function Orders() {
     return null;
   };
 
+  const exportCSV = () => {
+    if (!orders?.length) return;
+    const header = 'Date,Produit,Prix (FCFA),Statut\n';
+    const rows = orders.map((o: any) => {
+      const date = new Date(o.created_at).toLocaleDateString('fr-FR');
+      const name = (o.products?.name ?? 'Produit').replace(/,/g, ' ');
+      const price = o.products?.price ?? 0;
+      const status = STATUS_CONFIG[o.status]?.label ?? o.status;
+      return `${date},${name},${price},${status}`;
+    }).join('\n');
+    const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `commandes-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success('Export téléchargé !');
+  };
+
   return (
     <div className="min-h-screen bg-background pb-8">
       <div className="flex items-center gap-3 px-6 py-4">
@@ -53,7 +73,11 @@ export default function Orders() {
           <ArrowLeft className="w-5 h-5" />
         </button>
         <h1 className="text-xl font-bold text-foreground">Commandes</h1>
-        {orders && <span className="ml-auto text-sm text-muted-foreground">{orders.length} total</span>}
+        {orders && orders.length > 0 && (
+          <button onClick={exportCSV} className="ml-auto w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+            <Download className="w-5 h-5 text-foreground" />
+          </button>
+        )}
       </div>
 
       {/* Filters */}
