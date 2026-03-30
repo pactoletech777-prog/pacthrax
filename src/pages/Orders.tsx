@@ -73,7 +73,11 @@ export default function Orders() {
           <ArrowLeft className="w-5 h-5" />
         </button>
         <h1 className="text-xl font-bold text-foreground">Commandes</h1>
-        {orders && <span className="ml-auto text-sm text-muted-foreground">{orders.length} total</span>}
+        {orders && orders.length > 0 && (
+          <button onClick={exportCSV} className="ml-auto w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+            <Download className="w-5 h-5 text-foreground" />
+          </button>
+        )}
       </div>
 
       {/* Filters */}
