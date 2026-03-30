@@ -1,0 +1,1 @@
+CREATE POLICY "Sellers can update their own orders" ON public.orders FOR UPDATE USING (auth.uid() = seller_id);
