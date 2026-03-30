@@ -93,10 +93,14 @@ export default function Dashboard() {
 
       {/* Actions */}
       <div className="px-6 -mt-4 space-y-4">
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 gap-3">
           <Button onClick={() => navigate('/products/new')} className="h-20 flex-col gap-1 rounded-xl" variant="default">
             <Plus className="w-6 h-6" />
             <span className="text-xs">Ajouter</span>
+          </Button>
+          <Button onClick={() => navigate('/orders')} className="h-20 flex-col gap-1 rounded-xl" variant="outline">
+            <ClipboardList className="w-6 h-6" />
+            <span className="text-xs">Commandes</span>
           </Button>
           <Button onClick={() => profile?.slug && navigate(`/shop/${profile.slug}`)} className="h-20 flex-col gap-1 rounded-xl" variant="outline">
             <Eye className="w-6 h-6" />
