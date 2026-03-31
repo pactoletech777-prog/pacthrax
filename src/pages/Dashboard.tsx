@@ -3,13 +3,15 @@ import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/hooks/useProfile';
 import { useMyProducts } from '@/hooks/useProducts';
 import { useMyOrders } from '@/hooks/useOrders';
+import { useIsAdmin } from '@/hooks/useAdmin';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
 import { formatPrice } from '@/lib/image-utils';
 import {
   Plus, Eye, Share2, ShoppingBag, Package, TrendingUp,
-  LogOut, User, ChevronRight, ClipboardList, BarChart3
+  LogOut, User, ChevronRight, ClipboardList, BarChart3, Settings
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useEffect } from 'react';

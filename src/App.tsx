@@ -14,6 +14,7 @@ import ProductList from "./pages/ProductList";
 import Shop from "./pages/Shop";
 import Orders from "./pages/Orders";
 import Stats from "./pages/Stats";
+import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
