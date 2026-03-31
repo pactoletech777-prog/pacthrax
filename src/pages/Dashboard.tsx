@@ -127,6 +127,13 @@ export default function Dashboard() {
           Voir les statistiques
         </Button>
 
+        {isAdmin && (
+          <Button onClick={() => navigate('/admin')} variant="outline" className="w-full h-14 rounded-xl gap-2 border-accent text-accent">
+            <Settings className="w-5 h-5" />
+            Administration
+          </Button>
+        )}
+
         {/* Products */}
         <div>
           <div className="flex items-center justify-between mb-3">
