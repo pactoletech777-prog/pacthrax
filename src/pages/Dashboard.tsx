@@ -22,6 +22,9 @@ export default function Dashboard() {
   const { data: profile, isLoading: profileLoading } = useProfile();
   const { data: products, isLoading: productsLoading } = useMyProducts();
   const { data: orders } = useMyOrders();
+  const { data: isAdmin } = useIsAdmin();
+
+  const pendingCount = orders?.filter((o: any) => o.status === 'pending').length ?? 0;
 
   useEffect(() => {
     if (profile && !profile.business_name) {
