@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { formatPrice } from '@/lib/image-utils';
 import {
   Plus, Eye, Share2, ShoppingBag, Package, TrendingUp,
-  LogOut, User, ChevronRight, ClipboardList
+  LogOut, User, ChevronRight, ClipboardList, BarChart3
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useEffect } from 'react';
