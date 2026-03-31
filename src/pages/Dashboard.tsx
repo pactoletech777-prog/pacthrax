@@ -103,9 +103,14 @@ export default function Dashboard() {
             <Plus className="w-6 h-6" />
             <span className="text-xs">Ajouter</span>
           </Button>
-          <Button onClick={() => navigate('/orders')} className="h-20 flex-col gap-1 rounded-xl" variant="outline">
+          <Button onClick={() => navigate('/orders')} className="h-20 flex-col gap-1 rounded-xl relative" variant="outline">
             <ClipboardList className="w-6 h-6" />
             <span className="text-xs">Commandes</span>
+            {pendingCount > 0 && (
+              <Badge className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center text-[10px] bg-destructive text-destructive-foreground">
+                {pendingCount}
+              </Badge>
+            )}
           </Button>
           <Button onClick={() => profile?.slug && navigate(`/shop/${profile.slug}`)} className="h-20 flex-col gap-1 rounded-xl" variant="outline">
             <Eye className="w-6 h-6" />
