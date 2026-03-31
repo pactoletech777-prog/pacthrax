@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { formatPrice } from '@/lib/image-utils';
 import {
   Plus, Eye, Share2, ShoppingBag, Package, TrendingUp,
-  LogOut, User, ChevronRight, ClipboardList
+  LogOut, User, ChevronRight, ClipboardList, BarChart3
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useEffect } from 'react';
@@ -111,6 +111,11 @@ export default function Dashboard() {
             <span className="text-xs">Partager</span>
           </Button>
         </div>
+
+        <Button onClick={() => navigate('/stats')} variant="outline" className="w-full h-14 rounded-xl gap-2">
+          <BarChart3 className="w-5 h-5" />
+          Voir les statistiques
+        </Button>
 
         {/* Products */}
         <div>
