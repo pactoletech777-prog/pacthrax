@@ -112,6 +112,11 @@ export default function Dashboard() {
           </Button>
         </div>
 
+        <Button onClick={() => navigate('/stats')} variant="outline" className="w-full h-14 rounded-xl gap-2">
+          <BarChart3 className="w-5 h-5" />
+          Voir les statistiques
+        </Button>
+
         {/* Products */}
         <div>
           <div className="flex items-center justify-between mb-3">
