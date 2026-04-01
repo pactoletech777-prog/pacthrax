@@ -47,6 +47,9 @@ export default function Index() {
         ))}
       </div>
 
+      {/* Banners */}
+      <BannerCarousel />
+
       {/* CTA */}
       <div className="px-6 py-8 space-y-3">
         <Button onClick={() => navigate('/login')} className="w-full h-14 text-lg rounded-xl gap-2" size="lg">
