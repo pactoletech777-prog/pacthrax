@@ -157,7 +157,7 @@ export default function Admin() {
             <div className="flex gap-2">
               <Input value={inviteLink} readOnly className="text-xs bg-muted" />
               <Button size="icon" variant="outline" onClick={copyInviteLink} className="flex-shrink-0">
-                {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+                {copied ? <Check className="w-4 h-4 text-primary" /> : <Copy className="w-4 h-4" />}
               </Button>
             </div>
           </CardContent>
