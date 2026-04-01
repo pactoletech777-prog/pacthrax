@@ -3,6 +3,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { ShoppingBag, ArrowRight, Zap, Share2, BarChart3 } from 'lucide-react';
 import { useEffect } from 'react';
+import BannerCarousel from '@/components/BannerCarousel';
 
 export default function Index() {
   const navigate = useNavigate();
