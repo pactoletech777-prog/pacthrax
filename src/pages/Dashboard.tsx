@@ -13,6 +13,7 @@ import {
   Plus, Eye, Share2, ShoppingBag, Package, TrendingUp,
   LogOut, User, ChevronRight, ClipboardList, BarChart3, Settings
 } from 'lucide-react';
+import BannerCarousel from '@/components/BannerCarousel';
 import { toast } from 'sonner';
 import { useEffect } from 'react';
 
