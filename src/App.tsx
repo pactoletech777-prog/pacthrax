@@ -12,6 +12,7 @@ import Profile from "./pages/Profile";
 import ProductForm from "./pages/ProductForm";
 import ProductList from "./pages/ProductList";
 import Shop from "./pages/Shop";
+import Join from "./pages/Join";
 import Orders from "./pages/Orders";
 import Stats from "./pages/Stats";
 import Admin from "./pages/Admin";
@@ -30,6 +31,7 @@ const AppRoutes = () => (
   <Routes>
     <Route path="/" element={<Index />} />
     <Route path="/login" element={<Login />} />
+    <Route path="/join" element={<Join />} />
     <Route path="/shop/:slug" element={<Shop />} />
     <Route path="/setup" element={<ProtectedRoute><Setup /></ProtectedRoute>} />
     <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
