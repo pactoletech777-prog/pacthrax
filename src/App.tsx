@@ -12,6 +12,7 @@ import Profile from "./pages/Profile";
 import ProductForm from "./pages/ProductForm";
 import ProductList from "./pages/ProductList";
 import Shop from "./pages/Shop";
+import Join from "./pages/Join";
 import Orders from "./pages/Orders";
 import Stats from "./pages/Stats";
 import Admin from "./pages/Admin";
