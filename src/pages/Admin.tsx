@@ -32,7 +32,7 @@ export default function Admin() {
   const [copied, setCopied] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const inviteLink = `${window.location.origin}/login`;
+  const inviteLink = `${window.location.origin}/join`;
 
   const togglePremium = async (userId: string, current: boolean) => {
     const { error } = await supabase
