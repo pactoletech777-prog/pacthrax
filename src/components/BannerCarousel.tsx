@@ -1,35 +1,80 @@
+import { useState, useEffect, useCallback } from 'react';
 import { useBanners } from '@/hooks/useBanners';
+import { ExternalLink } from 'lucide-react';
 
 export default function BannerCarousel() {
   const { data: banners } = useBanners();
+  const [current, setCurrent] = useState(0);
+
+  const count = banners?.length ?? 0;
+
+  const next = useCallback(() => {
+    setCurrent((c) => (c + 1) % count);
+  }, [count]);
+
+  useEffect(() => {
+    if (count <= 1) return;
+    const id = setInterval(next, 4000);
+    return () => clearInterval(id);
+  }, [count, next]);
 
   if (!banners?.length) return null;
 
   return (
-    <div className="w-full overflow-x-auto scrollbar-hide">
-      <div className="flex gap-3 px-6 py-2" style={{ scrollSnapType: 'x mandatory' }}>
-        {banners.map((b: any) => (
-          <a
-            key={b.id}
-            href={b.link_url || undefined}
-            target={b.link_url ? '_blank' : undefined}
-            rel="noopener noreferrer"
-            className="flex-shrink-0 w-[85vw] max-w-sm rounded-xl overflow-hidden shadow-sm border"
-            style={{ scrollSnapAlign: 'start' }}
-          >
-            <img
-              src={b.image_url}
-              alt={b.title || 'Publicité'}
-              className="w-full h-32 object-cover"
-              loading="lazy"
-            />
-            {b.title && (
-              <div className="px-3 py-2 bg-card">
-                <p className="text-xs font-medium text-foreground truncate">{b.title}</p>
+    <div className="w-full px-6 py-2">
+      <div className="relative overflow-hidden rounded-2xl shadow-lg">
+        {/* Slides */}
+        <div
+          className="flex transition-transform duration-500 ease-out"
+          style={{ transform: `translateX(-${current * 100}%)` }}
+        >
+          {banners.map((b: any) => (
+            <a
+              key={b.id}
+              href={b.link_url || undefined}
+              target={b.link_url ? '_blank' : undefined}
+              rel="noopener noreferrer"
+              className="relative w-full flex-shrink-0"
+            >
+              <img
+                src={b.image_url}
+                alt={b.title || 'Publicité'}
+                className="w-full h-40 object-cover"
+                loading="lazy"
+              />
+              {/* Gradient overlay */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+              {/* Title + link indicator */}
+              <div className="absolute bottom-0 left-0 right-0 p-3 flex items-end justify-between">
+                {b.title && (
+                  <p className="text-sm font-semibold text-white drop-shadow-md leading-tight">
+                    {b.title}
+                  </p>
+                )}
+                {b.link_url && (
+                  <ExternalLink className="w-4 h-4 text-white/80 flex-shrink-0 ml-2" />
+                )}
               </div>
-            )}
-          </a>
-        ))}
+            </a>
+          ))}
+        </div>
+
+        {/* Dots indicator */}
+        {count > 1 && (
+          <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 flex gap-1.5">
+            {banners.map((_: any, i: number) => (
+              <button
+                key={i}
+                onClick={() => setCurrent(i)}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  i === current
+                    ? 'w-5 bg-white'
+                    : 'w-1.5 bg-white/50'
+                }`}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
