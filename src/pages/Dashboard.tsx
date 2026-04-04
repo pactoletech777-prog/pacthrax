@@ -4,6 +4,7 @@ import { useProfile } from '@/hooks/useProfile';
 import { useMyProducts } from '@/hooks/useProducts';
 import { useMyOrders } from '@/hooks/useOrders';
 import { useIsAdmin } from '@/hooks/useAdmin';
+import { useRealtimeOrders } from '@/hooks/useRealtimeOrders';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -11,7 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { formatPrice } from '@/lib/image-utils';
 import {
   Plus, Eye, Share2, ShoppingBag, Package, TrendingUp,
-  LogOut, User, ChevronRight, ClipboardList, BarChart3, Settings
+  LogOut, User, ChevronRight, ClipboardList, BarChart3, Settings, Bell
 } from 'lucide-react';
 import BannerCarousel from '@/components/BannerCarousel';
 import { toast } from 'sonner';
@@ -24,6 +25,9 @@ export default function Dashboard() {
   const { data: products, isLoading: productsLoading } = useMyProducts();
   const { data: orders } = useMyOrders();
   const { data: isAdmin } = useIsAdmin();
+
+  // Enable realtime notifications
+  useRealtimeOrders();
 
   const pendingCount = orders?.filter((o: any) => o.status === 'pending').length ?? 0;
 
@@ -69,6 +73,14 @@ export default function Dashboard() {
             </h1>
           </div>
           <div className="flex gap-2">
+            <button onClick={() => navigate('/orders')} className="w-10 h-10 rounded-full bg-primary-foreground/20 flex items-center justify-center relative">
+              <Bell className="w-5 h-5 text-primary-foreground" />
+              {pendingCount > 0 && (
+                <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center animate-pulse">
+                  {pendingCount}
+                </span>
+              )}
+            </button>
             <button onClick={() => navigate('/profile')} className="w-10 h-10 rounded-full bg-primary-foreground/20 flex items-center justify-center">
               <User className="w-5 h-5 text-primary-foreground" />
             </button>
@@ -80,14 +92,14 @@ export default function Dashboard() {
 
         {/* Stats */}
         <div className="grid grid-cols-2 gap-3">
-          <Card className="bg-primary-foreground/15 border-0">
+          <Card className="bg-primary-foreground/15 border-0 backdrop-blur-sm">
             <CardContent className="p-4">
               <ShoppingBag className="w-6 h-6 text-accent mb-2" />
               <p className="text-2xl font-bold text-primary-foreground">{totalOrders}</p>
               <p className="text-xs text-primary-foreground/70">Commandes</p>
             </CardContent>
           </Card>
-          <Card className="bg-primary-foreground/15 border-0">
+          <Card className="bg-primary-foreground/15 border-0 backdrop-blur-sm">
             <CardContent className="p-4">
               <TrendingUp className="w-6 h-6 text-accent mb-2" />
               <p className="text-2xl font-bold text-primary-foreground">{formatPrice(totalRevenue)}</p>
@@ -105,24 +117,24 @@ export default function Dashboard() {
       {/* Actions */}
       <div className="px-6 space-y-4">
         <div className="grid grid-cols-2 gap-3">
-          <Button onClick={() => navigate('/products/new')} className="h-20 flex-col gap-1 rounded-xl" variant="default">
+          <Button onClick={() => navigate('/products/new')} className="h-20 flex-col gap-1 rounded-xl shadow-sm" variant="default">
             <Plus className="w-6 h-6" />
             <span className="text-xs">Ajouter</span>
           </Button>
-          <Button onClick={() => navigate('/orders')} className="h-20 flex-col gap-1 rounded-xl relative" variant="outline">
+          <Button onClick={() => navigate('/orders')} className="h-20 flex-col gap-1 rounded-xl relative shadow-sm" variant="outline">
             <ClipboardList className="w-6 h-6" />
             <span className="text-xs">Commandes</span>
             {pendingCount > 0 && (
-              <Badge className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center text-[10px] bg-destructive text-destructive-foreground">
+              <Badge className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center text-[10px] bg-destructive text-destructive-foreground animate-pulse">
                 {pendingCount}
               </Badge>
             )}
           </Button>
-          <Button onClick={() => profile?.slug && navigate(`/shop/${profile.slug}`)} className="h-20 flex-col gap-1 rounded-xl" variant="outline">
+          <Button onClick={() => profile?.slug && navigate(`/shop/${profile.slug}`)} className="h-20 flex-col gap-1 rounded-xl shadow-sm" variant="outline">
             <Eye className="w-6 h-6" />
             <span className="text-xs">Ma boutique</span>
           </Button>
-          <Button onClick={shareLink} className="h-20 flex-col gap-1 rounded-xl bg-accent text-accent-foreground hover:bg-accent/90">
+          <Button onClick={shareLink} className="h-20 flex-col gap-1 rounded-xl bg-accent text-accent-foreground hover:bg-accent/90 shadow-sm">
             <Share2 className="w-6 h-6" />
             <span className="text-xs">Partager</span>
           </Button>
@@ -191,20 +203,39 @@ export default function Dashboard() {
         {/* Recent orders */}
         {orders && orders.length > 0 && (
           <div>
-            <h2 className="text-lg font-semibold text-foreground mb-3">Commandes récentes</h2>
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-lg font-semibold text-foreground">Commandes récentes</h2>
+              <button onClick={() => navigate('/orders')} className="text-sm text-primary flex items-center gap-1">
+                Tout voir <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
             <div className="space-y-2">
               {orders.slice(0, 5).map((order: any) => (
-                <Card key={order.id}>
+                <Card key={order.id} className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => navigate('/orders')}>
                   <CardContent className="p-3 flex items-center justify-between">
-                    <div>
-                      <p className="font-medium text-foreground text-sm">{order.products?.name ?? 'Produit'}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {new Date(order.created_at).toLocaleDateString('fr-FR')}
-                      </p>
+                    <div className="flex items-center gap-3">
+                      {order.products?.image_url ? (
+                        <img src={order.products.image_url} alt="" className="w-10 h-10 rounded-lg object-cover" loading="lazy" />
+                      ) : (
+                        <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center">
+                          <Package className="w-4 h-4 text-muted-foreground" />
+                        </div>
+                      )}
+                      <div>
+                        <p className="font-medium text-foreground text-sm">{order.products?.name ?? 'Produit'}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {new Date(order.created_at).toLocaleDateString('fr-FR')}
+                        </p>
+                      </div>
                     </div>
-                    <span className="text-sm font-semibold text-primary">
-                      {formatPrice(order.products?.price ?? 0)}
-                    </span>
+                    <div className="text-right">
+                      <span className="text-sm font-semibold text-primary">
+                        {formatPrice(order.products?.price ?? 0)}
+                      </span>
+                      {order.status === 'pending' && (
+                        <p className="text-[10px] text-amber-600 font-medium">En attente</p>
+                      )}
+                    </div>
                   </CardContent>
                 </Card>
               ))}

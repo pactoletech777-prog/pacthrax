@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMyOrders } from '@/hooks/useOrders';
+import { useRealtimeOrders } from '@/hooks/useRealtimeOrders';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatPrice } from '@/lib/image-utils';
@@ -28,6 +29,9 @@ export default function Orders() {
   const [filter, setFilter] = useState('all');
   const qc = useQueryClient();
 
+  // Enable realtime on this page too
+  useRealtimeOrders();
+
   const filtered = filter === 'all' ? orders : orders?.filter((o: any) => o.status === filter);
 
   const updateStatus = async (orderId: string, newStatus: string) => {
@@ -48,13 +52,15 @@ export default function Orders() {
 
   const exportCSV = () => {
     if (!orders?.length) return;
-    const header = 'Date,Produit,Prix (FCFA),Statut\n';
+    const header = 'Date,Produit,Prix (FCFA),Client,Téléphone,Statut\n';
     const rows = orders.map((o: any) => {
       const date = new Date(o.created_at).toLocaleDateString('fr-FR');
       const name = (o.products?.name ?? 'Produit').replace(/,/g, ' ');
       const price = o.products?.price ?? 0;
       const status = STATUS_CONFIG[o.status]?.label ?? o.status;
-      return `${date},${name},${price},${status}`;
+      const customer = (o.customer_name || '').replace(/,/g, ' ');
+      const phone = (o.customer_phone || '').replace(/,/g, ' ');
+      return `${date},${name},${price},${customer},${phone},${status}`;
     }).join('\n');
     const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -66,6 +72,10 @@ export default function Orders() {
     toast.success('Export téléchargé !');
   };
 
+  const pendingCount = orders?.filter((o: any) => o.status === 'pending').length ?? 0;
+  const confirmedCount = orders?.filter((o: any) => o.status === 'confirmed').length ?? 0;
+  const deliveredCount = orders?.filter((o: any) => o.status === 'delivered').length ?? 0;
+
   return (
     <div className="min-h-screen bg-background pb-8">
       <div className="flex items-center gap-3 px-6 py-4">
@@ -74,11 +84,29 @@ export default function Orders() {
         </button>
         <h1 className="text-xl font-bold text-foreground">Commandes</h1>
         {orders && orders.length > 0 && (
-          <button onClick={exportCSV} className="ml-auto w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+          <button onClick={exportCSV} className="ml-auto w-10 h-10 rounded-full bg-muted flex items-center justify-center" title="Exporter CSV">
             <Download className="w-5 h-5 text-foreground" />
           </button>
         )}
       </div>
+
+      {/* Quick stats */}
+      {orders && orders.length > 0 && (
+        <div className="px-6 mb-4 flex gap-2">
+          <div className="flex-1 bg-amber-50 rounded-xl p-2.5 text-center">
+            <p className="text-lg font-bold text-amber-700">{pendingCount}</p>
+            <p className="text-[10px] text-amber-600">En attente</p>
+          </div>
+          <div className="flex-1 bg-blue-50 rounded-xl p-2.5 text-center">
+            <p className="text-lg font-bold text-blue-700">{confirmedCount}</p>
+            <p className="text-[10px] text-blue-600">Confirmées</p>
+          </div>
+          <div className="flex-1 bg-emerald-50 rounded-xl p-2.5 text-center">
+            <p className="text-lg font-bold text-emerald-700">{deliveredCount}</p>
+            <p className="text-[10px] text-emerald-600">Livrées</p>
+          </div>
+        </div>
+      )}
 
       {/* Filters */}
       <div className="px-6 mb-4">
@@ -137,6 +165,13 @@ export default function Orders() {
                       {config.label}
                     </span>
                   </div>
+
+                  {(order.customer_name || order.customer_phone) && (
+                    <div className="text-xs text-muted-foreground bg-muted/50 rounded-lg px-3 py-2">
+                      {order.customer_name && <span className="font-medium">{order.customer_name}</span>}
+                      {order.customer_phone && <span> • {order.customer_phone}</span>}
+                    </div>
+                  )}
 
                   <div className="flex items-center justify-between text-xs text-muted-foreground">
                     <span>{new Date(order.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
