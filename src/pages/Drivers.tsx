@@ -135,9 +135,17 @@ export default function Drivers() {
         <button onClick={() => navigate('/dashboard')} className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
           <ArrowLeft className="w-5 h-5" />
         </button>
-        <h1 className="text-xl font-bold text-foreground">Mes livreurs</h1>
-        <span className="ml-auto text-sm text-muted-foreground">{drivers?.length ?? 0} livreur(s)</span>
+        <h1 className="text-xl font-bold text-foreground">Livraison</h1>
       </div>
+
+      {/* Tabs */}
+      <Tabs defaultValue="drivers" className="px-6 mb-4">
+        <TabsList className="w-full rounded-xl">
+          <TabsTrigger value="drivers" className="flex-1 gap-1.5 rounded-lg"><Truck className="w-4 h-4" />Livreurs</TabsTrigger>
+          <TabsTrigger value="zones" className="flex-1 gap-1.5 rounded-lg"><Route className="w-4 h-4" />Zones & Tarifs</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="drivers" className="mt-4 -mx-6">{/* drivers tab start */}
 
       {/* Quick stats */}
       {drivers && drivers.length > 0 && (
