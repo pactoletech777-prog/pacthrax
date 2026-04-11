@@ -1,18 +1,21 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMyDrivers, useCreateDriver, useUpdateDriver, useDeleteDriver, Driver } from '@/hooks/useDrivers';
+import { useMyDeliveryZones, useCreateDeliveryZone, useUpdateDeliveryZone, useDeleteDeliveryZone, DeliveryZone } from '@/hooks/useDeliveryZones';
 import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { formatPrice } from '@/lib/image-utils';
 import {
   ArrowLeft, Plus, Truck, Phone, MapPin, User, Bike, Car,
-  MoreVertical, Trash2, Edit2, X, Check, CircleDot
+  MoreVertical, Trash2, Edit2, CircleDot, DollarSign, Route
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogClose
+  Dialog, DialogContent, DialogHeader, DialogTitle
 } from '@/components/ui/dialog';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger
@@ -35,13 +38,20 @@ export default function Drivers() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { data: drivers, isLoading } = useMyDrivers();
+  const { data: zones, isLoading: zonesLoading } = useMyDeliveryZones();
   const createDriver = useCreateDriver();
   const updateDriver = useUpdateDriver();
   const deleteDriver = useDeleteDriver();
+  const createZone = useCreateDeliveryZone();
+  const updateZone = useUpdateDeliveryZone();
+  const deleteZone = useDeleteDeliveryZone();
 
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Driver | null>(null);
   const [form, setForm] = useState({ name: '', phone: '', zone: '', vehicle_type: 'moto' });
+  const [showZoneForm, setShowZoneForm] = useState(false);
+  const [editingZone, setEditingZone] = useState<DeliveryZone | null>(null);
+  const [zoneForm, setZoneForm] = useState({ zone_name: '', base_fee: 500, per_km_fee: 100, max_distance_km: 20 });
 
   const resetForm = () => {
     setForm({ name: '', phone: '', zone: '', vehicle_type: 'moto' });
