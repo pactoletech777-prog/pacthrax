@@ -2,13 +2,17 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMyOrders } from '@/hooks/useOrders';
 import { useRealtimeOrders } from '@/hooks/useRealtimeOrders';
+import { useAvailableDrivers, useAssignDriver } from '@/hooks/useDrivers';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatPrice } from '@/lib/image-utils';
-import { ArrowLeft, Package, Clock, CheckCircle2, Truck, Download } from 'lucide-react';
+import { ArrowLeft, Package, Clock, CheckCircle2, Truck, Download, UserPlus } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle
+} from '@/components/ui/dialog';
 
 const STATUSES = [
   { value: 'all', label: 'Tout', icon: Package },
@@ -26,7 +30,10 @@ const STATUS_CONFIG: Record<string, { label: string; color: string; icon: typeof
 export default function Orders() {
   const navigate = useNavigate();
   const { data: orders, isLoading } = useMyOrders();
+  const { data: availableDrivers } = useAvailableDrivers();
+  const assignDriver = useAssignDriver();
   const [filter, setFilter] = useState('all');
+  const [assignOrderId, setAssignOrderId] = useState<string | null>(null);
   const qc = useQueryClient();
 
   // Enable realtime on this page too
@@ -177,14 +184,25 @@ export default function Orders() {
                     <span>{new Date(order.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
                   </div>
 
-                  {next && (
-                    <button
-                      onClick={() => updateStatus(order.id, next)}
-                      className="w-full py-2.5 rounded-xl text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-                    >
-                      Marquer comme {STATUS_CONFIG[next].label.toLowerCase()}
-                    </button>
-                  )}
+                  <div className="flex gap-2">
+                    {next && (
+                      <button
+                        onClick={() => updateStatus(order.id, next)}
+                        className="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                      >
+                        Marquer {STATUS_CONFIG[next].label.toLowerCase()}
+                      </button>
+                    )}
+                    {order.status === 'pending' && availableDrivers && availableDrivers.length > 0 && (
+                      <button
+                        onClick={() => setAssignOrderId(order.id)}
+                        className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold border border-primary text-primary hover:bg-primary/10 transition-colors"
+                      >
+                        <UserPlus className="w-4 h-4" />
+                        Livreur
+                      </button>
+                    )}
+                  </div>
                 </CardContent>
               </Card>
             );
