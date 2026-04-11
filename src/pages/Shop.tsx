@@ -143,7 +143,7 @@ export default function Shop() {
                   <p className="font-semibold text-foreground text-sm leading-tight truncate">{product.name}</p>
                   <p className="text-primary font-bold text-sm">{formatPrice(product.price)}</p>
                   <button
-                    onClick={() => handleOrder(product.id, product.name, product.price)}
+                    onClick={() => openOrderDialog(product.id, product.name, product.price)}
                     className="w-full flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-xl py-2.5 text-sm font-semibold transition-colors"
                   >
                     <MessageCircle className="w-4 h-4" />
