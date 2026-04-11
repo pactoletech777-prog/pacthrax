@@ -3,19 +3,27 @@ import { useParams } from 'react-router-dom';
 import { useProfileBySlug } from '@/hooks/useProfile';
 import { useSellerProducts } from '@/hooks/useProducts';
 import { useTrackOrder } from '@/hooks/useOrders';
+import { useSellerDeliveryZones, calculateDeliveryFee } from '@/hooks/useDeliveryZones';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { formatPrice, buildWhatsAppUrl } from '@/lib/image-utils';
-import { ShoppingBag, MessageCircle, Store, Search } from 'lucide-react';
+import { ShoppingBag, MessageCircle, Store, Search, MapPin, Truck } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { supabase } from '@/integrations/supabase/client';
 
 export default function Shop() {
   const { slug } = useParams();
   const { data: profile, isLoading: profileLoading, error: profileError } = useProfileBySlug(slug);
   const { data: products, isLoading: productsLoading } = useSellerProducts(profile?.user_id);
+  const { data: deliveryZones } = useSellerDeliveryZones(profile?.user_id);
   const trackOrder = useTrackOrder();
   const [search, setSearch] = useState('');
-
+  const [orderDialog, setOrderDialog] = useState<{ productId: string; productName: string; price: number } | null>(null);
+  const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
+  const [distance, setDistance] = useState(3);
+  const [customerName, setCustomerName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
   const filteredProducts = products?.filter(p =>
     p.name.toLowerCase().includes(search.toLowerCase())
   );
