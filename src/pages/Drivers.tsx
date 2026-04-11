@@ -99,6 +99,32 @@ export default function Drivers() {
     toast.success(`${driver.name} est maintenant ${STATUS_CONFIG[nextStatus].label.toLowerCase()}`);
   };
 
+  const resetZoneForm = () => {
+    setZoneForm({ zone_name: '', base_fee: 500, per_km_fee: 100, max_distance_km: 20 });
+    setEditingZone(null);
+    setShowZoneForm(false);
+  };
+
+  const handleZoneSubmit = async () => {
+    if (!zoneForm.zone_name.trim()) { toast.error('Nom de zone requis'); return; }
+    try {
+      if (editingZone) {
+        await updateZone.mutateAsync({ id: editingZone.id, ...zoneForm });
+        toast.success('Zone modifiée !');
+      } else {
+        await createZone.mutateAsync({ ...zoneForm, seller_id: user!.id });
+        toast.success('Zone ajoutée !');
+      }
+      resetZoneForm();
+    } catch { toast.error('Erreur'); }
+  };
+
+  const handleEditZone = (z: DeliveryZone) => {
+    setZoneForm({ zone_name: z.zone_name, base_fee: z.base_fee, per_km_fee: z.per_km_fee, max_distance_km: z.max_distance_km });
+    setEditingZone(z);
+    setShowZoneForm(true);
+  };
+
   const availableCount = drivers?.filter(d => d.status === 'available').length ?? 0;
   const busyCount = drivers?.filter(d => d.status === 'busy').length ?? 0;
 
