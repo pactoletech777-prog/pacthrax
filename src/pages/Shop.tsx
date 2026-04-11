@@ -3,28 +3,60 @@ import { useParams } from 'react-router-dom';
 import { useProfileBySlug } from '@/hooks/useProfile';
 import { useSellerProducts } from '@/hooks/useProducts';
 import { useTrackOrder } from '@/hooks/useOrders';
+import { useSellerDeliveryZones, calculateDeliveryFee } from '@/hooks/useDeliveryZones';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { formatPrice, buildWhatsAppUrl } from '@/lib/image-utils';
-import { ShoppingBag, MessageCircle, Store, Search } from 'lucide-react';
+import { ShoppingBag, MessageCircle, Store, Search, MapPin, Truck } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { supabase } from '@/integrations/supabase/client';
 
 export default function Shop() {
   const { slug } = useParams();
   const { data: profile, isLoading: profileLoading, error: profileError } = useProfileBySlug(slug);
   const { data: products, isLoading: productsLoading } = useSellerProducts(profile?.user_id);
+  const { data: deliveryZones } = useSellerDeliveryZones(profile?.user_id);
   const trackOrder = useTrackOrder();
   const [search, setSearch] = useState('');
-
+  const [orderDialog, setOrderDialog] = useState<{ productId: string; productName: string; price: number } | null>(null);
+  const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
+  const [distance, setDistance] = useState(3);
+  const [customerName, setCustomerName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
   const filteredProducts = products?.filter(p =>
     p.name.toLowerCase().includes(search.toLowerCase())
   );
 
-  const handleOrder = (productId: string, productName: string, price: number) => {
-    if (!profile) return;
-    trackOrder.mutate({ seller_id: profile.user_id, product_id: productId });
-    const url = buildWhatsAppUrl(profile.whatsapp_number, productName, price, profile.business_name);
+  const openOrderDialog = (productId: string, productName: string, price: number) => {
+    setOrderDialog({ productId, productName, price });
+    setSelectedZoneId(deliveryZones?.[0]?.id ?? null);
+    setDistance(3);
+    setCustomerName('');
+    setCustomerPhone('');
+  };
+
+  const confirmOrder = () => {
+    if (!profile || !orderDialog) return;
+    const selectedZone = deliveryZones?.find(z => z.id === selectedZoneId);
+    const deliveryFee = selectedZone ? calculateDeliveryFee(selectedZone, distance) : 0;
+
+    // Track order with delivery info
+    supabase.from('orders').insert({
+      seller_id: profile.user_id,
+      product_id: orderDialog.productId,
+      customer_name: customerName,
+      customer_phone: customerPhone,
+      delivery_fee: deliveryFee,
+      delivery_address: selectedZone?.zone_name ?? '',
+    }).then(() => {});
+
+    const totalPrice = orderDialog.price + deliveryFee;
+    const deliveryInfo = selectedZone ? `\n🚚 Livraison ${selectedZone.zone_name} (~${distance}km): ${formatPrice(deliveryFee)}` : '';
+    const msg = `Bonjour ${profile.business_name}, je souhaite commander:\n\n📦 *${orderDialog.productName}*\n💰 Prix: ${formatPrice(orderDialog.price)}${deliveryInfo}\n💵 Total: ${formatPrice(totalPrice)}${customerName ? `\n👤 ${customerName}` : ''}${customerPhone ? `\n📱 ${customerPhone}` : ''}`;
+    const url = `https://wa.me/${profile.whatsapp_number.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(msg)}`;
     window.open(url, '_blank');
+    setOrderDialog(null);
   };
 
   if (profileLoading) {
@@ -111,7 +143,7 @@ export default function Shop() {
                   <p className="font-semibold text-foreground text-sm leading-tight truncate">{product.name}</p>
                   <p className="text-primary font-bold text-sm">{formatPrice(product.price)}</p>
                   <button
-                    onClick={() => handleOrder(product.id, product.name, product.price)}
+                    onClick={() => openOrderDialog(product.id, product.name, product.price)}
                     className="w-full flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-xl py-2.5 text-sm font-semibold transition-colors"
                   >
                     <MessageCircle className="w-4 h-4" />
@@ -123,6 +155,84 @@ export default function Shop() {
           </div>
         )}
       </div>
+
+      {/* Order dialog with delivery zone selection */}
+      <Dialog open={!!orderDialog} onOpenChange={(open) => { if (!open) setOrderDialog(null); }}>
+        <DialogContent className="max-w-sm mx-auto rounded-2xl">
+          <DialogHeader><DialogTitle>Finaliser la commande</DialogTitle></DialogHeader>
+          {orderDialog && (
+            <div className="space-y-3">
+              <div className="bg-muted/50 rounded-xl p-3 flex items-center justify-between">
+                <span className="font-medium text-foreground text-sm">{orderDialog.productName}</span>
+                <span className="font-bold text-primary">{formatPrice(orderDialog.price)}</span>
+              </div>
+
+              <div>
+                <label className="text-sm font-medium text-foreground mb-1 block">Votre nom</label>
+                <Input placeholder="Ex: Awa Koné" value={customerName} onChange={e => setCustomerName(e.target.value)} className="rounded-xl" />
+              </div>
+              <div>
+                <label className="text-sm font-medium text-foreground mb-1 block">Votre téléphone</label>
+                <Input placeholder="Ex: +225 07 00 00 00" value={customerPhone} onChange={e => setCustomerPhone(e.target.value)} className="rounded-xl" />
+              </div>
+
+              {deliveryZones && deliveryZones.length > 0 && (
+                <>
+                  <div>
+                    <label className="text-sm font-medium text-foreground mb-1.5 flex items-center gap-1"><Truck className="w-4 h-4" />Zone de livraison</label>
+                    <div className="grid grid-cols-2 gap-2">
+                      {deliveryZones.map(z => (
+                        <button key={z.id} onClick={() => setSelectedZoneId(z.id)}
+                          className={`p-2 rounded-xl border-2 text-left transition-colors ${selectedZoneId === z.id ? 'border-primary bg-primary/10' : 'border-border'}`}>
+                          <p className="text-sm font-medium text-foreground flex items-center gap-1"><MapPin className="w-3 h-3" />{z.zone_name}</p>
+                          <p className="text-xs text-muted-foreground">dès {formatPrice(z.base_fee)}</p>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  {selectedZoneId && (
+                    <div>
+                      <label className="text-sm font-medium text-foreground mb-1 block">Distance estimée (km)</label>
+                      <Input type="number" min={1} max={deliveryZones.find(z => z.id === selectedZoneId)?.max_distance_km ?? 50}
+                        value={distance} onChange={e => setDistance(Number(e.target.value))} className="rounded-xl" />
+                    </div>
+                  )}
+                </>
+              )}
+
+              {/* Price summary */}
+              <div className="bg-muted/50 rounded-xl p-3 space-y-1">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Produit</span>
+                  <span className="text-foreground">{formatPrice(orderDialog.price)}</span>
+                </div>
+                {selectedZoneId && (() => {
+                  const zone = deliveryZones?.find(z => z.id === selectedZoneId);
+                  if (!zone) return null;
+                  const fee = calculateDeliveryFee(zone, distance);
+                  return (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">Livraison (~{distance}km)</span>
+                      <span className="text-foreground">{formatPrice(fee)}</span>
+                    </div>
+                  );
+                })()}
+                <div className="border-t border-border pt-1 flex justify-between font-bold">
+                  <span>Total</span>
+                  <span className="text-primary">
+                    {formatPrice(orderDialog.price + (selectedZoneId && deliveryZones ? calculateDeliveryFee(deliveryZones.find(z => z.id === selectedZoneId)!, distance) : 0))}
+                  </span>
+                </div>
+              </div>
+
+              <button onClick={confirmOrder}
+                className="w-full flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-xl py-3 text-sm font-semibold transition-colors">
+                <MessageCircle className="w-5 h-5" /> Commander via WhatsApp
+              </button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

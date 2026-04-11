@@ -44,6 +44,42 @@ export type Database = {
         }
         Relationships: []
       }
+      delivery_zones: {
+        Row: {
+          base_fee: number
+          created_at: string
+          id: string
+          is_active: boolean
+          max_distance_km: number
+          per_km_fee: number
+          seller_id: string
+          updated_at: string
+          zone_name: string
+        }
+        Insert: {
+          base_fee?: number
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          max_distance_km?: number
+          per_km_fee?: number
+          seller_id: string
+          updated_at?: string
+          zone_name: string
+        }
+        Update: {
+          base_fee?: number
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          max_distance_km?: number
+          per_km_fee?: number
+          seller_id?: string
+          updated_at?: string
+          zone_name?: string
+        }
+        Relationships: []
+      }
       drivers: {
         Row: {
           created_at: string
