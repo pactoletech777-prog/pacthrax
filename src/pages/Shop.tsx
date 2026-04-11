@@ -155,6 +155,84 @@ export default function Shop() {
           </div>
         )}
       </div>
+
+      {/* Order dialog with delivery zone selection */}
+      <Dialog open={!!orderDialog} onOpenChange={(open) => { if (!open) setOrderDialog(null); }}>
+        <DialogContent className="max-w-sm mx-auto rounded-2xl">
+          <DialogHeader><DialogTitle>Finaliser la commande</DialogTitle></DialogHeader>
+          {orderDialog && (
+            <div className="space-y-3">
+              <div className="bg-muted/50 rounded-xl p-3 flex items-center justify-between">
+                <span className="font-medium text-foreground text-sm">{orderDialog.productName}</span>
+                <span className="font-bold text-primary">{formatPrice(orderDialog.price)}</span>
+              </div>
+
+              <div>
+                <label className="text-sm font-medium text-foreground mb-1 block">Votre nom</label>
+                <Input placeholder="Ex: Awa Koné" value={customerName} onChange={e => setCustomerName(e.target.value)} className="rounded-xl" />
+              </div>
+              <div>
+                <label className="text-sm font-medium text-foreground mb-1 block">Votre téléphone</label>
+                <Input placeholder="Ex: +225 07 00 00 00" value={customerPhone} onChange={e => setCustomerPhone(e.target.value)} className="rounded-xl" />
+              </div>
+
+              {deliveryZones && deliveryZones.length > 0 && (
+                <>
+                  <div>
+                    <label className="text-sm font-medium text-foreground mb-1.5 flex items-center gap-1"><Truck className="w-4 h-4" />Zone de livraison</label>
+                    <div className="grid grid-cols-2 gap-2">
+                      {deliveryZones.map(z => (
+                        <button key={z.id} onClick={() => setSelectedZoneId(z.id)}
+                          className={`p-2 rounded-xl border-2 text-left transition-colors ${selectedZoneId === z.id ? 'border-primary bg-primary/10' : 'border-border'}`}>
+                          <p className="text-sm font-medium text-foreground flex items-center gap-1"><MapPin className="w-3 h-3" />{z.zone_name}</p>
+                          <p className="text-xs text-muted-foreground">dès {formatPrice(z.base_fee)}</p>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  {selectedZoneId && (
+                    <div>
+                      <label className="text-sm font-medium text-foreground mb-1 block">Distance estimée (km)</label>
+                      <Input type="number" min={1} max={deliveryZones.find(z => z.id === selectedZoneId)?.max_distance_km ?? 50}
+                        value={distance} onChange={e => setDistance(Number(e.target.value))} className="rounded-xl" />
+                    </div>
+                  )}
+                </>
+              )}
+
+              {/* Price summary */}
+              <div className="bg-muted/50 rounded-xl p-3 space-y-1">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Produit</span>
+                  <span className="text-foreground">{formatPrice(orderDialog.price)}</span>
+                </div>
+                {selectedZoneId && (() => {
+                  const zone = deliveryZones?.find(z => z.id === selectedZoneId);
+                  if (!zone) return null;
+                  const fee = calculateDeliveryFee(zone, distance);
+                  return (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">Livraison (~{distance}km)</span>
+                      <span className="text-foreground">{formatPrice(fee)}</span>
+                    </div>
+                  );
+                })()}
+                <div className="border-t border-border pt-1 flex justify-between font-bold">
+                  <span>Total</span>
+                  <span className="text-primary">
+                    {formatPrice(orderDialog.price + (selectedZoneId && deliveryZones ? calculateDeliveryFee(deliveryZones.find(z => z.id === selectedZoneId)!, distance) : 0))}
+                  </span>
+                </div>
+              </div>
+
+              <button onClick={confirmOrder}
+                className="w-full flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-xl py-3 text-sm font-semibold transition-colors">
+                <MessageCircle className="w-5 h-5" /> Commander via WhatsApp
+              </button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
