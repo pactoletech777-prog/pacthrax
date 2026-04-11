@@ -209,6 +209,44 @@ export default function Orders() {
           })
         )}
       </div>
+
+      {/* Driver assignment dialog */}
+      <Dialog open={!!assignOrderId} onOpenChange={(open) => { if (!open) setAssignOrderId(null); }}>
+        <DialogContent className="max-w-sm mx-auto rounded-2xl">
+          <DialogHeader>
+            <DialogTitle>Assigner un livreur</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2">
+            {availableDrivers?.map(driver => (
+              <button
+                key={driver.id}
+                onClick={async () => {
+                  if (!assignOrderId) return;
+                  try {
+                    await assignDriver.mutateAsync({ orderId: assignOrderId, driverId: driver.id });
+                    toast.success(`Commande assignée à ${driver.name}`);
+                    setAssignOrderId(null);
+                  } catch {
+                    toast.error('Erreur d\'assignation');
+                  }
+                }}
+                className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-muted transition-colors text-left"
+              >
+                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                  <Truck className="w-5 h-5 text-primary" />
+                </div>
+                <div className="flex-1">
+                  <p className="font-medium text-foreground text-sm">{driver.name}</p>
+                  <p className="text-xs text-muted-foreground">{driver.zone || driver.phone}</p>
+                </div>
+              </button>
+            ))}
+            {(!availableDrivers || availableDrivers.length === 0) && (
+              <p className="text-center text-muted-foreground py-4 text-sm">Aucun livreur disponible</p>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
