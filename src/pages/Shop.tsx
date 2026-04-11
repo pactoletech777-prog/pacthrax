@@ -28,11 +28,35 @@ export default function Shop() {
     p.name.toLowerCase().includes(search.toLowerCase())
   );
 
-  const handleOrder = (productId: string, productName: string, price: number) => {
-    if (!profile) return;
-    trackOrder.mutate({ seller_id: profile.user_id, product_id: productId });
-    const url = buildWhatsAppUrl(profile.whatsapp_number, productName, price, profile.business_name);
+  const openOrderDialog = (productId: string, productName: string, price: number) => {
+    setOrderDialog({ productId, productName, price });
+    setSelectedZoneId(deliveryZones?.[0]?.id ?? null);
+    setDistance(3);
+    setCustomerName('');
+    setCustomerPhone('');
+  };
+
+  const confirmOrder = () => {
+    if (!profile || !orderDialog) return;
+    const selectedZone = deliveryZones?.find(z => z.id === selectedZoneId);
+    const deliveryFee = selectedZone ? calculateDeliveryFee(selectedZone, distance) : 0;
+
+    // Track order with delivery info
+    supabase.from('orders').insert({
+      seller_id: profile.user_id,
+      product_id: orderDialog.productId,
+      customer_name: customerName,
+      customer_phone: customerPhone,
+      delivery_fee: deliveryFee,
+      delivery_address: selectedZone?.zone_name ?? '',
+    }).then(() => {});
+
+    const totalPrice = orderDialog.price + deliveryFee;
+    const deliveryInfo = selectedZone ? `\n🚚 Livraison ${selectedZone.zone_name} (~${distance}km): ${formatPrice(deliveryFee)}` : '';
+    const msg = `Bonjour ${profile.business_name}, je souhaite commander:\n\n📦 *${orderDialog.productName}*\n💰 Prix: ${formatPrice(orderDialog.price)}${deliveryInfo}\n💵 Total: ${formatPrice(totalPrice)}${customerName ? `\n👤 ${customerName}` : ''}${customerPhone ? `\n📱 ${customerPhone}` : ''}`;
+    const url = `https://wa.me/${profile.whatsapp_number.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(msg)}`;
     window.open(url, '_blank');
+    setOrderDialog(null);
   };
 
   if (profileLoading) {
