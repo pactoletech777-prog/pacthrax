@@ -12,7 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { formatPrice } from '@/lib/image-utils';
 import {
   Plus, Eye, Share2, ShoppingBag, Package, TrendingUp,
-  LogOut, User, ChevronRight, ClipboardList, BarChart3, Settings, Bell
+  LogOut, User, ChevronRight, ClipboardList, BarChart3, Settings, Bell, Truck
 } from 'lucide-react';
 import BannerCarousel from '@/components/BannerCarousel';
 import { toast } from 'sonner';
@@ -140,10 +140,16 @@ export default function Dashboard() {
           </Button>
         </div>
 
-        <Button onClick={() => navigate('/stats')} variant="outline" className="w-full h-14 rounded-xl gap-2">
-          <BarChart3 className="w-5 h-5" />
-          Voir les statistiques
-        </Button>
+        <div className="grid grid-cols-2 gap-3">
+          <Button onClick={() => navigate('/drivers')} variant="outline" className="h-14 rounded-xl gap-2">
+            <Truck className="w-5 h-5" />
+            Livreurs
+          </Button>
+          <Button onClick={() => navigate('/stats')} variant="outline" className="h-14 rounded-xl gap-2">
+            <BarChart3 className="w-5 h-5" />
+            Statistiques
+          </Button>
+        </div>
 
         {isAdmin && (
           <Button onClick={() => navigate('/admin')} variant="outline" className="w-full h-14 rounded-xl gap-2 border-accent text-accent">
