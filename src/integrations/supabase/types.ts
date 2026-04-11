@@ -44,11 +44,58 @@ export type Database = {
         }
         Relationships: []
       }
+      drivers: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+          phone: string
+          seller_id: string
+          status: Database["public"]["Enums"]["driver_status"]
+          total_deliveries: number
+          updated_at: string
+          vehicle_type: string
+          zone: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          phone: string
+          seller_id: string
+          status?: Database["public"]["Enums"]["driver_status"]
+          total_deliveries?: number
+          updated_at?: string
+          vehicle_type?: string
+          zone?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          phone?: string
+          seller_id?: string
+          status?: Database["public"]["Enums"]["driver_status"]
+          total_deliveries?: number
+          updated_at?: string
+          vehicle_type?: string
+          zone?: string
+        }
+        Relationships: []
+      }
       orders: {
         Row: {
           created_at: string
           customer_name: string | null
           customer_phone: string | null
+          delivered_at: string | null
+          delivery_address: string | null
+          delivery_fee: number
+          delivery_notes: string | null
+          driver_id: string | null
           id: string
           product_id: string
           seller_id: string
@@ -58,6 +105,11 @@ export type Database = {
           created_at?: string
           customer_name?: string | null
           customer_phone?: string | null
+          delivered_at?: string | null
+          delivery_address?: string | null
+          delivery_fee?: number
+          delivery_notes?: string | null
+          driver_id?: string | null
           id?: string
           product_id: string
           seller_id: string
@@ -67,12 +119,24 @@ export type Database = {
           created_at?: string
           customer_name?: string | null
           customer_phone?: string | null
+          delivered_at?: string | null
+          delivery_address?: string | null
+          delivery_fee?: number
+          delivery_notes?: string | null
+          driver_id?: string | null
           id?: string
           product_id?: string
           seller_id?: string
           status?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "orders_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "orders_product_id_fkey"
             columns: ["product_id"]
@@ -211,6 +275,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "user"
+      driver_status: "available" | "busy" | "offline"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -339,6 +404,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "user"],
+      driver_status: ["available", "busy", "offline"],
     },
   },
 } as const
