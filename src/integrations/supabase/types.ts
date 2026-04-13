@@ -82,6 +82,7 @@ export type Database = {
       }
       drivers: {
         Row: {
+          access_token: string
           created_at: string
           id: string
           is_active: boolean
@@ -95,6 +96,7 @@ export type Database = {
           zone: string
         }
         Insert: {
+          access_token?: string
           created_at?: string
           id?: string
           is_active?: boolean
@@ -108,6 +110,7 @@ export type Database = {
           zone?: string
         }
         Update: {
+          access_token?: string
           created_at?: string
           id?: string
           is_active?: boolean
@@ -301,6 +304,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_driver_id_by_token: { Args: { _token: string }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

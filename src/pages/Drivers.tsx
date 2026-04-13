@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useMyDrivers, useCreateDriver, useUpdateDriver, useDeleteDriver, Driver } from '@/hooks/useDrivers';
 import { useMyDeliveryZones, useCreateDeliveryZone, useUpdateDeliveryZone, useDeleteDeliveryZone, DeliveryZone, calculateDeliveryFee } from '@/hooks/useDeliveryZones';
 import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatPrice } from '@/lib/image-utils';
 import {
   ArrowLeft, Plus, Truck, Phone, MapPin, User, Bike, Car,
-  MoreVertical, Trash2, Edit2, CircleDot, Route
+  MoreVertical, Trash2, Edit2, CircleDot, Route, Link2, Copy
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -162,6 +163,14 @@ export default function Drivers() {
                               <DropdownMenuContent align="end">
                                 <DropdownMenuItem onClick={() => handleEdit(driver)}><Edit2 className="w-4 h-4 mr-2" />Modifier</DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => toggleStatus(driver)}><CircleDot className="w-4 h-4 mr-2" />{driver.status === 'available' ? 'Hors ligne' : 'Disponible'}</DropdownMenuItem>
+                                <DropdownMenuItem onClick={async () => {
+                                  const { data } = await supabase.from('drivers').select('access_token').eq('id', driver.id).single();
+                                  if (data?.access_token) {
+                                    const link = `${window.location.origin}/driver/${data.access_token}`;
+                                    navigator.clipboard.writeText(link);
+                                    toast.success('Lien du tableau de bord copié !');
+                                  }
+                                }}><Link2 className="w-4 h-4 mr-2" />Copier le lien</DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleDelete(driver.id)} className="text-destructive"><Trash2 className="w-4 h-4 mr-2" />Supprimer</DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
