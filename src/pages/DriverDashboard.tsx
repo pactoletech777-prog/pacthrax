@@ -79,15 +79,50 @@ export default function DriverDashboard() {
 
   useEffect(() => { fetchData(); }, [token]);
 
-  // Realtime subscription
+  // Realtime subscription with sound notification
   useEffect(() => {
     if (!driver) return;
     const channel = supabase
       .channel('driver-orders')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter: `driver_id=eq.${driver.id}` },
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders', filter: `driver_id=eq.${driver.id}` },
+        async (payload) => {
+          // Play notification sound
+          try {
+            const ctx = new AudioContext();
+            const playTone = (freq: number, delay: number) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.frequency.value = freq;
+              gain.gain.value = 0.4;
+              osc.start(ctx.currentTime + delay);
+              osc.stop(ctx.currentTime + delay + 0.15);
+            };
+            playTone(600, 0);
+            playTone(900, 0.2);
+            playTone(1200, 0.4);
+          } catch {}
+
+          // Browser notification
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('🚚 Nouvelle livraison !', { body: 'Une commande vient de vous être assignée', icon: '/placeholder.svg' });
+          }
+
+          toast.success('🚚 Nouvelle livraison assignée !', { description: 'Consultez les détails ci-dessous', duration: 10000 });
+          fetchData();
+        }
+      )
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders', filter: `driver_id=eq.${driver.id}` },
         () => fetchData()
       )
       .subscribe();
+
+    // Request notification permission
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+
     return () => { supabase.removeChannel(channel); };
   }, [driver?.id]);
 
