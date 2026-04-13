@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMyDrivers, useCreateDriver, useUpdateDriver, useDeleteDriver, Driver } from '@/hooks/useDrivers';
 import { useMyDeliveryZones, useCreateDeliveryZone, useUpdateDeliveryZone, useDeleteDeliveryZone, DeliveryZone, calculateDeliveryFee } from '@/hooks/useDeliveryZones';
 import { useAuth } from '@/hooks/useAuth';
+import { useMyOrders } from '@/hooks/useOrders';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -12,7 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatPrice } from '@/lib/image-utils';
 import {
   ArrowLeft, Plus, Truck, Phone, MapPin, User, Bike, Car,
-  MoreVertical, Trash2, Edit2, CircleDot, Route, Link2, Copy
+  MoreVertical, Trash2, Edit2, CircleDot, Route, Link2, BarChart3, Clock, DollarSign, CheckCircle2, TrendingUp
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
