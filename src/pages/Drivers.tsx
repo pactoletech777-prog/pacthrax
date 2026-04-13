@@ -36,6 +36,7 @@ export default function Drivers() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { data: drivers, isLoading } = useMyDrivers();
+  const { data: orders } = useMyOrders();
   const { data: zones, isLoading: zonesLoading } = useMyDeliveryZones();
   const createDriver = useCreateDriver();
   const updateDriver = useUpdateDriver();
@@ -88,6 +89,28 @@ export default function Drivers() {
   const availableCount = drivers?.filter(d => d.status === 'available').length ?? 0;
   const busyCount = drivers?.filter(d => d.status === 'busy').length ?? 0;
 
+  // Compute per-driver stats
+  const driverStats = useMemo(() => {
+    if (!drivers || !orders) return [];
+    return drivers.map(driver => {
+      const driverOrders = orders.filter((o: any) => o.driver_id === driver.id);
+      const delivered = driverOrders.filter((o: any) => o.status === 'delivered');
+      const totalRevenue = delivered.reduce((sum: number, o: any) => sum + (o.delivery_fee || 0), 0);
+      
+      // Average delivery time (created_at → delivered_at)
+      const times = delivered
+        .filter((o: any) => o.delivered_at)
+        .map((o: any) => new Date(o.delivered_at).getTime() - new Date(o.created_at).getTime());
+      const avgTimeMs = times.length > 0 ? times.reduce((a: number, b: number) => a + b, 0) / times.length : 0;
+      const avgTimeMin = Math.round(avgTimeMs / 60000);
+
+      const pending = driverOrders.filter((o: any) => o.status === 'confirmed' || o.status === 'delivering').length;
+      const successRate = driverOrders.length > 0 ? Math.round((delivered.length / driverOrders.length) * 100) : 0;
+
+      return { driver, deliveredCount: delivered.length, totalOrders: driverOrders.length, totalRevenue, avgTimeMin, pending, successRate };
+    }).sort((a, b) => b.deliveredCount - a.deliveredCount);
+  }, [drivers, orders]);
+
   return (
     <div className="min-h-screen bg-background pb-8">
       <div className="flex items-center gap-3 px-6 py-4">
@@ -100,8 +123,9 @@ export default function Drivers() {
       <div className="px-6">
         <Tabs defaultValue="drivers">
           <TabsList className="w-full rounded-xl mb-4">
-            <TabsTrigger value="drivers" className="flex-1 gap-1.5 rounded-lg"><Truck className="w-4 h-4" />Livreurs</TabsTrigger>
-            <TabsTrigger value="zones" className="flex-1 gap-1.5 rounded-lg"><Route className="w-4 h-4" />Zones & Tarifs</TabsTrigger>
+            <TabsTrigger value="drivers" className="flex-1 gap-1.5 rounded-lg text-xs"><Truck className="w-4 h-4" />Livreurs</TabsTrigger>
+            <TabsTrigger value="stats" className="flex-1 gap-1.5 rounded-lg text-xs"><BarChart3 className="w-4 h-4" />Stats</TabsTrigger>
+            <TabsTrigger value="zones" className="flex-1 gap-1.5 rounded-lg text-xs"><Route className="w-4 h-4" />Zones</TabsTrigger>
           </TabsList>
 
           {/* ===== DRIVERS TAB ===== */}
