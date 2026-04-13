@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMyDrivers, useCreateDriver, useUpdateDriver, useDeleteDriver, Driver } from '@/hooks/useDrivers';
 import { useMyDeliveryZones, useCreateDeliveryZone, useUpdateDeliveryZone, useDeleteDeliveryZone, DeliveryZone, calculateDeliveryFee } from '@/hooks/useDeliveryZones';
 import { useAuth } from '@/hooks/useAuth';
+import { useMyOrders } from '@/hooks/useOrders';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -12,7 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatPrice } from '@/lib/image-utils';
 import {
   ArrowLeft, Plus, Truck, Phone, MapPin, User, Bike, Car,
-  MoreVertical, Trash2, Edit2, CircleDot, Route, Link2, Copy
+  MoreVertical, Trash2, Edit2, CircleDot, Route, Link2, BarChart3, Clock, DollarSign, CheckCircle2, TrendingUp
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -35,6 +36,7 @@ export default function Drivers() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { data: drivers, isLoading } = useMyDrivers();
+  const { data: orders } = useMyOrders();
   const { data: zones, isLoading: zonesLoading } = useMyDeliveryZones();
   const createDriver = useCreateDriver();
   const updateDriver = useUpdateDriver();
@@ -87,6 +89,28 @@ export default function Drivers() {
   const availableCount = drivers?.filter(d => d.status === 'available').length ?? 0;
   const busyCount = drivers?.filter(d => d.status === 'busy').length ?? 0;
 
+  // Compute per-driver stats
+  const driverStats = useMemo(() => {
+    if (!drivers || !orders) return [];
+    return drivers.map(driver => {
+      const driverOrders = orders.filter((o: any) => o.driver_id === driver.id);
+      const delivered = driverOrders.filter((o: any) => o.status === 'delivered');
+      const totalRevenue = delivered.reduce((sum: number, o: any) => sum + (o.delivery_fee || 0), 0);
+      
+      // Average delivery time (created_at → delivered_at)
+      const times = delivered
+        .filter((o: any) => o.delivered_at)
+        .map((o: any) => new Date(o.delivered_at).getTime() - new Date(o.created_at).getTime());
+      const avgTimeMs = times.length > 0 ? times.reduce((a: number, b: number) => a + b, 0) / times.length : 0;
+      const avgTimeMin = Math.round(avgTimeMs / 60000);
+
+      const pending = driverOrders.filter((o: any) => o.status === 'confirmed' || o.status === 'delivering').length;
+      const successRate = driverOrders.length > 0 ? Math.round((delivered.length / driverOrders.length) * 100) : 0;
+
+      return { driver, deliveredCount: delivered.length, totalOrders: driverOrders.length, totalRevenue, avgTimeMin, pending, successRate };
+    }).sort((a, b) => b.deliveredCount - a.deliveredCount);
+  }, [drivers, orders]);
+
   return (
     <div className="min-h-screen bg-background pb-8">
       <div className="flex items-center gap-3 px-6 py-4">
@@ -99,8 +123,9 @@ export default function Drivers() {
       <div className="px-6">
         <Tabs defaultValue="drivers">
           <TabsList className="w-full rounded-xl mb-4">
-            <TabsTrigger value="drivers" className="flex-1 gap-1.5 rounded-lg"><Truck className="w-4 h-4" />Livreurs</TabsTrigger>
-            <TabsTrigger value="zones" className="flex-1 gap-1.5 rounded-lg"><Route className="w-4 h-4" />Zones & Tarifs</TabsTrigger>
+            <TabsTrigger value="drivers" className="flex-1 gap-1.5 rounded-lg text-xs"><Truck className="w-4 h-4" />Livreurs</TabsTrigger>
+            <TabsTrigger value="stats" className="flex-1 gap-1.5 rounded-lg text-xs"><BarChart3 className="w-4 h-4" />Stats</TabsTrigger>
+            <TabsTrigger value="zones" className="flex-1 gap-1.5 rounded-lg text-xs"><Route className="w-4 h-4" />Zones</TabsTrigger>
           </TabsList>
 
           {/* ===== DRIVERS TAB ===== */}
@@ -192,7 +217,102 @@ export default function Drivers() {
             )}
           </TabsContent>
 
-          {/* ===== ZONES TAB ===== */}
+          {/* ===== STATS TAB ===== */}
+          <TabsContent value="stats" className="space-y-4">
+            {driverStats.length === 0 ? (
+              <div className="text-center py-12">
+                <BarChart3 className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+                <p className="text-lg font-medium text-muted-foreground">Aucune donnée</p>
+                <p className="text-sm text-muted-foreground">Les statistiques apparaîtront une fois des livraisons effectuées</p>
+              </div>
+            ) : (
+              <>
+                {/* Global summary */}
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="bg-primary/10 rounded-xl p-3 text-center">
+                    <CheckCircle2 className="w-5 h-5 text-primary mx-auto mb-1" />
+                    <p className="text-lg font-bold text-foreground">{driverStats.reduce((s, d) => s + d.deliveredCount, 0)}</p>
+                    <p className="text-[10px] text-muted-foreground">Livrées</p>
+                  </div>
+                  <div className="bg-accent rounded-xl p-3 text-center">
+                    <Clock className="w-5 h-5 text-accent-foreground mx-auto mb-1" />
+                    <p className="text-lg font-bold text-foreground">
+                      {(() => { const all = driverStats.filter(d => d.avgTimeMin > 0); return all.length ? Math.round(all.reduce((s, d) => s + d.avgTimeMin, 0) / all.length) : 0; })()} min
+                    </p>
+                    <p className="text-[10px] text-muted-foreground">Temps moy.</p>
+                  </div>
+                  <div className="bg-secondary rounded-xl p-3 text-center">
+                    <DollarSign className="w-5 h-5 text-secondary-foreground mx-auto mb-1" />
+                    <p className="text-lg font-bold text-foreground">{formatPrice(driverStats.reduce((s, d) => s + d.totalRevenue, 0))}</p>
+                    <p className="text-[10px] text-muted-foreground">Revenus</p>
+                  </div>
+                </div>
+
+                {/* Per-driver stats */}
+                <div className="space-y-3">
+                  {driverStats.map(({ driver, deliveredCount, totalOrders, totalRevenue, avgTimeMin, pending, successRate }, idx) => {
+                    const VI = VEHICLE_TYPES.find(v => v.value === driver.vehicle_type)?.icon ?? Truck;
+                    return (
+                      <Card key={driver.id} className="rounded-2xl">
+                        <CardContent className="p-4">
+                          <div className="flex items-center gap-3 mb-3">
+                            <div className="relative">
+                              <div className="w-11 h-11 rounded-full bg-primary/10 flex items-center justify-center">
+                                <VI className="w-5 h-5 text-primary" />
+                              </div>
+                              {idx === 0 && deliveredCount > 0 && (
+                                <span className="absolute -top-1 -right-1 text-xs">🏆</span>
+                              )}
+                            </div>
+                            <div className="flex-1">
+                              <p className="font-semibold text-foreground">{driver.name}</p>
+                              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                {driver.zone && <span className="flex items-center gap-0.5"><MapPin className="w-3 h-3" />{driver.zone}</span>}
+                              </div>
+                            </div>
+                            {pending > 0 && (
+                              <span className="bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 text-xs font-medium px-2 py-0.5 rounded-full">
+                                {pending} en cours
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="grid grid-cols-4 gap-1.5">
+                            <div className="bg-muted/50 rounded-lg p-2 text-center">
+                              <p className="text-xs text-muted-foreground">Livrées</p>
+                              <p className="text-sm font-bold text-foreground">{deliveredCount}</p>
+                            </div>
+                            <div className="bg-muted/50 rounded-lg p-2 text-center">
+                              <p className="text-xs text-muted-foreground">Taux</p>
+                              <p className="text-sm font-bold text-foreground">{successRate}%</p>
+                            </div>
+                            <div className="bg-muted/50 rounded-lg p-2 text-center">
+                              <p className="text-xs text-muted-foreground">Temps</p>
+                              <p className="text-sm font-bold text-foreground">{avgTimeMin > 0 ? `${avgTimeMin}m` : '—'}</p>
+                            </div>
+                            <div className="bg-primary/10 rounded-lg p-2 text-center">
+                              <p className="text-xs text-muted-foreground">Revenus</p>
+                              <p className="text-xs font-bold text-primary">{formatPrice(totalRevenue)}</p>
+                            </div>
+                          </div>
+
+                          {/* Mini progress bar for success rate */}
+                          {totalOrders > 0 && (
+                            <div className="mt-2">
+                              <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+                                <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${successRate}%` }} />
+                              </div>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </TabsContent>
+
           <TabsContent value="zones" className="space-y-4">
             <Button onClick={() => { resetZoneForm(); setShowZoneForm(true); }} className="w-full rounded-xl h-12 gap-2">
               <Plus className="w-5 h-5" /> Ajouter une zone
