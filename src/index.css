@@ -4,83 +4,113 @@
 
 @layer base {
   :root {
-    --background: 270 20% 98%;
-    --foreground: 270 50% 10%;
+    --background: 270 35% 6%;
+    --foreground: 270 20% 96%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 270 50% 10%;
+    --card: 270 35% 10%;
+    --card-foreground: 270 20% 96%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 270 50% 10%;
+    --popover: 270 35% 10%;
+    --popover-foreground: 270 20% 96%;
 
-    --primary: 270 60% 50%;
+    --primary: 270 80% 60%;
     --primary-foreground: 0 0% 100%;
+    --primary-glow: 280 100% 70%;
 
-    --secondary: 42 90% 55%;
+    --secondary: 42 95% 60%;
     --secondary-foreground: 270 50% 10%;
+    --secondary-glow: 48 100% 65%;
 
-    --muted: 270 15% 93%;
-    --muted-foreground: 270 10% 45%;
+    --muted: 270 25% 15%;
+    --muted-foreground: 270 15% 70%;
 
-    --accent: 42 90% 55%;
+    --accent: 42 95% 60%;
     --accent-foreground: 270 50% 10%;
 
-    --destructive: 0 84% 60%;
+    --destructive: 0 90% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 270 15% 88%;
-    --input: 270 15% 88%;
-    --ring: 270 60% 50%;
+    --border: 270 50% 25%;
+    --input: 270 30% 14%;
+    --ring: 270 80% 60%;
 
-    --radius: 0.75rem;
+    --radius: 0.875rem;
 
-    --sidebar-background: 270 30% 96%;
-    --sidebar-foreground: 270 50% 10%;
-    --sidebar-primary: 270 60% 50%;
+    /* Neon glow tokens */
+    --neon-primary: 270 100% 65%;
+    --neon-secondary: 48 100% 60%;
+    --glow-primary: 0 0 20px hsl(var(--neon-primary) / 0.6), 0 0 40px hsl(var(--neon-primary) / 0.3);
+    --glow-secondary: 0 0 20px hsl(var(--neon-secondary) / 0.6), 0 0 40px hsl(var(--neon-secondary) / 0.3);
+    --glow-soft: 0 0 15px hsl(var(--primary) / 0.4);
+
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(270 80% 55%), hsl(280 100% 70%));
+    --gradient-secondary: linear-gradient(135deg, hsl(42 95% 55%), hsl(48 100% 65%));
+    --gradient-cosmic: linear-gradient(135deg, hsl(270 60% 15%) 0%, hsl(280 50% 10%) 50%, hsl(260 70% 12%) 100%);
+    --gradient-neon: linear-gradient(90deg, hsl(270 100% 65%) 0%, hsl(48 100% 60%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(270 35% 12% / 0.9) 0%, hsl(270 40% 8% / 0.9) 100%);
+
+    --sidebar-background: 270 40% 8%;
+    --sidebar-foreground: 270 20% 96%;
+    --sidebar-primary: 270 80% 60%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 42 90% 55%;
+    --sidebar-accent: 42 95% 60%;
     --sidebar-accent-foreground: 270 50% 10%;
-    --sidebar-border: 270 15% 88%;
-    --sidebar-ring: 270 60% 50%;
+    --sidebar-border: 270 50% 20%;
+    --sidebar-ring: 270 80% 60%;
   }
 
-  .dark {
-    --background: 270 30% 8%;
-    --foreground: 270 10% 95%;
+  .light {
+    --background: 270 30% 96%;
+    --foreground: 270 50% 8%;
 
-    --card: 270 30% 12%;
-    --card-foreground: 270 10% 95%;
+    --card: 0 0% 100%;
+    --card-foreground: 270 50% 8%;
 
-    --popover: 270 30% 12%;
-    --popover-foreground: 270 10% 95%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 270 50% 8%;
 
-    --primary: 270 60% 60%;
+    --primary: 270 70% 50%;
     --primary-foreground: 0 0% 100%;
+    --primary-glow: 280 90% 65%;
 
-    --secondary: 42 90% 55%;
+    --secondary: 42 90% 50%;
     --secondary-foreground: 270 50% 10%;
+    --secondary-glow: 48 95% 60%;
 
-    --muted: 270 20% 18%;
-    --muted-foreground: 270 10% 60%;
+    --muted: 270 20% 92%;
+    --muted-foreground: 270 15% 40%;
 
     --accent: 42 90% 55%;
     --accent-foreground: 270 50% 10%;
 
-    --destructive: 0 62% 30%;
+    --destructive: 0 84% 55%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 270 20% 20%;
-    --input: 270 20% 20%;
-    --ring: 270 60% 60%;
+    --border: 270 30% 80%;
+    --input: 270 20% 90%;
+    --ring: 270 70% 50%;
 
-    --sidebar-background: 270 30% 10%;
-    --sidebar-foreground: 270 10% 95%;
-    --sidebar-primary: 270 60% 60%;
+    --neon-primary: 270 80% 55%;
+    --neon-secondary: 42 90% 50%;
+    --glow-primary: 0 0 15px hsl(var(--neon-primary) / 0.4);
+    --glow-secondary: 0 0 15px hsl(var(--neon-secondary) / 0.4);
+    --glow-soft: 0 0 10px hsl(var(--primary) / 0.25);
+
+    --gradient-primary: linear-gradient(135deg, hsl(270 70% 50%), hsl(280 90% 65%));
+    --gradient-secondary: linear-gradient(135deg, hsl(42 90% 50%), hsl(48 95% 60%));
+    --gradient-cosmic: linear-gradient(135deg, hsl(270 30% 96%) 0%, hsl(280 25% 94%) 100%);
+    --gradient-neon: linear-gradient(90deg, hsl(270 80% 55%) 0%, hsl(42 90% 50%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100% / 0.95), hsl(270 20% 98% / 0.95));
+
+    --sidebar-background: 270 25% 94%;
+    --sidebar-foreground: 270 50% 8%;
+    --sidebar-primary: 270 70% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 42 90% 55%;
     --sidebar-accent-foreground: 270 50% 10%;
-    --sidebar-border: 270 20% 20%;
-    --sidebar-ring: 270 60% 60%;
+    --sidebar-border: 270 25% 82%;
+    --sidebar-ring: 270 70% 50%;
   }
 }
 
@@ -91,7 +121,115 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Montserrat', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
+    background-image:
+      radial-gradient(circle at 20% 0%, hsl(var(--primary) / 0.15) 0%, transparent 40%),
+      radial-gradient(circle at 80% 100%, hsl(var(--secondary) / 0.1) 0%, transparent 40%),
+      linear-gradient(180deg, hsl(var(--background)) 0%, hsl(270 40% 4%) 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+
+  .light body {
+    background-image:
+      radial-gradient(circle at 20% 0%, hsl(var(--primary) / 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 80% 100%, hsl(var(--secondary) / 0.06) 0%, transparent 40%),
+      linear-gradient(180deg, hsl(var(--background)) 0%, hsl(270 25% 92%) 100%);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Orbitron', 'Montserrat', sans-serif;
+    letter-spacing: 0.02em;
+  }
+}
+
+@layer components {
+  .neon-text {
+    color: hsl(var(--neon-primary));
+    text-shadow: 0 0 10px hsl(var(--neon-primary) / 0.8), 0 0 20px hsl(var(--neon-primary) / 0.5);
+  }
+
+  .neon-text-gold {
+    color: hsl(var(--neon-secondary));
+    text-shadow: 0 0 10px hsl(var(--neon-secondary) / 0.8), 0 0 20px hsl(var(--neon-secondary) / 0.5);
+  }
+
+  .neon-border {
+    border: 1px solid hsl(var(--primary) / 0.5);
+    box-shadow: var(--glow-soft), inset 0 0 15px hsl(var(--primary) / 0.1);
+  }
+
+  .neon-border-gold {
+    border: 1px solid hsl(var(--secondary) / 0.5);
+    box-shadow: var(--glow-secondary), inset 0 0 15px hsl(var(--secondary) / 0.1);
+  }
+
+  .glow-primary {
+    box-shadow: var(--glow-primary);
+  }
+
+  .glow-secondary {
+    box-shadow: var(--glow-secondary);
+  }
+
+  .glass-card {
+    background: var(--gradient-card);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid hsl(var(--primary) / 0.2);
+  }
+
+  .gradient-text {
+    background: var(--gradient-neon);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  .scanline::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 50%, hsl(var(--primary) / 0.03) 50%);
+    background-size: 100% 4px;
+    pointer-events: none;
+    z-index: 1;
+  }
+}
+
+@layer utilities {
+  @keyframes neon-pulse {
+    0%, 100% {
+      box-shadow: 0 0 15px hsl(var(--primary) / 0.5), 0 0 30px hsl(var(--primary) / 0.3);
+    }
+    50% {
+      box-shadow: 0 0 25px hsl(var(--primary) / 0.8), 0 0 50px hsl(var(--primary) / 0.5);
+    }
+  }
+
+  @keyframes neon-flicker {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.85; }
+  }
+
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  .animate-neon-pulse {
+    animation: neon-pulse 2.5s ease-in-out infinite;
+  }
+
+  .animate-neon-flicker {
+    animation: neon-flicker 3s ease-in-out infinite;
+  }
+
+  .animate-shimmer {
+    background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.2), transparent);
+    background-size: 200% 100%;
+    animation: shimmer 2s linear infinite;
   }
 }
