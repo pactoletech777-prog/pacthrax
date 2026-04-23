@@ -2,10 +2,10 @@ import { useEffect } from 'react';
 
 export function useDarkMode() {
   useEffect(() => {
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const mq = window.matchMedia('(prefers-color-scheme: light)');
 
-    const apply = (dark: boolean) => {
-      document.documentElement.classList.toggle('dark', dark);
+    const apply = (light: boolean) => {
+      document.documentElement.classList.toggle('light', light);
     };
 
     apply(mq.matches);
