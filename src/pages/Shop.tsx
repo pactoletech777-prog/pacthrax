@@ -53,7 +53,7 @@ export default function Shop() {
 
     const totalPrice = orderDialog.price + deliveryFee;
     const deliveryInfo = selectedZone ? `\n🚚 Livraison ${selectedZone.zone_name} (~${distance}km): ${formatPrice(deliveryFee)}` : '';
-    const msg = `Bonjour ${profile.business_name}, je souhaite commander:\n\n📦 *${orderDialog.productName}*\n💰 Prix: ${formatPrice(orderDialog.price)}${deliveryInfo}\n💵 Total: ${formatPrice(totalPrice)}${customerName ? `\n👤 ${customerName}` : ''}${customerPhone ? `\n📱 ${customerPhone}` : ''}`;
+    const msg = `Bonjour, je veux commander ${orderDialog.productName}\n\n💰 Prix: ${formatPrice(orderDialog.price)}${deliveryInfo}\n💵 Total: ${formatPrice(totalPrice)}${customerName ? `\n👤 ${customerName}` : ''}${customerPhone ? `\n📱 ${customerPhone}` : ''}`;
     const url = `https://wa.me/${profile.whatsapp_number.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(msg)}`;
     window.open(url, '_blank');
     setOrderDialog(null);
