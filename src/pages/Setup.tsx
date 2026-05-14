@@ -35,6 +35,7 @@ const CATEGORIES = [
 
 export default function Setup() {
   const [businessName, setBusinessName] = useState('');
+  const [dial, setDial] = useState('+229');
   const [whatsapp, setWhatsapp] = useState('');
   const [category, setCategory] = useState('');
   const navigate = useNavigate();
@@ -42,7 +43,8 @@ export default function Setup() {
   const updateProfile = useUpdateProfile();
 
   const handleSubmit = async () => {
-    if (!businessName.trim() || !whatsapp.trim()) {
+    const localDigits = whatsapp.replace(/\D/g, '');
+    if (!businessName.trim() || localDigits.length < 6) {
       toast.error('Remplis tous les champs');
       return;
     }
@@ -53,7 +55,7 @@ export default function Setup() {
       toast.error('Impossible de générer le lien, réessaye');
       return;
     }
-    const fullWhatsapp = whatsapp.startsWith('+') ? whatsapp : `+229${whatsapp}`;
+    const fullWhatsapp = `${dial}${localDigits}`;
 
     updateProfile.mutate(
       { business_name: businessName, whatsapp_number: fullWhatsapp, slug, category },
