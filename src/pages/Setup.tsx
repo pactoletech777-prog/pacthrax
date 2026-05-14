@@ -2,11 +2,30 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useUpdateProfile } from '@/hooks/useProfile';
+import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { slugify } from '@/lib/image-utils';
 import { Store, MessageCircle, ArrowRight, Sparkles } from 'lucide-react';
+
+async function generateUniqueSlug(base: string): Promise<string> {
+  const root = slugify(base) || 'boutique';
+  let candidate = root;
+  let suffix = 1;
+  while (suffix < 50) {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('id')
+      .eq('slug', candidate)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return candidate;
+    suffix += 1;
+    candidate = `${root}-${suffix}`;
+  }
+  return `${root}-${Math.random().toString(36).slice(2, 6)}`;
+}
 
 const CATEGORIES = [
   'Coiffure & Beauté', 'Vêtements & Mode', 'Alimentation',
@@ -26,23 +45,25 @@ export default function Setup() {
       toast.error('Remplis tous les champs');
       return;
     }
-    const slug = slugify(businessName);
+    let slug: string;
+    try {
+      slug = await generateUniqueSlug(businessName);
+    } catch {
+      toast.error('Impossible de générer le lien, réessaye');
+      return;
+    }
     const fullWhatsapp = whatsapp.startsWith('+') ? whatsapp : `+229${whatsapp}`;
-    
+
     updateProfile.mutate(
       { business_name: businessName, whatsapp_number: fullWhatsapp, slug, category },
       {
         onSuccess: () => {
-          toast.success('Boutique créée ! 🎉');
+          const url = `${window.location.origin}/shop/${slug}`;
+          navigator.clipboard?.writeText(url).catch(() => {});
+          toast.success(`Boutique créée ! Lien copié : paylink.app/${slug}`);
           navigate('/dashboard');
         },
-        onError: (err: any) => {
-          if (err.message?.includes('duplicate')) {
-            toast.error('Ce nom est déjà pris, choisis-en un autre');
-          } else {
-            toast.error('Erreur, réessaye');
-          }
-        },
+        onError: () => toast.error('Erreur, réessaye'),
       }
     );
   };
