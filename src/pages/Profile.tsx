@@ -63,8 +63,10 @@ export default function Profile() {
 
   const handleSave = () => {
     const slug = slugify(businessName);
+    const localDigits = whatsapp.replace(/\D/g, '');
+    const fullWhatsapp = localDigits ? `${dial}${localDigits}` : '';
     updateProfile.mutate(
-      { business_name: businessName, whatsapp_number: whatsapp, description, category, logo_url: logoUrl, slug },
+      { business_name: businessName, whatsapp_number: fullWhatsapp, description, category, logo_url: logoUrl, slug },
       {
         onSuccess: () => toast.success('Profil mis à jour !'),
         onError: () => toast.error('Erreur'),
