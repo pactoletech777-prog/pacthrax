@@ -24,6 +24,7 @@ export default function Profile() {
   const { user } = useAuth();
 
   const [businessName, setBusinessName] = useState('');
+  const [dial, setDial] = useState('+229');
   const [whatsapp, setWhatsapp] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('');
