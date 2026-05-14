@@ -34,7 +34,9 @@ export default function Profile() {
   useEffect(() => {
     if (profile) {
       setBusinessName(profile.business_name);
-      setWhatsapp(profile.whatsapp_number);
+      const { dial: d, local } = splitPhone(profile.whatsapp_number);
+      setDial(d);
+      setWhatsapp(local);
       setDescription(profile.description ?? '');
       setCategory(profile.category ?? '');
       setLogoUrl(profile.logo_url ?? '');
