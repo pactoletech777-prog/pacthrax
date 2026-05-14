@@ -7,12 +7,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { slugify } from '@/lib/image-utils';
+import { Store, MessageCircle, ArrowRight, Sparkles } from 'lucide-react';
 
 async function generateUniqueSlug(base: string): Promise<string> {
   const root = slugify(base) || 'boutique';
   let candidate = root;
   let suffix = 1;
-  // try up to a reasonable number of variations
   while (suffix < 50) {
     const { data, error } = await supabase
       .from('profiles')
@@ -24,10 +24,8 @@ async function generateUniqueSlug(base: string): Promise<string> {
     suffix += 1;
     candidate = `${root}-${suffix}`;
   }
-  // fallback with random suffix
   return `${root}-${Math.random().toString(36).slice(2, 6)}`;
 }
-import { Store, MessageCircle, ArrowRight, Sparkles } from 'lucide-react';
 
 const CATEGORIES = [
   'Coiffure & Beauté', 'Vêtements & Mode', 'Alimentation',
