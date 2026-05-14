@@ -2,10 +2,31 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useUpdateProfile } from '@/hooks/useProfile';
+import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { slugify } from '@/lib/image-utils';
+
+async function generateUniqueSlug(base: string): Promise<string> {
+  const root = slugify(base) || 'boutique';
+  let candidate = root;
+  let suffix = 1;
+  // try up to a reasonable number of variations
+  while (suffix < 50) {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('id')
+      .eq('slug', candidate)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return candidate;
+    suffix += 1;
+    candidate = `${root}-${suffix}`;
+  }
+  // fallback with random suffix
+  return `${root}-${Math.random().toString(36).slice(2, 6)}`;
+}
 import { Store, MessageCircle, ArrowRight, Sparkles } from 'lucide-react';
 
 const CATEGORIES = [
