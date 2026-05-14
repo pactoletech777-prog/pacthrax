@@ -47,23 +47,25 @@ export default function Setup() {
       toast.error('Remplis tous les champs');
       return;
     }
-    const slug = slugify(businessName);
+    let slug: string;
+    try {
+      slug = await generateUniqueSlug(businessName);
+    } catch {
+      toast.error('Impossible de générer le lien, réessaye');
+      return;
+    }
     const fullWhatsapp = whatsapp.startsWith('+') ? whatsapp : `+229${whatsapp}`;
-    
+
     updateProfile.mutate(
       { business_name: businessName, whatsapp_number: fullWhatsapp, slug, category },
       {
         onSuccess: () => {
-          toast.success('Boutique créée ! 🎉');
+          const url = `${window.location.origin}/shop/${slug}`;
+          navigator.clipboard?.writeText(url).catch(() => {});
+          toast.success(`Boutique créée ! Lien copié : paylink.app/${slug}`);
           navigate('/dashboard');
         },
-        onError: (err: any) => {
-          if (err.message?.includes('duplicate')) {
-            toast.error('Ce nom est déjà pris, choisis-en un autre');
-          } else {
-            toast.error('Erreur, réessaye');
-          }
-        },
+        onError: () => toast.error('Erreur, réessaye'),
       }
     );
   };
