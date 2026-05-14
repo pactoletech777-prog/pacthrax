@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { compressImage, slugify } from '@/lib/image-utils';
 import { toast } from 'sonner';
 import { ArrowLeft, Camera, Save, Copy, Share2 } from 'lucide-react';
+import { PhoneInput, splitPhone } from '@/components/PhoneInput';
 
 const CATEGORIES = [
   'Coiffure & Beauté', 'Vêtements & Mode', 'Alimentation',
@@ -23,6 +24,7 @@ export default function Profile() {
   const { user } = useAuth();
 
   const [businessName, setBusinessName] = useState('');
+  const [dial, setDial] = useState('+229');
   const [whatsapp, setWhatsapp] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('');
@@ -32,7 +34,9 @@ export default function Profile() {
   useEffect(() => {
     if (profile) {
       setBusinessName(profile.business_name);
-      setWhatsapp(profile.whatsapp_number);
+      const { dial: d, local } = splitPhone(profile.whatsapp_number);
+      setDial(d);
+      setWhatsapp(local);
       setDescription(profile.description ?? '');
       setCategory(profile.category ?? '');
       setLogoUrl(profile.logo_url ?? '');
@@ -59,8 +63,10 @@ export default function Profile() {
 
   const handleSave = () => {
     const slug = slugify(businessName);
+    const localDigits = whatsapp.replace(/\D/g, '');
+    const fullWhatsapp = localDigits ? `${dial}${localDigits}` : '';
     updateProfile.mutate(
-      { business_name: businessName, whatsapp_number: whatsapp, description, category, logo_url: logoUrl, slug },
+      { business_name: businessName, whatsapp_number: fullWhatsapp, description, category, logo_url: logoUrl, slug },
       {
         onSuccess: () => toast.success('Profil mis à jour !'),
         onError: () => toast.error('Erreur'),
@@ -130,7 +136,7 @@ export default function Profile() {
 
           <div className="space-y-2">
             <label className="text-sm font-medium">WhatsApp</label>
-            <Input type="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} className="h-14 rounded-xl text-lg" />
+            <PhoneInput dial={dial} local={whatsapp} onDialChange={setDial} onLocalChange={setWhatsapp} />
           </div>
 
           <div className="space-y-2">

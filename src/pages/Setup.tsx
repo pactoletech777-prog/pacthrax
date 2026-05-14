@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { slugify } from '@/lib/image-utils';
-import { Store, MessageCircle, ArrowRight, Sparkles } from 'lucide-react';
+import { Store, ArrowRight, Sparkles } from 'lucide-react';
+import { PhoneInput } from '@/components/PhoneInput';
 
 async function generateUniqueSlug(base: string): Promise<string> {
   const root = slugify(base) || 'boutique';
@@ -34,6 +35,7 @@ const CATEGORIES = [
 
 export default function Setup() {
   const [businessName, setBusinessName] = useState('');
+  const [dial, setDial] = useState('+229');
   const [whatsapp, setWhatsapp] = useState('');
   const [category, setCategory] = useState('');
   const navigate = useNavigate();
@@ -41,7 +43,8 @@ export default function Setup() {
   const updateProfile = useUpdateProfile();
 
   const handleSubmit = async () => {
-    if (!businessName.trim() || !whatsapp.trim()) {
+    const localDigits = whatsapp.replace(/\D/g, '');
+    if (!businessName.trim() || localDigits.length < 6) {
       toast.error('Remplis tous les champs');
       return;
     }
@@ -52,7 +55,7 @@ export default function Setup() {
       toast.error('Impossible de générer le lien, réessaye');
       return;
     }
-    const fullWhatsapp = whatsapp.startsWith('+') ? whatsapp : `+229${whatsapp}`;
+    const fullWhatsapp = `${dial}${localDigits}`;
 
     updateProfile.mutate(
       { business_name: businessName, whatsapp_number: fullWhatsapp, slug, category },
@@ -101,16 +104,12 @@ export default function Setup() {
 
           <div className="space-y-2">
             <label className="text-sm font-medium text-foreground">Numéro WhatsApp</label>
-            <div className="relative">
-              <MessageCircle className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-              <Input
-                type="tel"
-                placeholder="+229 97 00 00 00"
-                value={whatsapp}
-                onChange={(e) => setWhatsapp(e.target.value)}
-                className="pl-11 h-14 text-lg rounded-xl"
-              />
-            </div>
+            <PhoneInput
+              dial={dial}
+              local={whatsapp}
+              onDialChange={setDial}
+              onLocalChange={setWhatsapp}
+            />
           </div>
 
           <div className="space-y-2">
