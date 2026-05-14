@@ -104,16 +104,12 @@ export default function Setup() {
 
           <div className="space-y-2">
             <label className="text-sm font-medium text-foreground">Numéro WhatsApp</label>
-            <div className="relative">
-              <MessageCircle className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-              <Input
-                type="tel"
-                placeholder="+229 97 00 00 00"
-                value={whatsapp}
-                onChange={(e) => setWhatsapp(e.target.value)}
-                className="pl-11 h-14 text-lg rounded-xl"
-              />
-            </div>
+            <PhoneInput
+              dial={dial}
+              local={whatsapp}
+              onDialChange={setDial}
+              onLocalChange={setWhatsapp}
+            />
           </div>
 
           <div className="space-y-2">
