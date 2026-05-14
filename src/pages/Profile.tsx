@@ -136,7 +136,7 @@ export default function Profile() {
 
           <div className="space-y-2">
             <label className="text-sm font-medium">WhatsApp</label>
-            <Input type="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} className="h-14 rounded-xl text-lg" />
+            <PhoneInput dial={dial} local={whatsapp} onDialChange={setDial} onLocalChange={setWhatsapp} />
           </div>
 
           <div className="space-y-2">
