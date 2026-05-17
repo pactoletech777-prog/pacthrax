@@ -10,7 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { compressImage, slugify } from '@/lib/image-utils';
 import { toast } from 'sonner';
 import { ArrowLeft, Camera, Save, Copy, Share2 } from 'lucide-react';
-import { PhoneInput, splitPhone } from '@/components/PhoneInput';
+import { PhoneInput, splitPhone, toE164 } from '@/components/PhoneInput';
 
 const CATEGORIES = [
   'Coiffure & Beauté', 'Vêtements & Mode', 'Alimentation',
@@ -63,8 +63,7 @@ export default function Profile() {
 
   const handleSave = () => {
     const slug = slugify(businessName);
-    const localDigits = whatsapp.replace(/\D/g, '');
-    const fullWhatsapp = localDigits ? `${dial}${localDigits}` : '';
+    const fullWhatsapp = toE164(dial, whatsapp);
     updateProfile.mutate(
       { business_name: businessName, whatsapp_number: fullWhatsapp, description, category, logo_url: logoUrl, slug },
       {

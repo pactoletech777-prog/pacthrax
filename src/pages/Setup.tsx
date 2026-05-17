@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { slugify } from '@/lib/image-utils';
 import { Store, ArrowRight, Sparkles } from 'lucide-react';
-import { PhoneInput } from '@/components/PhoneInput';
+import { PhoneInput, toE164 } from '@/components/PhoneInput';
 
 async function generateUniqueSlug(base: string): Promise<string> {
   const root = slugify(base) || 'boutique';
@@ -43,8 +43,9 @@ export default function Setup() {
   const updateProfile = useUpdateProfile();
 
   const handleSubmit = async () => {
+    const fullWhatsapp = toE164(dial, whatsapp);
     const localDigits = whatsapp.replace(/\D/g, '');
-    if (!businessName.trim() || localDigits.length < 6) {
+    if (!businessName.trim() || localDigits.length < 6 || !fullWhatsapp) {
       toast.error('Remplis tous les champs');
       return;
     }
@@ -55,7 +56,6 @@ export default function Setup() {
       toast.error('Impossible de générer le lien, réessaye');
       return;
     }
-    const fullWhatsapp = `${dial}${localDigits}`;
 
     updateProfile.mutate(
       { business_name: businessName, whatsapp_number: fullWhatsapp, slug, category },
