@@ -10,7 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { compressImage, slugify } from '@/lib/image-utils';
 import { toast } from 'sonner';
 import { ArrowLeft, Camera, Save, Copy, Share2 } from 'lucide-react';
-import { PhoneInput, splitPhone } from '@/components/PhoneInput';
+import { PhoneInput, splitPhone, toE164 } from '@/components/PhoneInput';
 
 const CATEGORIES = [
   'Coiffure & Beauté', 'Vêtements & Mode', 'Alimentation',
