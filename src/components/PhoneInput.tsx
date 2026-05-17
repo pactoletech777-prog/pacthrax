@@ -28,6 +28,19 @@ export const COUNTRY_CODES = [
 
 const DEFAULT_CODE = '+229';
 
+/**
+ * Normalise un numéro au format E.164 : "+" suivi uniquement de chiffres.
+ * Retourne "" si aucun chiffre local n'est fourni.
+ */
+export function toE164(dial: string, local: string): string {
+  const localDigits = (local ?? '').replace(/\D/g, '');
+  if (!localDigits) return '';
+  const dialDigits = (dial ?? '').replace(/\D/g, '') || DEFAULT_CODE.slice(1);
+  // E.164 : max 15 chiffres au total (indicatif inclus)
+  const full = `${dialDigits}${localDigits}`.slice(0, 15);
+  return `+${full}`;
+}
+
 /** Splits a stored full number ("+22997000000") into dial code + local part. */
 export function splitPhone(full: string): { dial: string; local: string } {
   if (!full) return { dial: DEFAULT_CODE, local: '' };
