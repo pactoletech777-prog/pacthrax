@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { slugify } from '@/lib/image-utils';
 import { Store, ArrowRight, Sparkles } from 'lucide-react';
-import { PhoneInput } from '@/components/PhoneInput';
+import { PhoneInput, toE164 } from '@/components/PhoneInput';
 
 async function generateUniqueSlug(base: string): Promise<string> {
   const root = slugify(base) || 'boutique';
