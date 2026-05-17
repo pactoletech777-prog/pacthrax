@@ -43,8 +43,9 @@ export default function Setup() {
   const updateProfile = useUpdateProfile();
 
   const handleSubmit = async () => {
+    const fullWhatsapp = toE164(dial, whatsapp);
     const localDigits = whatsapp.replace(/\D/g, '');
-    if (!businessName.trim() || localDigits.length < 6) {
+    if (!businessName.trim() || localDigits.length < 6 || !fullWhatsapp) {
       toast.error('Remplis tous les champs');
       return;
     }
@@ -55,7 +56,6 @@ export default function Setup() {
       toast.error('Impossible de générer le lien, réessaye');
       return;
     }
-    const fullWhatsapp = `${dial}${localDigits}`;
 
     updateProfile.mutate(
       { business_name: businessName, whatsapp_number: fullWhatsapp, slug, category },
