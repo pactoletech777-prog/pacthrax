@@ -6,6 +6,8 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { Mail, Lock, ArrowRight, ShoppingBag, UserPlus, Zap, Share2, BarChart3 } from 'lucide-react';
 import { retryAuthCall, friendlyAuthErrorMessage, isTransientAuthError } from '@/lib/auth-retry';
+import { isBackendAvailable } from '@/lib/backend-status';
+import { BackendStatusBanner } from '@/components/BackendStatusBanner';
 
 export default function Join() {
   const [email, setEmail] = useState('');
