@@ -5,12 +5,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { Mail, Lock, ArrowRight, ShoppingBag, UserPlus, LogIn } from 'lucide-react';
+import { retryAuthCall, friendlyAuthErrorMessage, isTransientAuthError } from '@/lib/auth-retry';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSignUp, setIsSignUp] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const navigate = useNavigate();
 
   const handleSubmit = async () => {
@@ -24,27 +26,46 @@ export default function Login() {
     }
 
     setLoading(true);
-    if (isSignUp) {
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { emailRedirectTo: `${window.location.origin}/setup` },
-      });
-      setLoading(false);
-      if (error) {
-        toast.error(error.message);
+    setStatusMsg(null);
+
+    const call = isSignUp
+      ? () =>
+          supabase.auth.signUp({
+            email,
+            password,
+            options: { emailRedirectTo: `${window.location.origin}/setup` },
+          })
+      : () => supabase.auth.signInWithPassword({ email, password });
+
+    const { result, attempts } = await retryAuthCall(call, {
+      maxAttempts: 3,
+      onAttempt: (attempt, max) => {
+        if (attempt > 1) setStatusMsg(`Connexion instable, nouvelle tentative (${attempt}/${max})…`);
+      },
+    });
+
+    setLoading(false);
+    setStatusMsg(null);
+
+    if (result.error) {
+      const msg = isSignUp
+        ? friendlyAuthErrorMessage(result.error, attempts, 3)
+        : isTransientAuthError(result.error)
+          ? friendlyAuthErrorMessage(result.error, attempts, 3)
+          : 'Email ou mot de passe incorrect';
+      if (isTransientAuthError(result.error)) {
+        toast.error(msg, {
+          description: 'Vérifie ta connexion internet puis appuie à nouveau.',
+          action: { label: 'Réessayer', onClick: () => handleSubmit() },
+        });
       } else {
-        toast.success('Compte créé ! 🎉');
-        navigate('/setup');
+        toast.error(msg);
       }
+    } else if (isSignUp) {
+      toast.success('Compte créé ! 🎉');
+      navigate('/setup');
     } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      setLoading(false);
-      if (error) {
-        toast.error('Email ou mot de passe incorrect');
-      } else {
-        navigate('/dashboard');
-      }
+      navigate('/dashboard');
     }
   };
 
