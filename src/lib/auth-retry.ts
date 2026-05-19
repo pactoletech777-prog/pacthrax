@@ -1,4 +1,5 @@
 import type { AuthError } from '@supabase/supabase-js';
+import { markBackendUnavailable, markBackendAvailable, looksLikeBackendDown } from './backend-status';
 
 /**
  * Détermine si une erreur Supabase Auth est temporaire (réseau, 5xx, timeout...).
@@ -8,7 +9,6 @@ export function isTransientAuthError(error: AuthError | null | undefined): boole
   const status = (error as any).status as number | undefined;
   const msg = (error.message || '').toLowerCase();
 
-  // Erreurs réseau / fetch
   if (
     msg.includes('failed to fetch') ||
     msg.includes('networkerror') ||
@@ -22,7 +22,6 @@ export function isTransientAuthError(error: AuthError | null | undefined): boole
     return true;
   }
 
-  // Codes HTTP serveur transitoires
   if (status && (status === 408 || status === 429 || status >= 500)) {
     return true;
   }
@@ -38,7 +37,7 @@ export function friendlyAuthErrorMessage(error: AuthError, attempt: number, maxA
     if (attempt < maxAttempts) {
       return `Connexion instable, nouvelle tentative (${attempt}/${maxAttempts})…`;
     }
-    return "Impossible de joindre le serveur. Vérifie ta connexion et réessaie.";
+    return "Le service est momentanément indisponible. Réessaie dans quelques instants.";
   }
   const msg = (error.message || '').toLowerCase();
   if (msg.includes('already registered') || msg.includes('user already')) {
@@ -61,6 +60,7 @@ export interface RetryOptions {
 
 /**
  * Exécute une opération Supabase Auth avec retry exponentiel sur erreurs transitoires.
+ * Met à jour l'état global de disponibilité du backend.
  */
 export async function retryAuthCall<T extends { error: AuthError | null }>(
   call: () => Promise<T>,
@@ -75,11 +75,19 @@ export async function retryAuthCall<T extends { error: AuthError | null }>(
     try {
       const result = await call();
       lastResult = result;
-      if (!result.error || !isTransientAuthError(result.error)) {
+      if (!result.error) {
+        markBackendAvailable();
         return { result, attempts: attempt };
       }
+      if (!isTransientAuthError(result.error)) {
+        // erreur métier (mauvais mdp, email déjà pris...) => backend OK
+        markBackendAvailable();
+        return { result, attempts: attempt };
+      }
+      // erreur transitoire => backend potentiellement KO
+      if (looksLikeBackendDown(result.error)) markBackendUnavailable();
     } catch (err: any) {
-      // Exception réseau brute (ex: TypeError: Failed to fetch)
+      if (looksLikeBackendDown(err)) markBackendUnavailable();
       lastResult = { error: { message: err?.message || 'Network error', status: 0 } as AuthError } as T;
       if (attempt === maxAttempts) {
         return { result: lastResult, attempts: attempt };
