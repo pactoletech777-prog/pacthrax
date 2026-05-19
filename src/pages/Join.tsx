@@ -133,9 +133,13 @@ export default function Join() {
             className="w-full h-14 text-lg rounded-xl gap-2"
             size="lg"
           >
-            {loading ? 'Création en cours...' : 'Créer ma boutique gratuite'}
+            {loading ? (statusMsg ?? 'Création en cours...') : 'Créer ma boutique gratuite'}
             <ArrowRight className="w-5 h-5" />
           </Button>
+
+          {statusMsg && (
+            <p className="text-center text-xs text-muted-foreground animate-pulse">{statusMsg}</p>
+          )}
 
           <p className="text-center text-xs text-muted-foreground">
             Gratuit • Sans carte bancaire • Prêt en 2 min
