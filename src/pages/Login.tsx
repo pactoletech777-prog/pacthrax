@@ -6,6 +6,8 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { Mail, Lock, ArrowRight, ShoppingBag, UserPlus, LogIn } from 'lucide-react';
 import { retryAuthCall, friendlyAuthErrorMessage, isTransientAuthError } from '@/lib/auth-retry';
+import { isBackendAvailable } from '@/lib/backend-status';
+import { BackendStatusBanner } from '@/components/BackendStatusBanner';
 
 export default function Login() {
   const [email, setEmail] = useState('');
