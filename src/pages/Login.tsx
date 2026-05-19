@@ -26,6 +26,10 @@ export default function Login() {
       toast.error('Le mot de passe doit faire au moins 6 caractères');
       return;
     }
+    if (!isBackendAvailable()) {
+      toast.error("Service indisponible. Réessaie dans un instant.");
+      return;
+    }
 
     setLoading(true);
     setStatusMsg(null);
