@@ -5,11 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { Mail, Lock, ArrowRight, ShoppingBag, UserPlus, Zap, Share2, BarChart3 } from 'lucide-react';
+import { retryAuthCall, friendlyAuthErrorMessage, isTransientAuthError } from '@/lib/auth-retry';
 
 export default function Join() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const navigate = useNavigate();
 
   const handleSignUp = async () => {
@@ -23,14 +25,36 @@ export default function Join() {
     }
 
     setLoading(true);
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { emailRedirectTo: `${window.location.origin}/setup` },
-    });
+    setStatusMsg(null);
+    const { result, attempts } = await retryAuthCall(
+      () =>
+        supabase.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: `${window.location.origin}/setup` },
+        }),
+      {
+        maxAttempts: 3,
+        onAttempt: (attempt, max) => {
+          if (attempt > 1) {
+            setStatusMsg(`Connexion instable, nouvelle tentative (${attempt}/${max})…`);
+          }
+        },
+      },
+    );
     setLoading(false);
-    if (error) {
-      toast.error(error.message);
+    setStatusMsg(null);
+
+    if (result.error) {
+      const msg = friendlyAuthErrorMessage(result.error, attempts, 3);
+      if (isTransientAuthError(result.error)) {
+        toast.error(msg, {
+          description: 'Vérifie ta connexion internet puis appuie à nouveau sur le bouton.',
+          action: { label: 'Réessayer', onClick: () => handleSignUp() },
+        });
+      } else {
+        toast.error(msg);
+      }
     } else {
       toast.success('Compte créé ! 🎉 Bienvenue sur PayLink');
       navigate('/setup');
