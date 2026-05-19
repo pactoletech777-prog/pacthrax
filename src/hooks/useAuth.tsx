@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { Session, User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { markBackendAvailable, markBackendUnavailable, looksLikeBackendDown } from '@/lib/backend-status';
 
 interface AuthContextType {
   session: Session | null;
@@ -26,16 +27,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
     });
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setLoading(false);
-    });
+    // Timeout de sécurité : si le backend ne répond pas, on débloque l'UI
+    const safety = setTimeout(() => setLoading(false), 5000);
 
-    return () => subscription.unsubscribe();
+    supabase.auth
+      .getSession()
+      .then(({ data: { session } }) => {
+        markBackendAvailable();
+        setSession(session);
+      })
+      .catch((err) => {
+        if (looksLikeBackendDown(err)) markBackendUnavailable();
+      })
+      .finally(() => {
+        clearTimeout(safety);
+        setLoading(false);
+      });
+
+    return () => {
+      subscription.unsubscribe();
+      clearTimeout(safety);
+    };
   }, []);
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      /* ignore */
+    }
   };
 
   return (
