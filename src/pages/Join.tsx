@@ -101,6 +101,8 @@ export default function Join() {
       {/* Sign-up form */}
       <div className="px-6 flex-1">
         <div className="space-y-4">
+          <BackendStatusBanner onRetry={handleSignUp} />
+
           <div className="flex items-center gap-2 mb-1">
             <UserPlus className="w-5 h-5 text-primary" />
             <h2 className="font-semibold text-foreground">Crée ton compte vendeur</h2>
