@@ -6,6 +6,8 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { Mail, Lock, ArrowRight, ShoppingBag, UserPlus, LogIn } from 'lucide-react';
 import { retryAuthCall, friendlyAuthErrorMessage, isTransientAuthError } from '@/lib/auth-retry';
+import { isBackendAvailable } from '@/lib/backend-status';
+import { BackendStatusBanner } from '@/components/BackendStatusBanner';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -22,6 +24,10 @@ export default function Login() {
     }
     if (password.length < 6) {
       toast.error('Le mot de passe doit faire au moins 6 caractères');
+      return;
+    }
+    if (!isBackendAvailable()) {
+      toast.error("Service indisponible. Réessaie dans un instant.");
       return;
     }
 
@@ -105,6 +111,8 @@ export default function Login() {
         </div>
 
         <div className="space-y-4">
+          <BackendStatusBanner onRetry={handleSubmit} />
+
           <div className="space-y-2">
             <label className="text-sm font-medium text-foreground">Email</label>
             <div className="relative">

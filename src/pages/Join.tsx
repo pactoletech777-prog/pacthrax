@@ -6,6 +6,8 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { Mail, Lock, ArrowRight, ShoppingBag, UserPlus, Zap, Share2, BarChart3 } from 'lucide-react';
 import { retryAuthCall, friendlyAuthErrorMessage, isTransientAuthError } from '@/lib/auth-retry';
+import { isBackendAvailable } from '@/lib/backend-status';
+import { BackendStatusBanner } from '@/components/BackendStatusBanner';
 
 export default function Join() {
   const [email, setEmail] = useState('');
@@ -21,6 +23,10 @@ export default function Join() {
     }
     if (password.length < 6) {
       toast.error('Le mot de passe doit faire au moins 6 caractères');
+      return;
+    }
+    if (!isBackendAvailable()) {
+      toast.error("Service indisponible. Réessaie dans un instant.");
       return;
     }
 
@@ -95,6 +101,8 @@ export default function Join() {
       {/* Sign-up form */}
       <div className="px-6 flex-1">
         <div className="space-y-4">
+          <BackendStatusBanner onRetry={handleSignUp} />
+
           <div className="flex items-center gap-2 mb-1">
             <UserPlus className="w-5 h-5 text-primary" />
             <h2 className="font-semibold text-foreground">Crée ton compte vendeur</h2>
