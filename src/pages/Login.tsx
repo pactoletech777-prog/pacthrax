@@ -140,9 +140,13 @@ export default function Login() {
             className="w-full h-14 text-lg rounded-xl gap-2"
             size="lg"
           >
-            {loading ? 'Chargement...' : isSignUp ? "Créer mon compte" : "Se connecter"}
+            {loading ? (statusMsg ?? 'Chargement...') : isSignUp ? 'Créer mon compte' : 'Se connecter'}
             <ArrowRight className="w-5 h-5" />
           </Button>
+
+          {statusMsg && (
+            <p className="text-center text-xs text-muted-foreground animate-pulse">{statusMsg}</p>
+          )}
         </div>
       </div>
     </div>
