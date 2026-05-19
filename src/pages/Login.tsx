@@ -111,6 +111,8 @@ export default function Login() {
         </div>
 
         <div className="space-y-4">
+          <BackendStatusBanner onRetry={handleSubmit} />
+
           <div className="space-y-2">
             <label className="text-sm font-medium text-foreground">Email</label>
             <div className="relative">
