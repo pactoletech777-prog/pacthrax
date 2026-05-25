@@ -15,6 +15,8 @@ import {
   LogOut, User, ChevronRight, ClipboardList, BarChart3, Settings, Bell, Truck
 } from 'lucide-react';
 import BannerCarousel from '@/components/BannerCarousel';
+import { BackendStatusBanner } from '@/components/BackendStatusBanner';
+import { useBackendAvailable } from '@/hooks/useBackendAvailable';
 import { toast } from 'sonner';
 import { useEffect } from 'react';
 
@@ -25,6 +27,7 @@ export default function Dashboard() {
   const { data: products, isLoading: productsLoading } = useMyProducts();
   const { data: orders } = useMyOrders();
   const { data: isAdmin } = useIsAdmin();
+  const backendAvailable = useBackendAvailable();
 
   // Enable realtime notifications
   useRealtimeOrders();
