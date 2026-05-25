@@ -74,7 +74,7 @@ export function subscribeQueue(fn: Listener): () => void {
 
 export function enqueueSignup(payload: SignupPayload): QueueItem {
   // Un seul signup à la fois — on remplace s'il existe déjà
-  const items = read().filter((i) => i.type !== 'signup');
+  const items: QueueItem[] = read().filter((i) => i.type !== 'signup');
   const item: QueueItem = { id: uid(), type: 'signup', payload, createdAt: Date.now(), attempts: 0 };
   items.unshift(item);
   write(items);
@@ -83,7 +83,7 @@ export function enqueueSignup(payload: SignupPayload): QueueItem {
 
 export function enqueueProfile(payload: ProfilePayload): QueueItem {
   // Un seul profil à la fois — on remplace l'éventuel précédent
-  const items = read().filter((i) => i.type !== 'profile');
+  const items: QueueItem[] = read().filter((i) => i.type !== 'profile');
   const item: QueueItem = { id: uid(), type: 'profile', payload, createdAt: Date.now(), attempts: 0 };
   items.push(item);
   write(items);
