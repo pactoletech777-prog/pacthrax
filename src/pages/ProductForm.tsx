@@ -135,6 +135,8 @@ export default function ProductForm() {
       </div>
 
       <div className="px-6 space-y-6">
+        <BackendStatusBanner />
+        <OfflineQueueBanner />
         {/* Photo */}
         <label className="block cursor-pointer">
           {imageUrl ? (
