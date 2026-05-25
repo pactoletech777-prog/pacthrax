@@ -8,6 +8,8 @@ import { Mail, Lock, ArrowRight, ShoppingBag, UserPlus, Zap, Share2, BarChart3 }
 import { retryAuthCall, friendlyAuthErrorMessage, isTransientAuthError } from '@/lib/auth-retry';
 import { isBackendAvailable } from '@/lib/backend-status';
 import { BackendStatusBanner } from '@/components/BackendStatusBanner';
+import { OfflineQueueBanner } from '@/components/OfflineQueueBanner';
+import { enqueueSignup } from '@/lib/offline-queue';
 
 export default function Join() {
   const [email, setEmail] = useState('');
@@ -26,7 +28,11 @@ export default function Join() {
       return;
     }
     if (!isBackendAvailable()) {
-      toast.error("Service indisponible. Réessaie dans un instant.");
+      enqueueSignup({ email, password });
+      toast.success('Inscription enregistrée hors ligne 📥', {
+        description: 'On l\'envoie automatiquement dès que le serveur répond. Tu peux préparer ta boutique en attendant.',
+      });
+      navigate('/setup?offline=1');
       return;
     }
 
@@ -54,10 +60,12 @@ export default function Join() {
     if (result.error) {
       const msg = friendlyAuthErrorMessage(result.error, attempts, 3);
       if (isTransientAuthError(result.error)) {
-        toast.error(msg, {
-          description: 'Vérifie ta connexion internet puis appuie à nouveau sur le bouton.',
-          action: { label: 'Réessayer', onClick: () => handleSignUp() },
+        enqueueSignup({ email, password });
+        toast.success('Inscription enregistrée hors ligne 📥', {
+          description: 'On l\'envoie automatiquement dès que le serveur répond.',
         });
+        navigate('/setup?offline=1');
+        return;
       } else {
         toast.error(msg);
       }
@@ -102,6 +110,7 @@ export default function Join() {
       <div className="px-6 flex-1">
         <div className="space-y-4">
           <BackendStatusBanner onRetry={handleSignUp} />
+          <OfflineQueueBanner />
 
           <div className="flex items-center gap-2 mb-1">
             <UserPlus className="w-5 h-5 text-primary" />

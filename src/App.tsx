@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { useDarkMode } from "@/hooks/useDarkMode";
+import { useOfflineSync } from "@/hooks/useOfflineSync";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Setup from "./pages/Setup";
@@ -30,17 +31,19 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-const AppRoutes = () => (
+const AppRoutes = () => {
+  useOfflineSync();
+  return (
   <Routes>
     <Route path="/" element={<Index />} />
     <Route path="/login" element={<Login />} />
     <Route path="/join" element={<Join />} />
     <Route path="/shop/:slug" element={<Shop />} />
-    <Route path="/setup" element={<ProtectedRoute><Setup /></ProtectedRoute>} />
+    <Route path="/setup" element={<Setup />} />
     <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
     <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
     <Route path="/products" element={<ProtectedRoute><ProductList /></ProtectedRoute>} />
-    <Route path="/products/new" element={<ProtectedRoute><ProductForm /></ProtectedRoute>} />
+    <Route path="/products/new" element={<ProductForm />} />
     <Route path="/products/edit/:id" element={<ProtectedRoute><ProductForm /></ProtectedRoute>} />
     <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
     <Route path="/drivers" element={<ProtectedRoute><Drivers /></ProtectedRoute>} />
@@ -49,7 +52,8 @@ const AppRoutes = () => (
     <Route path="/driver/:token" element={<DriverDashboard />} />
     <Route path="*" element={<NotFound />} />
   </Routes>
-);
+  );
+};
 
 const App = () => {
   useDarkMode();
