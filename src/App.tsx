@@ -43,7 +43,7 @@ const AppRoutes = () => {
     <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
     <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
     <Route path="/products" element={<ProtectedRoute><ProductList /></ProtectedRoute>} />
-    <Route path="/products/new" element={<ProtectedRoute><ProductForm /></ProtectedRoute>} />
+    <Route path="/products/new" element={<ProductForm />} />
     <Route path="/products/edit/:id" element={<ProtectedRoute><ProductForm /></ProtectedRoute>} />
     <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
     <Route path="/drivers" element={<ProtectedRoute><Drivers /></ProtectedRoute>} />
