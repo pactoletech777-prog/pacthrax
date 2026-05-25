@@ -1,0 +1,173 @@
+import { useEffect, useRef } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
+import {
+  listQueue,
+  removeItem,
+  incrementAttempts,
+  findSignup,
+  findProfile,
+  listProducts,
+} from '@/lib/offline-queue';
+import {
+  isBackendAvailable,
+  subscribeBackendStatus,
+  markBackendAvailable,
+  markBackendUnavailable,
+  looksLikeBackendDown,
+} from '@/lib/backend-status';
+
+const POLL_MS = 20_000;
+
+/**
+ * Boucle de synchronisation en arrière-plan : tente de drainer la file
+ * d'attente dès que le backend redevient disponible (et toutes les 20s par sécurité).
+ */
+export function useOfflineSync() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const running = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function drain() {
+      if (cancelled || running.current) return;
+      if (!isBackendAvailable()) return;
+      if (listQueue().length === 0) return;
+      running.current = true;
+      try {
+        // 1) Signup si présent
+        const signup = findSignup();
+        if (signup) {
+          try {
+            incrementAttempts(signup.id);
+            const { error } = await supabase.auth.signUp({
+              email: signup.payload.email,
+              password: signup.payload.password,
+              options: { emailRedirectTo: `${window.location.origin}/setup` },
+            });
+            if (error) {
+              if (looksLikeBackendDown(error)) {
+                markBackendUnavailable();
+                return;
+              }
+              // Email déjà inscrit → on tente une connexion
+              const msg = (error.message || '').toLowerCase();
+              if (msg.includes('already') || msg.includes('registered')) {
+                const { error: signErr } = await supabase.auth.signInWithPassword({
+                  email: signup.payload.email,
+                  password: signup.payload.password,
+                });
+                if (!signErr) {
+                  removeItem(signup.id);
+                  toast.success('Compte synchronisé ✅');
+                } else {
+                  // Mauvais mot de passe : on abandonne pour éviter une boucle
+                  removeItem(signup.id);
+                  toast.error('Compte existant — connecte-toi manuellement');
+                }
+              } else {
+                // Erreur métier : on retire pour ne pas boucler
+                removeItem(signup.id);
+                toast.error('Inscription rejetée : ' + error.message);
+              }
+            } else {
+              markBackendAvailable();
+              removeItem(signup.id);
+              toast.success('Compte créé ✅ Synchronisation en cours…');
+            }
+          } catch (err) {
+            if (looksLikeBackendDown(err)) {
+              markBackendUnavailable();
+              return;
+            }
+          }
+        }
+
+        // À partir d'ici on a besoin d'un user connecté
+        const { data: { user: currentUser } } = await supabase.auth.getUser().catch(() => ({ data: { user: null } as { user: null } }));
+        if (!currentUser) return;
+
+        // 2) Profil
+        const profile = findProfile();
+        if (profile) {
+          try {
+            incrementAttempts(profile.id);
+            const { error } = await supabase
+              .from('profiles')
+              .update(profile.payload)
+              .eq('user_id', currentUser.id);
+            if (error) {
+              if (looksLikeBackendDown(error)) {
+                markBackendUnavailable();
+                return;
+              }
+              removeItem(profile.id);
+              toast.error('Profil non synchronisé : ' + error.message);
+            } else {
+              markBackendAvailable();
+              removeItem(profile.id);
+              queryClient.invalidateQueries({ queryKey: ['profile'] });
+              toast.success('Profil synchronisé ✅');
+            }
+          } catch (err) {
+            if (looksLikeBackendDown(err)) {
+              markBackendUnavailable();
+              return;
+            }
+          }
+        }
+
+        // 3) Produits
+        for (const item of listProducts()) {
+          try {
+            incrementAttempts(item.id);
+            const { error } = await supabase.from('products').insert({
+              seller_id: currentUser.id,
+              ...item.payload,
+            });
+            if (error) {
+              if (looksLikeBackendDown(error)) {
+                markBackendUnavailable();
+                return;
+              }
+              removeItem(item.id);
+              toast.error(`Produit "${item.payload.name}" rejeté`);
+              continue;
+            }
+            removeItem(item.id);
+          } catch (err) {
+            if (looksLikeBackendDown(err)) {
+              markBackendUnavailable();
+              return;
+            }
+          }
+        }
+        if (listProducts().length === 0) {
+          queryClient.invalidateQueries({ queryKey: ['products'] });
+        }
+      } finally {
+        running.current = false;
+      }
+    }
+
+    // Déclenche au montage, à chaque changement de statut backend, et périodiquement
+    drain();
+    const unsub = subscribeBackendStatus((available) => {
+      if (available) drain();
+    });
+    const interval = setInterval(drain, POLL_MS);
+    const onOnline = () => drain();
+    window.addEventListener('online', onOnline);
+
+    return () => {
+      cancelled = true;
+      unsub();
+      clearInterval(interval);
+      window.removeEventListener('online', onOnline);
+    };
+  }, [user?.id, queryClient]);
+}
