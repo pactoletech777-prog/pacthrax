@@ -8,6 +8,8 @@ import { Mail, Lock, ArrowRight, ShoppingBag, UserPlus, Zap, Share2, BarChart3 }
 import { retryAuthCall, friendlyAuthErrorMessage, isTransientAuthError } from '@/lib/auth-retry';
 import { isBackendAvailable } from '@/lib/backend-status';
 import { BackendStatusBanner } from '@/components/BackendStatusBanner';
+import { OfflineQueueBanner } from '@/components/OfflineQueueBanner';
+import { enqueueSignup } from '@/lib/offline-queue';
 
 export default function Join() {
   const [email, setEmail] = useState('');
@@ -26,7 +28,11 @@ export default function Join() {
       return;
     }
     if (!isBackendAvailable()) {
-      toast.error("Service indisponible. Réessaie dans un instant.");
+      enqueueSignup({ email, password });
+      toast.success('Inscription enregistrée hors ligne 📥', {
+        description: 'On l\'envoie automatiquement dès que le serveur répond. Tu peux préparer ta boutique en attendant.',
+      });
+      navigate('/setup?offline=1');
       return;
     }
 
