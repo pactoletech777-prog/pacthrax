@@ -9,6 +9,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { compressImage } from '@/lib/image-utils';
 import { toast } from 'sonner';
 import { ArrowLeft, Camera, Trash2, Save } from 'lucide-react';
+import { BackendStatusBanner } from '@/components/BackendStatusBanner';
+import { OfflineQueueBanner } from '@/components/OfflineQueueBanner';
+import { isBackendAvailable, looksLikeBackendDown } from '@/lib/backend-status';
+import { enqueueProduct } from '@/lib/offline-queue';
 
 export default function ProductForm() {
   const { id } = useParams();
@@ -71,15 +75,40 @@ export default function ProductForm() {
         { id, name, price: priceNum, description, image_url: imageUrl },
         {
           onSuccess: () => { toast.success('Produit mis à jour !'); navigate('/dashboard'); },
-          onError: () => toast.error('Erreur'),
+          onError: (err) => {
+            if (looksLikeBackendDown(err)) {
+              toast.error('Serveur indisponible. Réessaie quand la connexion revient.');
+            } else {
+              toast.error('Erreur');
+            }
+          },
         }
       );
     } else {
+      // Mode hors ligne : on enregistre dans la file d'attente
+      if (!isBackendAvailable() || !user) {
+        enqueueProduct({ name, price: priceNum, description, image_url: imageUrl });
+        toast.success('Produit enregistré hors ligne 📥', {
+          description: 'Il sera publié dès que le serveur répondra.',
+        });
+        navigate('/dashboard');
+        return;
+      }
       addProduct.mutate(
         { seller_id: user!.id, name, price: priceNum, description, image_url: imageUrl },
         {
           onSuccess: () => { toast.success('Produit ajouté ! 🎉'); navigate('/dashboard'); },
-          onError: () => toast.error('Erreur'),
+          onError: (err) => {
+            if (looksLikeBackendDown(err)) {
+              enqueueProduct({ name, price: priceNum, description, image_url: imageUrl });
+              toast.success('Produit enregistré hors ligne 📥', {
+                description: 'Il sera publié dès que le serveur répondra.',
+              });
+              navigate('/dashboard');
+            } else {
+              toast.error('Erreur');
+            }
+          },
         }
       );
     }
