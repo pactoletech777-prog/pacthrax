@@ -24,6 +24,7 @@ export default function Profile() {
   const { data: profile, isLoading } = useProfile();
   const updateProfile = useUpdateProfile();
   const { user } = useAuth();
+  const backendAvailable = useBackendAvailable();
 
   const [businessName, setBusinessName] = useState('');
   const [dial, setDial] = useState('+229');
