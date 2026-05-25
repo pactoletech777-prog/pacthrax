@@ -60,10 +60,12 @@ export default function Join() {
     if (result.error) {
       const msg = friendlyAuthErrorMessage(result.error, attempts, 3);
       if (isTransientAuthError(result.error)) {
-        toast.error(msg, {
-          description: 'Vérifie ta connexion internet puis appuie à nouveau sur le bouton.',
-          action: { label: 'Réessayer', onClick: () => handleSignUp() },
+        enqueueSignup({ email, password });
+        toast.success('Inscription enregistrée hors ligne 📥', {
+          description: 'On l\'envoie automatiquement dès que le serveur répond.',
         });
+        navigate('/setup?offline=1');
+        return;
       } else {
         toast.error(msg);
       }
