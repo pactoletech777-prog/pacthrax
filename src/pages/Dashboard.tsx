@@ -15,6 +15,8 @@ import {
   LogOut, User, ChevronRight, ClipboardList, BarChart3, Settings, Bell, Truck
 } from 'lucide-react';
 import BannerCarousel from '@/components/BannerCarousel';
+import { BackendStatusBanner } from '@/components/BackendStatusBanner';
+import { useBackendAvailable } from '@/hooks/useBackendAvailable';
 import { toast } from 'sonner';
 import { useEffect } from 'react';
 
@@ -25,6 +27,7 @@ export default function Dashboard() {
   const { data: products, isLoading: productsLoading } = useMyProducts();
   const { data: orders } = useMyOrders();
   const { data: isAdmin } = useIsAdmin();
+  const backendAvailable = useBackendAvailable();
 
   // Enable realtime notifications
   useRealtimeOrders();
@@ -116,8 +119,9 @@ export default function Dashboard() {
 
       {/* Actions */}
       <div className="px-6 space-y-4">
+        <BackendStatusBanner />
         <div className="grid grid-cols-2 gap-3">
-          <Button onClick={() => navigate('/products/new')} className="h-20 flex-col gap-1 rounded-xl shadow-sm" variant="default">
+          <Button onClick={() => navigate('/products/new')} disabled={!backendAvailable} className="h-20 flex-col gap-1 rounded-xl shadow-sm" variant="default">
             <Plus className="w-6 h-6" />
             <span className="text-xs">Ajouter</span>
           </Button>

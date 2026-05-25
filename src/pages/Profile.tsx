@@ -11,6 +11,8 @@ import { compressImage, slugify } from '@/lib/image-utils';
 import { toast } from 'sonner';
 import { ArrowLeft, Camera, Save, Copy, Share2 } from 'lucide-react';
 import { PhoneInput, splitPhone, toE164 } from '@/components/PhoneInput';
+import { BackendStatusBanner } from '@/components/BackendStatusBanner';
+import { useBackendAvailable } from '@/hooks/useBackendAvailable';
 
 const CATEGORIES = [
   'Coiffure & Beauté', 'Vêtements & Mode', 'Alimentation',
@@ -22,6 +24,7 @@ export default function Profile() {
   const { data: profile, isLoading } = useProfile();
   const updateProfile = useUpdateProfile();
   const { user } = useAuth();
+  const backendAvailable = useBackendAvailable();
 
   const [businessName, setBusinessName] = useState('');
   const [dial, setDial] = useState('+229');
@@ -115,6 +118,8 @@ export default function Profile() {
           </div>
         </div>
 
+        <BackendStatusBanner />
+
         {/* Link */}
         {profile?.slug && (
           <div className="flex items-center gap-2 bg-muted rounded-xl p-3">
@@ -161,7 +166,7 @@ export default function Profile() {
           </div>
         </div>
 
-        <Button onClick={handleSave} disabled={updateProfile.isPending} className="w-full h-14 rounded-xl text-lg gap-2" size="lg">
+        <Button onClick={handleSave} disabled={updateProfile.isPending || !backendAvailable} className="w-full h-14 rounded-xl text-lg gap-2" size="lg">
           <Save className="w-5 h-5" />
           {updateProfile.isPending ? 'Sauvegarde...' : 'Sauvegarder'}
         </Button>
