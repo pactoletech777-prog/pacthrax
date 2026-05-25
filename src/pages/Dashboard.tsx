@@ -119,8 +119,9 @@ export default function Dashboard() {
 
       {/* Actions */}
       <div className="px-6 space-y-4">
+        <BackendStatusBanner />
         <div className="grid grid-cols-2 gap-3">
-          <Button onClick={() => navigate('/products/new')} className="h-20 flex-col gap-1 rounded-xl shadow-sm" variant="default">
+          <Button onClick={() => navigate('/products/new')} disabled={!backendAvailable} className="h-20 flex-col gap-1 rounded-xl shadow-sm" variant="default">
             <Plus className="w-6 h-6" />
             <span className="text-xs">Ajouter</span>
           </Button>

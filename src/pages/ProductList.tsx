@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatPrice } from '@/lib/image-utils';
 import { ArrowLeft, Plus, Package, ChevronRight } from 'lucide-react';
+import { BackendStatusBanner } from '@/components/BackendStatusBanner';
+import { useBackendAvailable } from '@/hooks/useBackendAvailable';
 
 export default function ProductList() {
   const navigate = useNavigate();

@@ -11,6 +11,7 @@ import { formatPrice, buildWhatsAppUrl } from '@/lib/image-utils';
 import { ShoppingBag, MessageCircle, Store, Search, MapPin, Truck } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
+import { BackendStatusBanner } from '@/components/BackendStatusBanner';
 
 export default function Shop() {
   const { slug } = useParams();

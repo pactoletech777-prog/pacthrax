@@ -11,6 +11,8 @@ import { compressImage, slugify } from '@/lib/image-utils';
 import { toast } from 'sonner';
 import { ArrowLeft, Camera, Save, Copy, Share2 } from 'lucide-react';
 import { PhoneInput, splitPhone, toE164 } from '@/components/PhoneInput';
+import { BackendStatusBanner } from '@/components/BackendStatusBanner';
+import { useBackendAvailable } from '@/hooks/useBackendAvailable';
 
 const CATEGORIES = [
   'Coiffure & Beauté', 'Vêtements & Mode', 'Alimentation',
