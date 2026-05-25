@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useUpdateProfile } from '@/hooks/useProfile';
 import { supabase } from '@/integrations/supabase/client';
@@ -9,6 +9,10 @@ import { toast } from 'sonner';
 import { slugify } from '@/lib/image-utils';
 import { Store, ArrowRight, Sparkles } from 'lucide-react';
 import { PhoneInput, toE164 } from '@/components/PhoneInput';
+import { BackendStatusBanner } from '@/components/BackendStatusBanner';
+import { OfflineQueueBanner } from '@/components/OfflineQueueBanner';
+import { isBackendAvailable, looksLikeBackendDown } from '@/lib/backend-status';
+import { enqueueProfile, findProfile } from '@/lib/offline-queue';
 
 async function generateUniqueSlug(base: string): Promise<string> {
   const root = slugify(base) || 'boutique';
@@ -34,13 +38,35 @@ const CATEGORIES = [
 ];
 
 export default function Setup() {
+  const [searchParams] = useSearchParams();
+  const offlineHint = searchParams.get('offline') === '1';
+
   const [businessName, setBusinessName] = useState('');
   const [dial, setDial] = useState('+229');
   const [whatsapp, setWhatsapp] = useState('');
   const [category, setCategory] = useState('');
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const updateProfile = useUpdateProfile();
+
+  // Préremplit depuis un brouillon hors ligne déjà sauvegardé
+  useEffect(() => {
+    const draft = findProfile();
+    if (draft) {
+      setBusinessName(draft.payload.business_name || '');
+      setWhatsapp(draft.payload.whatsapp_number?.replace(/^\+\d{1,4}/, '') || '');
+      setCategory(draft.payload.category || '');
+    }
+  }, []);
+
+  const saveOffline = (slug: string) => {
+    const fullWhatsapp = toE164(dial, whatsapp);
+    enqueueProfile({ business_name: businessName, whatsapp_number: fullWhatsapp, slug, category });
+    toast.success('Boutique enregistrée hors ligne 📥', {
+      description: 'Tes infos seront publiées dès que le serveur répondra.',
+    });
+    navigate(user ? '/dashboard' : '/login');
+  };
 
   const handleSubmit = async () => {
     const fullWhatsapp = toE164(dial, whatsapp);
@@ -49,10 +75,22 @@ export default function Setup() {
       toast.error('Remplis tous les champs');
       return;
     }
+
+    // Cas hors ligne : on enregistre tel quel
+    if (!isBackendAvailable() || !user) {
+      const fallbackSlug = slugify(businessName) || 'boutique';
+      saveOffline(fallbackSlug);
+      return;
+    }
+
     let slug: string;
     try {
       slug = await generateUniqueSlug(businessName);
-    } catch {
+    } catch (err) {
+      if (looksLikeBackendDown(err)) {
+        saveOffline(slugify(businessName) || 'boutique');
+        return;
+      }
       toast.error('Impossible de générer le lien, réessaye');
       return;
     }
@@ -66,14 +104,22 @@ export default function Setup() {
           toast.success(`Boutique créée ! Lien copié : paylink.app/${slug}`);
           navigate('/dashboard');
         },
-        onError: () => toast.error('Erreur, réessaye'),
+        onError: (err) => {
+          if (looksLikeBackendDown(err)) {
+            saveOffline(slug);
+          } else {
+            toast.error('Erreur, réessaye');
+          }
+        },
       }
     );
   };
 
+  if (authLoading) return null;
+
   return (
     <div className="min-h-screen bg-background flex flex-col px-6 py-8">
-      <div className="w-full max-w-sm mx-auto space-y-8 flex-1">
+      <div className="w-full max-w-sm mx-auto space-y-6 flex-1">
         <div className="text-center space-y-2">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-accent/20">
             <Sparkles className="w-7 h-7 text-accent" />
@@ -81,6 +127,15 @@ export default function Setup() {
           <h1 className="text-2xl font-bold text-foreground">Configure ta boutique</h1>
           <p className="text-muted-foreground">3 infos et c'est parti !</p>
         </div>
+
+        <BackendStatusBanner />
+        <OfflineQueueBanner />
+
+        {offlineHint && !user && (
+          <div className="rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm text-foreground">
+            Mode hors ligne : tu peux préparer ta boutique. Tout sera publié dès que le serveur répondra.
+          </div>
+        )}
 
         <div className="space-y-5">
           <div className="space-y-2">
@@ -138,7 +193,7 @@ export default function Setup() {
           className="w-full h-14 text-lg rounded-xl gap-2"
           size="lg"
         >
-          {updateProfile.isPending ? 'Création...' : 'Créer ma boutique'}
+          {updateProfile.isPending ? 'Création...' : (!user || !isBackendAvailable() ? 'Enregistrer hors ligne' : 'Créer ma boutique')}
           <ArrowRight className="w-5 h-5" />
         </Button>
       </div>
