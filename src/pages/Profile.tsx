@@ -118,6 +118,8 @@ export default function Profile() {
           </div>
         </div>
 
+        <BackendStatusBanner />
+
         {/* Link */}
         {profile?.slug && (
           <div className="flex items-center gap-2 bg-muted rounded-xl p-3">
@@ -164,7 +166,7 @@ export default function Profile() {
           </div>
         </div>
 
-        <Button onClick={handleSave} disabled={updateProfile.isPending} className="w-full h-14 rounded-xl text-lg gap-2" size="lg">
+        <Button onClick={handleSave} disabled={updateProfile.isPending || !backendAvailable} className="w-full h-14 rounded-xl text-lg gap-2" size="lg">
           <Save className="w-5 h-5" />
           {updateProfile.isPending ? 'Sauvegarde...' : 'Sauvegarder'}
         </Button>

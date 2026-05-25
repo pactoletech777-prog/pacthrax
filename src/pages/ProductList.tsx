@@ -11,6 +11,7 @@ import { useBackendAvailable } from '@/hooks/useBackendAvailable';
 export default function ProductList() {
   const navigate = useNavigate();
   const { data: products, isLoading } = useMyProducts();
+  const backendAvailable = useBackendAvailable();
 
   return (
     <div className="min-h-screen bg-background pb-8">
