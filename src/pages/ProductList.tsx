@@ -22,12 +22,13 @@ export default function ProductList() {
           </button>
           <h1 className="text-xl font-bold text-foreground">Mes produits</h1>
         </div>
-        <Button onClick={() => navigate('/products/new')} size="sm" className="rounded-xl gap-1">
+        <Button onClick={() => navigate('/products/new')} size="sm" disabled={!backendAvailable} className="rounded-xl gap-1">
           <Plus className="w-4 h-4" /> Ajouter
         </Button>
       </div>
 
       <div className="px-6 space-y-3">
+        <BackendStatusBanner />
         {isLoading ? (
           [1, 2, 3].map((i) => <Skeleton key={i} className="h-20 w-full rounded-xl" />)
         ) : !products?.length ? (
