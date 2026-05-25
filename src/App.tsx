@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { useDarkMode } from "@/hooks/useDarkMode";
+import { useOfflineSync } from "@/hooks/useOfflineSync";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Setup from "./pages/Setup";
@@ -30,7 +31,9 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-const AppRoutes = () => (
+const AppRoutes = () => {
+  useOfflineSync();
+  return (
   <Routes>
     <Route path="/" element={<Index />} />
     <Route path="/login" element={<Login />} />
@@ -49,7 +52,9 @@ const AppRoutes = () => (
     <Route path="/driver/:token" element={<DriverDashboard />} />
     <Route path="*" element={<NotFound />} />
   </Routes>
-);
+  </Routes>
+  );
+};
 
 const App = () => {
   useDarkMode();
