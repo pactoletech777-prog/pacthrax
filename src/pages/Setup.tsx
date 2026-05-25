@@ -196,6 +196,15 @@ export default function Setup() {
           {updateProfile.isPending ? 'Création...' : (!user || !isBackendAvailable() ? 'Enregistrer hors ligne' : 'Créer ma boutique')}
           <ArrowRight className="w-5 h-5" />
         </Button>
+
+        {(!user || !isBackendAvailable()) && (
+          <button
+            onClick={() => navigate('/products/new')}
+            className="w-full text-sm text-primary underline py-2"
+          >
+            Ajouter un produit en mode hors ligne
+          </button>
+        )}
       </div>
     </div>
   );
