@@ -110,6 +110,7 @@ export default function Join() {
       <div className="px-6 flex-1">
         <div className="space-y-4">
           <BackendStatusBanner onRetry={handleSignUp} />
+          <OfflineQueueBanner />
 
           <div className="flex items-center gap-2 mb-1">
             <UserPlus className="w-5 h-5 text-primary" />
