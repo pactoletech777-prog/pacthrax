@@ -33,15 +33,55 @@ export function useOfflineSync() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const running = useRef(false);
+  const backoffIdx = useRef(0);
+  const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
 
+    function clearTimer() {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+    }
+
+    function scheduleNext(ms: number) {
+      clearTimer();
+      if (cancelled) return;
+      timerRef.current = window.setTimeout(() => {
+        timerRef.current = null;
+        void drain();
+      }, ms);
+    }
+
+    function onFailure() {
+      backoffIdx.current = Math.min(backoffIdx.current + 1, BACKOFF_MS.length - 1);
+      scheduleNext(BACKOFF_MS[backoffIdx.current]);
+    }
+
+    function onSuccess() {
+      backoffIdx.current = 0;
+      if (listQueue().length > 0) scheduleNext(HEALTHY_RETRY_MS);
+      else clearTimer();
+    }
+
     async function drain() {
       if (cancelled || running.current) return;
-      if (!isBackendAvailable()) return;
-      if (listQueue().length === 0) return;
+      if (listQueue().length === 0) {
+        clearTimer();
+        return;
+      }
+      // Si le backend est marqué KO, on tente un ping avant tout appel coûteux
+      if (!isBackendAvailable()) {
+        const ok = await pingBackend();
+        if (!ok) {
+          onFailure();
+          return;
+        }
+      }
       running.current = true;
+      let hadFailure = false;
       try {
         // 1) Signup si présent
         const signup = findSignup();
