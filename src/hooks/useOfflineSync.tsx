@@ -17,9 +17,13 @@ import {
   markBackendAvailable,
   markBackendUnavailable,
   looksLikeBackendDown,
+  pingBackend,
 } from '@/lib/backend-status';
 
-const POLL_MS = 20_000;
+// Backoff exponentiel borné (ms) : 5s → 10s → 20s → 40s → 60s → 120s
+const BACKOFF_MS = [5_000, 10_000, 20_000, 40_000, 60_000, 120_000];
+// Quand tout va bien mais qu'on a encore des items, on retente plus vite
+const HEALTHY_RETRY_MS = 8_000;
 
 /**
  * Boucle de synchronisation en arrière-plan : tente de drainer la file
