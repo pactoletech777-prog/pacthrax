@@ -81,7 +81,6 @@ export function useOfflineSync() {
         }
       }
       running.current = true;
-      let hadFailure = false;
       try {
         // 1) Signup si présent
         const signup = findSignup();
@@ -96,9 +95,9 @@ export function useOfflineSync() {
             if (error) {
               if (looksLikeBackendDown(error)) {
                 markBackendUnavailable();
+                hadFailure = true;
                 return;
               }
-              // Email déjà inscrit → on tente une connexion
               const msg = (error.message || '').toLowerCase();
               if (msg.includes('already') || msg.includes('registered')) {
                 const { error: signErr } = await supabase.auth.signInWithPassword({
@@ -109,12 +108,10 @@ export function useOfflineSync() {
                   removeItem(signup.id);
                   toast.success('Compte synchronisé ✅');
                 } else {
-                  // Mauvais mot de passe : on abandonne pour éviter une boucle
                   removeItem(signup.id);
                   toast.error('Compte existant — connecte-toi manuellement');
                 }
               } else {
-                // Erreur métier : on retire pour ne pas boucler
                 removeItem(signup.id);
                 toast.error('Inscription rejetée : ' + error.message);
               }
@@ -126,12 +123,12 @@ export function useOfflineSync() {
           } catch (err) {
             if (looksLikeBackendDown(err)) {
               markBackendUnavailable();
+              hadFailure = true;
               return;
             }
           }
         }
 
-        // À partir d'ici on a besoin d'un user connecté
         const { data: { user: currentUser } } = await supabase.auth.getUser().catch(() => ({ data: { user: null } as { user: null } }));
         if (!currentUser) return;
 
@@ -147,6 +144,7 @@ export function useOfflineSync() {
             if (error) {
               if (looksLikeBackendDown(error)) {
                 markBackendUnavailable();
+                hadFailure = true;
                 return;
               }
               removeItem(profile.id);
@@ -160,6 +158,7 @@ export function useOfflineSync() {
           } catch (err) {
             if (looksLikeBackendDown(err)) {
               markBackendUnavailable();
+              hadFailure = true;
               return;
             }
           }
@@ -176,6 +175,7 @@ export function useOfflineSync() {
             if (error) {
               if (looksLikeBackendDown(error)) {
                 markBackendUnavailable();
+                hadFailure = true;
                 return;
               }
               removeItem(item.id);
@@ -186,6 +186,7 @@ export function useOfflineSync() {
           } catch (err) {
             if (looksLikeBackendDown(err)) {
               markBackendUnavailable();
+              hadFailure = true;
               return;
             }
           }
@@ -195,23 +196,40 @@ export function useOfflineSync() {
         }
       } finally {
         running.current = false;
+        if (!cancelled) {
+          if (hadFailure || !isBackendAvailable()) onFailure();
+          else onSuccess();
+        }
       }
     }
 
-    // Déclenche au montage, à chaque changement de statut backend, et périodiquement
-    drain();
+    // Déclenche au montage, à chaque reconnexion, et quand le backend revient
+    void drain();
     const unsub = subscribeBackendStatus((available) => {
-      if (available) drain();
+      if (available) {
+        backoffIdx.current = 0;
+        void drain();
+      }
     });
-    const interval = setInterval(drain, POLL_MS);
-    const onOnline = () => drain();
+    const onOnline = () => {
+      backoffIdx.current = 0;
+      void drain();
+    };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void drain();
+    };
+    const onFocus = () => void drain();
     window.addEventListener('online', onOnline);
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onFocus);
 
     return () => {
       cancelled = true;
+      clearTimer();
       unsub();
-      clearInterval(interval);
       window.removeEventListener('online', onOnline);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onFocus);
     };
   }, [user?.id, queryClient]);
 }
