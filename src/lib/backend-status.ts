@@ -65,3 +65,38 @@ export function looksLikeBackendDown(err: unknown): boolean {
     msg.includes('timed out')
   );
 }
+
+/**
+ * Ping léger du backend (endpoint REST Supabase) pour vérifier la disponibilité.
+ * Retourne true si joignable, false sinon.
+ */
+export async function pingBackend(timeoutMs = 4000): Promise<boolean> {
+  const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+  const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
+  if (!url) return false;
+  const controller = new AbortController();
+  const t = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(`${url}/auth/v1/health`, {
+      method: 'GET',
+      headers: key ? { apikey: key } : undefined,
+      signal: controller.signal,
+    });
+    clearTimeout(t);
+    if (res.ok) {
+      markBackendAvailable();
+      return true;
+    }
+    if (res.status >= 500) {
+      markBackendUnavailable();
+      return false;
+    }
+    // 4xx => le serveur répond, donc joignable
+    markBackendAvailable();
+    return true;
+  } catch {
+    clearTimeout(t);
+    markBackendUnavailable();
+    return false;
+  }
+}
