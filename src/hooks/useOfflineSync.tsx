@@ -81,6 +81,7 @@ export function useOfflineSync() {
         }
       }
       running.current = true;
+      let hadFailure = false;
       try {
         // 1) Signup si présent
         const signup = findSignup();
