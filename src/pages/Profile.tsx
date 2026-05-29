@@ -160,12 +160,19 @@ export default function Profile() {
         </div>
 
         <BackendStatusBanner />
+        <OfflineQueueBanner />
+
+        {isLocalOnly && (
+          <div className="rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm text-foreground">
+            Mode hors ligne — ton profil est sauvegardé sur cet appareil et publié dès que le serveur répond.
+          </div>
+        )}
 
         {/* Link */}
-        {profile?.slug && (
+        {displaySlug && (
           <div className="flex items-center gap-2 bg-muted rounded-xl p-3">
             <p className="flex-1 text-sm text-foreground truncate">
-              paylink.app/<span className="font-semibold text-primary">{profile.slug}</span>
+              paylink.app/<span className="font-semibold text-primary">{displaySlug}</span>
             </p>
             <button onClick={copyLink} className="text-primary">
               <Copy className="w-5 h-5" />
@@ -207,9 +214,9 @@ export default function Profile() {
           </div>
         </div>
 
-        <Button onClick={handleSave} disabled={updateProfile.isPending || !backendAvailable} className="w-full h-14 rounded-xl text-lg gap-2" size="lg">
+        <Button onClick={handleSave} disabled={updateProfile.isPending || (!backendAvailable && !isLocalOnly)} className="w-full h-14 rounded-xl text-lg gap-2" size="lg">
           <Save className="w-5 h-5" />
-          {updateProfile.isPending ? 'Sauvegarde...' : 'Sauvegarder'}
+          {updateProfile.isPending ? 'Sauvegarde...' : (isLocalOnly ? 'Enregistrer localement' : 'Sauvegarder')}
         </Button>
       </div>
     </div>
