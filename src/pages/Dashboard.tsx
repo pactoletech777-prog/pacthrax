@@ -52,10 +52,11 @@ export default function Dashboard() {
   const totalRevenue = orders?.reduce((sum, o: any) => sum + (o.products?.price ?? 0), 0) ?? 0;
 
   const shareLink = () => {
-    if (!profile?.slug) return;
-    const url = `${window.location.origin}/shop/${profile.slug}`;
+    const slug = displayProfile?.slug;
+    if (!slug) return;
+    const url = `${window.location.origin}/shop/${slug}`;
     if (navigator.share) {
-      navigator.share({ title: profile.business_name, url });
+      navigator.share({ title: displayProfile?.business_name ?? 'Ma boutique', url });
     } else {
       navigator.clipboard.writeText(url);
       toast.success('Lien copié !');
@@ -80,7 +81,7 @@ export default function Dashboard() {
           <div>
             <p className="text-primary-foreground/70 text-sm">Bienvenue 👋</p>
             <h1 className="text-xl font-bold text-primary-foreground">
-              {profile?.business_name || 'Ma boutique'}
+              {displayProfile?.business_name || 'Ma boutique'}
             </h1>
           </div>
           <div className="flex gap-2">
