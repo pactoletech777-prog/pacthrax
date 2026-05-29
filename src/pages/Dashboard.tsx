@@ -186,11 +186,11 @@ export default function Dashboard() {
             </button>
           </div>
 
-          {productsLoading ? (
+          {productsLoading && !isLocalOnly ? (
             <div className="space-y-3">
               {[1, 2].map((i) => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}
             </div>
-          ) : !products?.length ? (
+          ) : !displayProducts?.length ? (
             <Card className="border-dashed">
               <CardContent className="p-8 text-center">
                 <Package className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
@@ -203,8 +203,8 @@ export default function Dashboard() {
             </Card>
           ) : (
             <div className="space-y-3">
-              {products.slice(0, 5).map((product) => (
-                <Card key={product.id} className="overflow-hidden cursor-pointer hover:shadow-md transition-shadow" onClick={() => navigate(`/products/edit/${product.id}`)}>
+              {displayProducts.slice(0, 5).map((product: any) => (
+                <Card key={product.id} className="overflow-hidden cursor-pointer hover:shadow-md transition-shadow" onClick={() => !String(product.id).startsWith('lp-') && navigate(`/products/edit/${product.id}`)}>
                   <CardContent className="p-3 flex items-center gap-3">
                     {product.image_url ? (
                       <img src={product.image_url} alt={product.name} className="w-14 h-14 rounded-lg object-cover" loading="lazy" />
