@@ -10,6 +10,7 @@ import { isBackendAvailable } from '@/lib/backend-status';
 import { BackendStatusBanner } from '@/components/BackendStatusBanner';
 import { OfflineQueueBanner } from '@/components/OfflineQueueBanner';
 import { enqueueSignup } from '@/lib/offline-queue';
+import { createLocalAccount } from '@/lib/local-account';
 
 export default function Join() {
   const [email, setEmail] = useState('');
@@ -29,8 +30,9 @@ export default function Join() {
     }
     if (!isBackendAvailable()) {
       enqueueSignup({ email, password });
-      toast.success('Inscription enregistrée hors ligne 📥', {
-        description: 'On l\'envoie automatiquement dès que le serveur répond. Tu peux préparer ta boutique en attendant.',
+      createLocalAccount(email, password);
+      toast.success('Compte créé en mode hors ligne 📥', {
+        description: 'Tu peux configurer ta boutique tout de suite. On synchronise dès que le serveur répond.',
       });
       navigate('/setup?offline=1');
       return;
@@ -61,8 +63,9 @@ export default function Join() {
       const msg = friendlyAuthErrorMessage(result.error, attempts, 3);
       if (isTransientAuthError(result.error)) {
         enqueueSignup({ email, password });
-        toast.success('Inscription enregistrée hors ligne 📥', {
-          description: 'On l\'envoie automatiquement dès que le serveur répond.',
+        createLocalAccount(email, password);
+        toast.success('Compte créé en mode hors ligne 📥', {
+          description: 'Tu peux configurer ta boutique. On synchronise dès que le serveur répond.',
         });
         navigate('/setup?offline=1');
         return;

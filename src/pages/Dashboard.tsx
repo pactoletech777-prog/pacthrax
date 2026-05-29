@@ -16,7 +16,9 @@ import {
 } from 'lucide-react';
 import BannerCarousel from '@/components/BannerCarousel';
 import { BackendStatusBanner } from '@/components/BackendStatusBanner';
+import { OfflineQueueBanner } from '@/components/OfflineQueueBanner';
 import { useBackendAvailable } from '@/hooks/useBackendAvailable';
+import { useLocalAccount, useLocalProfile, useLocalProducts } from '@/hooks/useLocalAccount';
 import { toast } from 'sonner';
 import { useEffect } from 'react';
 
@@ -28,6 +30,12 @@ export default function Dashboard() {
   const { data: orders } = useMyOrders();
   const { data: isAdmin } = useIsAdmin();
   const backendAvailable = useBackendAvailable();
+  const localAccount = useLocalAccount();
+  const localProfile = useLocalProfile();
+  const localProducts = useLocalProducts();
+  const isLocalOnly = !user && !!localAccount;
+  const displayProfile = profile ?? (localProfile ? { ...localProfile, business_name: localProfile.business_name } : null);
+  const displayProducts = products ?? localProducts;
 
   // Enable realtime notifications
   useRealtimeOrders();
@@ -44,10 +52,11 @@ export default function Dashboard() {
   const totalRevenue = orders?.reduce((sum, o: any) => sum + (o.products?.price ?? 0), 0) ?? 0;
 
   const shareLink = () => {
-    if (!profile?.slug) return;
-    const url = `${window.location.origin}/shop/${profile.slug}`;
+    const slug = displayProfile?.slug;
+    if (!slug) return;
+    const url = `${window.location.origin}/shop/${slug}`;
     if (navigator.share) {
-      navigator.share({ title: profile.business_name, url });
+      navigator.share({ title: displayProfile?.business_name ?? 'Ma boutique', url });
     } else {
       navigator.clipboard.writeText(url);
       toast.success('Lien copié !');
@@ -72,7 +81,7 @@ export default function Dashboard() {
           <div>
             <p className="text-primary-foreground/70 text-sm">Bienvenue 👋</p>
             <h1 className="text-xl font-bold text-primary-foreground">
-              {profile?.business_name || 'Ma boutique'}
+              {displayProfile?.business_name || 'Ma boutique'}
             </h1>
           </div>
           <div className="flex gap-2">
@@ -120,8 +129,14 @@ export default function Dashboard() {
       {/* Actions */}
       <div className="px-6 space-y-4">
         <BackendStatusBanner />
+        <OfflineQueueBanner />
+        {isLocalOnly && (
+          <div className="rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm text-foreground">
+            Mode hors ligne actif — ton compte et tes produits restent sur cet appareil et seront synchronisés dès que le serveur répondra.
+          </div>
+        )}
         <div className="grid grid-cols-2 gap-3">
-          <Button onClick={() => navigate('/products/new')} disabled={!backendAvailable} className="h-20 flex-col gap-1 rounded-xl shadow-sm" variant="default">
+          <Button onClick={() => navigate('/products/new')} className="h-20 flex-col gap-1 rounded-xl shadow-sm" variant="default">
             <Plus className="w-6 h-6" />
             <span className="text-xs">Ajouter</span>
           </Button>
@@ -134,7 +149,7 @@ export default function Dashboard() {
               </Badge>
             )}
           </Button>
-          <Button onClick={() => profile?.slug && navigate(`/shop/${profile.slug}`)} className="h-20 flex-col gap-1 rounded-xl shadow-sm" variant="outline">
+          <Button onClick={() => displayProfile?.slug && navigate(`/shop/${displayProfile.slug}`)} className="h-20 flex-col gap-1 rounded-xl shadow-sm" variant="outline">
             <Eye className="w-6 h-6" />
             <span className="text-xs">Ma boutique</span>
           </Button>
@@ -171,11 +186,11 @@ export default function Dashboard() {
             </button>
           </div>
 
-          {productsLoading ? (
+          {productsLoading && !isLocalOnly ? (
             <div className="space-y-3">
               {[1, 2].map((i) => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}
             </div>
-          ) : !products?.length ? (
+          ) : !displayProducts?.length ? (
             <Card className="border-dashed">
               <CardContent className="p-8 text-center">
                 <Package className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
@@ -188,8 +203,8 @@ export default function Dashboard() {
             </Card>
           ) : (
             <div className="space-y-3">
-              {products.slice(0, 5).map((product) => (
-                <Card key={product.id} className="overflow-hidden cursor-pointer hover:shadow-md transition-shadow" onClick={() => navigate(`/products/edit/${product.id}`)}>
+              {displayProducts.slice(0, 5).map((product: any) => (
+                <Card key={product.id} className="overflow-hidden cursor-pointer hover:shadow-md transition-shadow" onClick={() => !String(product.id).startsWith('lp-') && navigate(`/products/edit/${product.id}`)}>
                   <CardContent className="p-3 flex items-center gap-3">
                     {product.image_url ? (
                       <img src={product.image_url} alt={product.name} className="w-14 h-14 rounded-lg object-cover" loading="lazy" />

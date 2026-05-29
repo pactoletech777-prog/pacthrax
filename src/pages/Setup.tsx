@@ -13,6 +13,8 @@ import { BackendStatusBanner } from '@/components/BackendStatusBanner';
 import { OfflineQueueBanner } from '@/components/OfflineQueueBanner';
 import { isBackendAvailable, looksLikeBackendDown } from '@/lib/backend-status';
 import { enqueueProfile, findProfile } from '@/lib/offline-queue';
+import { setLocalProfile, getLocalAccount } from '@/lib/local-account';
+import { useLocalAccount } from '@/hooks/useLocalAccount';
 
 async function generateUniqueSlug(base: string): Promise<string> {
   const root = slugify(base) || 'boutique';
@@ -47,6 +49,7 @@ export default function Setup() {
   const [category, setCategory] = useState('');
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
+  const localAccount = useLocalAccount();
   const updateProfile = useUpdateProfile();
 
   // Préremplit depuis un brouillon hors ligne déjà sauvegardé
@@ -61,11 +64,15 @@ export default function Setup() {
 
   const saveOffline = (slug: string) => {
     const fullWhatsapp = toE164(dial, whatsapp);
-    enqueueProfile({ business_name: businessName, whatsapp_number: fullWhatsapp, slug, category });
+    const payload = { business_name: businessName, whatsapp_number: fullWhatsapp, slug, category };
+    enqueueProfile(payload);
+    // Si un compte local existe (ou pas de user), on sauvegarde aussi pour l'UI hors ligne
+    if (!user || getLocalAccount()) setLocalProfile(payload);
     toast.success('Boutique enregistrée hors ligne 📥', {
       description: 'Tes infos seront publiées dès que le serveur répondra.',
     });
-    navigate(user ? '/dashboard' : '/login');
+    // Compte local ou réel : on accède au dashboard. Sinon login.
+    navigate(user || getLocalAccount() ? '/dashboard' : '/login');
   };
 
   const handleSubmit = async () => {

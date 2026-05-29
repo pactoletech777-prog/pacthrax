@@ -12,7 +12,11 @@ import { toast } from 'sonner';
 import { ArrowLeft, Camera, Save, Copy, Share2 } from 'lucide-react';
 import { PhoneInput, splitPhone, toE164 } from '@/components/PhoneInput';
 import { BackendStatusBanner } from '@/components/BackendStatusBanner';
+import { OfflineQueueBanner } from '@/components/OfflineQueueBanner';
 import { useBackendAvailable } from '@/hooks/useBackendAvailable';
+import { useLocalAccount, useLocalProfile } from '@/hooks/useLocalAccount';
+import { setLocalProfile } from '@/lib/local-account';
+import { enqueueProfile } from '@/lib/offline-queue';
 
 const CATEGORIES = [
   'Coiffure & Beauté', 'Vêtements & Mode', 'Alimentation',
@@ -25,6 +29,9 @@ export default function Profile() {
   const updateProfile = useUpdateProfile();
   const { user } = useAuth();
   const backendAvailable = useBackendAvailable();
+  const localAccount = useLocalAccount();
+  const localProfile = useLocalProfile();
+  const isLocalOnly = !user && !!localAccount;
 
   const [businessName, setBusinessName] = useState('');
   const [dial, setDial] = useState('+229');
@@ -35,20 +42,39 @@ export default function Profile() {
   const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
-    if (profile) {
-      setBusinessName(profile.business_name);
-      const { dial: d, local } = splitPhone(profile.whatsapp_number);
+    const source = profile ?? localProfile;
+    if (source) {
+      setBusinessName(source.business_name);
+      const { dial: d, local } = splitPhone(source.whatsapp_number);
       setDial(d);
       setWhatsapp(local);
-      setDescription(profile.description ?? '');
-      setCategory(profile.category ?? '');
-      setLogoUrl(profile.logo_url ?? '');
+      setDescription(source.description ?? '');
+      setCategory(source.category ?? '');
+      setLogoUrl(source.logo_url ?? '');
     }
-  }, [profile]);
+  }, [profile, localProfile]);
 
   const uploadLogo = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !user) return;
+    if (!file) return;
+    // Mode hors ligne : on stocke en data URL locale
+    if (isLocalOnly || !backendAvailable || !user) {
+      setUploading(true);
+      try {
+        const compressed = await compressImage(file, 400);
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setLogoUrl(reader.result as string);
+          toast.success('Logo enregistré localement');
+          setUploading(false);
+        };
+        reader.readAsDataURL(compressed);
+      } catch {
+        toast.error('Erreur image');
+        setUploading(false);
+      }
+      return;
+    }
     setUploading(true);
     try {
       const compressed = await compressImage(file, 400);
@@ -65,31 +91,46 @@ export default function Profile() {
   };
 
   const handleSave = () => {
-    const slug = slugify(businessName);
+    const slug = slugify(businessName) || 'boutique';
     const fullWhatsapp = toE164(dial, whatsapp);
-    updateProfile.mutate(
-      { business_name: businessName, whatsapp_number: fullWhatsapp, description, category, logo_url: logoUrl, slug },
-      {
-        onSuccess: () => toast.success('Profil mis à jour !'),
-        onError: () => toast.error('Erreur'),
-      }
-    );
+    const payload = { business_name: businessName, whatsapp_number: fullWhatsapp, description, category, logo_url: logoUrl, slug };
+
+    if (isLocalOnly) {
+      setLocalProfile(payload);
+      enqueueProfile(payload);
+      toast.success('Profil enregistré localement 📥', {
+        description: 'Sera publié dès que le serveur répondra.',
+      });
+      return;
+    }
+    updateProfile.mutate(payload, {
+      onSuccess: () => toast.success('Profil mis à jour !'),
+      onError: () => {
+        // Filet de secours : on garde la modif en local + queue
+        setLocalProfile(payload);
+        enqueueProfile(payload);
+        toast.success('Enregistré localement, sync en attente');
+      },
+    });
   };
 
   const copyLink = () => {
-    if (!profile?.slug) return;
-    const url = `${window.location.origin}/shop/${profile.slug}`;
+    const slug = profile?.slug ?? localProfile?.slug;
+    if (!slug) return;
+    const url = `${window.location.origin}/shop/${slug}`;
     navigator.clipboard.writeText(url);
     toast.success('Lien copié !');
   };
 
-  if (isLoading) {
+  if (isLoading && !isLocalOnly) {
     return <div className="min-h-screen bg-background p-6 space-y-4">
       <Skeleton className="h-8 w-32" />
       <Skeleton className="h-24 w-24 rounded-full mx-auto" />
       <Skeleton className="h-12 w-full" />
     </div>;
   }
+
+  const displaySlug = profile?.slug ?? localProfile?.slug;
 
   return (
     <div className="min-h-screen bg-background pb-8">
@@ -119,12 +160,19 @@ export default function Profile() {
         </div>
 
         <BackendStatusBanner />
+        <OfflineQueueBanner />
+
+        {isLocalOnly && (
+          <div className="rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm text-foreground">
+            Mode hors ligne — ton profil est sauvegardé sur cet appareil et publié dès que le serveur répond.
+          </div>
+        )}
 
         {/* Link */}
-        {profile?.slug && (
+        {displaySlug && (
           <div className="flex items-center gap-2 bg-muted rounded-xl p-3">
             <p className="flex-1 text-sm text-foreground truncate">
-              paylink.app/<span className="font-semibold text-primary">{profile.slug}</span>
+              paylink.app/<span className="font-semibold text-primary">{displaySlug}</span>
             </p>
             <button onClick={copyLink} className="text-primary">
               <Copy className="w-5 h-5" />
@@ -166,9 +214,9 @@ export default function Profile() {
           </div>
         </div>
 
-        <Button onClick={handleSave} disabled={updateProfile.isPending || !backendAvailable} className="w-full h-14 rounded-xl text-lg gap-2" size="lg">
+        <Button onClick={handleSave} disabled={updateProfile.isPending || (!backendAvailable && !isLocalOnly)} className="w-full h-14 rounded-xl text-lg gap-2" size="lg">
           <Save className="w-5 h-5" />
-          {updateProfile.isPending ? 'Sauvegarde...' : 'Sauvegarder'}
+          {updateProfile.isPending ? 'Sauvegarde...' : (isLocalOnly ? 'Enregistrer localement' : 'Sauvegarder')}
         </Button>
       </div>
     </div>
