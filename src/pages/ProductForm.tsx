@@ -13,6 +13,8 @@ import { BackendStatusBanner } from '@/components/BackendStatusBanner';
 import { OfflineQueueBanner } from '@/components/OfflineQueueBanner';
 import { isBackendAvailable, looksLikeBackendDown } from '@/lib/backend-status';
 import { enqueueProduct } from '@/lib/offline-queue';
+import { addLocalProduct } from '@/lib/local-account';
+import { useLocalAccount } from '@/hooks/useLocalAccount';
 
 export default function ProductForm() {
   const { id } = useParams();
