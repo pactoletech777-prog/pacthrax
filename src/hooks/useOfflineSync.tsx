@@ -11,6 +11,7 @@ import {
   findProfile,
   listProducts,
 } from '@/lib/offline-queue';
+import { getLocalAccount, clearLocalAccount } from '@/lib/local-account';
 import {
   isBackendAvailable,
   subscribeBackendStatus,
