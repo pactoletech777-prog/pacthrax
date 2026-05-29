@@ -196,6 +196,11 @@ export function useOfflineSync() {
         if (listProducts().length === 0) {
           queryClient.invalidateQueries({ queryKey: ['products'] });
         }
+        // Si tout a été synchronisé et qu'on a un compte local, on le purge
+        if (!hadFailure && listQueue().length === 0 && getLocalAccount()) {
+          clearLocalAccount();
+          toast.success('Mode hors ligne terminé ✅ Tout est synchronisé');
+        }
       } finally {
         running.current = false;
         if (!cancelled) {
