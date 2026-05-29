@@ -12,7 +12,11 @@ import { toast } from 'sonner';
 import { ArrowLeft, Camera, Save, Copy, Share2 } from 'lucide-react';
 import { PhoneInput, splitPhone, toE164 } from '@/components/PhoneInput';
 import { BackendStatusBanner } from '@/components/BackendStatusBanner';
+import { OfflineQueueBanner } from '@/components/OfflineQueueBanner';
 import { useBackendAvailable } from '@/hooks/useBackendAvailable';
+import { useLocalAccount, useLocalProfile } from '@/hooks/useLocalAccount';
+import { setLocalProfile } from '@/lib/local-account';
+import { enqueueProfile } from '@/lib/offline-queue';
 
 const CATEGORIES = [
   'Coiffure & Beauté', 'Vêtements & Mode', 'Alimentation',
