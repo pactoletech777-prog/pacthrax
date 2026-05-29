@@ -48,10 +48,20 @@ export default function ProductForm() {
 
   const uploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !user) return;
+    if (!file) return;
     setUploading(true);
     try {
       const compressed = await compressImage(file);
+      // Mode hors ligne : data URL locale
+      if (isLocalOnly || !isBackendAvailable() || !user) {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setImageUrl(reader.result as string);
+          setUploading(false);
+        };
+        reader.readAsDataURL(compressed);
+        return;
+      }
       const path = `${user.id}/${Date.now()}.webp`;
       const { error } = await supabase.storage.from('product-images').upload(path, compressed, { contentType: 'image/webp' });
       if (error) throw error;
@@ -89,11 +99,12 @@ export default function ProductForm() {
         }
       );
     } else {
-      // Mode hors ligne : on enregistre dans la file d'attente
+      // Mode hors ligne (sans backend ou compte local) : on enregistre localement + queue
       if (!isBackendAvailable() || !user) {
+        addLocalProduct({ name, price: priceNum, description, image_url: imageUrl });
         enqueueProduct({ name, price: priceNum, description, image_url: imageUrl });
         toast.success('Produit enregistré hors ligne 📥', {
-          description: 'Il sera publié dès que le serveur répondra.',
+          description: 'Visible dans ton catalogue. Publié dès que le serveur répond.',
         });
         navigate('/dashboard');
         return;
