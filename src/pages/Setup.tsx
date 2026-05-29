@@ -13,6 +13,8 @@ import { BackendStatusBanner } from '@/components/BackendStatusBanner';
 import { OfflineQueueBanner } from '@/components/OfflineQueueBanner';
 import { isBackendAvailable, looksLikeBackendDown } from '@/lib/backend-status';
 import { enqueueProfile, findProfile } from '@/lib/offline-queue';
+import { setLocalProfile, getLocalAccount } from '@/lib/local-account';
+import { useLocalAccount } from '@/hooks/useLocalAccount';
 
 async function generateUniqueSlug(base: string): Promise<string> {
   const root = slugify(base) || 'boutique';
