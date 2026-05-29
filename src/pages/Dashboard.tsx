@@ -16,7 +16,9 @@ import {
 } from 'lucide-react';
 import BannerCarousel from '@/components/BannerCarousel';
 import { BackendStatusBanner } from '@/components/BackendStatusBanner';
+import { OfflineQueueBanner } from '@/components/OfflineQueueBanner';
 import { useBackendAvailable } from '@/hooks/useBackendAvailable';
+import { useLocalAccount, useLocalProfile, useLocalProducts } from '@/hooks/useLocalAccount';
 import { toast } from 'sonner';
 import { useEffect } from 'react';
 
@@ -28,6 +30,12 @@ export default function Dashboard() {
   const { data: orders } = useMyOrders();
   const { data: isAdmin } = useIsAdmin();
   const backendAvailable = useBackendAvailable();
+  const localAccount = useLocalAccount();
+  const localProfile = useLocalProfile();
+  const localProducts = useLocalProducts();
+  const isLocalOnly = !user && !!localAccount;
+  const displayProfile = profile ?? (localProfile ? { ...localProfile, business_name: localProfile.business_name } : null);
+  const displayProducts = products ?? localProducts;
 
   // Enable realtime notifications
   useRealtimeOrders();
