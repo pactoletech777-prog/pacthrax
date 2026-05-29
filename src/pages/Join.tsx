@@ -10,6 +10,7 @@ import { isBackendAvailable } from '@/lib/backend-status';
 import { BackendStatusBanner } from '@/components/BackendStatusBanner';
 import { OfflineQueueBanner } from '@/components/OfflineQueueBanner';
 import { enqueueSignup } from '@/lib/offline-queue';
+import { createLocalAccount } from '@/lib/local-account';
 
 export default function Join() {
   const [email, setEmail] = useState('');
