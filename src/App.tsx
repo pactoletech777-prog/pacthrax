@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { useDarkMode } from "@/hooks/useDarkMode";
 import { useOfflineSync } from "@/hooks/useOfflineSync";
+import { useLocalAccount } from "@/hooks/useLocalAccount";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Setup from "./pages/Setup";
@@ -26,8 +27,10 @@ const queryClient = new QueryClient();
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
+  const localAccount = useLocalAccount();
   if (loading) return null;
-  if (!user) return <Navigate to="/login" replace />;
+  // Compte local : on accorde l'accès même sans auth backend
+  if (!user && !localAccount) return <Navigate to="/login" replace />;
   return <>{children}</>;
 }
 
