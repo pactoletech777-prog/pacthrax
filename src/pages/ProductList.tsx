@@ -1,17 +1,30 @@
+import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMyProducts } from '@/hooks/useProducts';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatPrice } from '@/lib/image-utils';
-import { ArrowLeft, Plus, Package, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Plus, Package, ChevronRight, CloudOff } from 'lucide-react';
 import { BackendStatusBanner } from '@/components/BackendStatusBanner';
-import { useBackendAvailable } from '@/hooks/useBackendAvailable';
+import { OfflineQueueBanner } from '@/components/OfflineQueueBanner';
+import { useAuth } from '@/hooks/useAuth';
+import { useLocalAccount, useLocalProducts } from '@/hooks/useLocalAccount';
 
 export default function ProductList() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { data: products, isLoading } = useMyProducts();
-  const backendAvailable = useBackendAvailable();
+  const localAccount = useLocalAccount();
+  const localProducts = useLocalProducts();
+  const isLocalOnly = !user && !!localAccount;
+
+  // On fusionne produits cloud + produits hors ligne (marqués pending)
+  const merged = useMemo(() => {
+    const cloud = (products ?? []).map((p) => ({ ...p, _pending: false }));
+    const local = localProducts.map((p) => ({ ...p, _pending: true }));
+    return [...local, ...cloud];
+  }, [products, localProducts]);
 
   return (
     <div className="min-h-screen bg-background pb-8">
