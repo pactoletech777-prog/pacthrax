@@ -21,6 +21,8 @@ export default function ProductForm() {
   const isEdit = !!id;
   const navigate = useNavigate();
   const { user } = useAuth();
+  const localAccount = useLocalAccount();
+  const isLocalOnly = !user && !!localAccount;
   const { data: products } = useMyProducts();
   const addProduct = useAddProduct();
   const updateProduct = useUpdateProduct();
