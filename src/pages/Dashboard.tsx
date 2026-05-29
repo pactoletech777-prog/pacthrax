@@ -149,7 +149,7 @@ export default function Dashboard() {
               </Badge>
             )}
           </Button>
-          <Button onClick={() => profile?.slug && navigate(`/shop/${profile.slug}`)} className="h-20 flex-col gap-1 rounded-xl shadow-sm" variant="outline">
+          <Button onClick={() => displayProfile?.slug && navigate(`/shop/${displayProfile.slug}`)} className="h-20 flex-col gap-1 rounded-xl shadow-sm" variant="outline">
             <Eye className="w-6 h-6" />
             <span className="text-xs">Ma boutique</span>
           </Button>
