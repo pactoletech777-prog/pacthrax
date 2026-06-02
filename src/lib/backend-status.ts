@@ -60,7 +60,9 @@ export function markBackendAvailable() {
     unavailableUntil = 0;
     notify();
   }
+  clearBackendError();
 }
+
 
 export function resetBackendStatus() {
   available = true;
