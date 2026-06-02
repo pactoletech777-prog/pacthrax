@@ -271,8 +271,10 @@ export function useOfflineSync() {
     const onFocus = () => void drain();
     const onManualSync = () => {
       backoffIdx.current = 0;
+      persistentNotified.clear();
       void drain();
     };
+
     window.addEventListener('online', onOnline);
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('focus', onFocus);
