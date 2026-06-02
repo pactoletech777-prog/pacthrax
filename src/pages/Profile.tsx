@@ -13,6 +13,8 @@ import { ArrowLeft, Camera, Save, Copy, Share2 } from 'lucide-react';
 import { PhoneInput, splitPhone, toE164 } from '@/components/PhoneInput';
 import { BackendStatusBanner } from '@/components/BackendStatusBanner';
 import { OfflineQueueBanner } from '@/components/OfflineQueueBanner';
+import { SyncRetryCard } from '@/components/SyncRetryCard';
+
 import { useBackendAvailable } from '@/hooks/useBackendAvailable';
 import { useLocalAccount, useLocalProfile } from '@/hooks/useLocalAccount';
 import { setLocalProfile } from '@/lib/local-account';
