@@ -117,6 +117,7 @@ export function useOfflineSync() {
       if (!isBackendAvailable()) {
         const ok = await pingBackend();
         if (!ok) {
+          recordBackendError(new Error("Le serveur Lovable Cloud ne répond pas (ping)."));
           onFailure();
           notifyPersistentFailures();
           return;
@@ -139,6 +140,7 @@ export function useOfflineSync() {
             if (error) {
               if (looksLikeBackendDown(error)) {
                 markBackendUnavailable();
+                recordBackendError(error);
                 hadFailure = true;
                 return;
               }
@@ -166,6 +168,7 @@ export function useOfflineSync() {
           } catch (err) {
             if (looksLikeBackendDown(err)) {
               markBackendUnavailable();
+              recordBackendError(err);
               hadFailure = true;
               return;
             }
@@ -187,6 +190,7 @@ export function useOfflineSync() {
             if (error) {
               if (looksLikeBackendDown(error)) {
                 markBackendUnavailable();
+                recordBackendError(error);
                 hadFailure = true;
                 return;
               }
@@ -203,6 +207,7 @@ export function useOfflineSync() {
           } catch (err) {
             if (looksLikeBackendDown(err)) {
               markBackendUnavailable();
+              recordBackendError(err);
               hadFailure = true;
               return;
             }
@@ -220,6 +225,7 @@ export function useOfflineSync() {
             if (error) {
               if (looksLikeBackendDown(error)) {
                 markBackendUnavailable();
+                recordBackendError(error);
                 hadFailure = true;
                 return;
               }
@@ -234,6 +240,7 @@ export function useOfflineSync() {
           } catch (err) {
             if (looksLikeBackendDown(err)) {
               markBackendUnavailable();
+              recordBackendError(err);
               hadFailure = true;
               return;
             }
