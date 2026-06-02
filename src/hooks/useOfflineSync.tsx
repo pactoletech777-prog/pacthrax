@@ -25,11 +25,17 @@ import {
 const BACKOFF_MS = [5_000, 10_000, 20_000, 40_000, 60_000, 120_000];
 // Quand tout va bien mais qu'on a encore des items, on retente plus vite
 const HEALTHY_RETRY_MS = 8_000;
+// Seuil au-delà duquel on considère un item comme "échec persistant"
+const PERSISTENT_FAILURE_ATTEMPTS = 5;
+// Anti-spam : on n'alerte qu'une fois par item bloqué
+const persistentNotified = new Set<string>();
 
-/**
- * Boucle de synchronisation en arrière-plan : tente de drainer la file
- * d'attente dès que le backend redevient disponible (et toutes les 20s par sécurité).
- */
+type DrainSummary = {
+  signupSynced: boolean;
+  profileSynced: boolean;
+  productsSynced: number;
+};
+
 export function useOfflineSync() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -67,24 +73,58 @@ export function useOfflineSync() {
       else clearTimer();
     }
 
+    function notifySummary(summary: DrainSummary) {
+      const parts: string[] = [];
+      if (summary.signupSynced) parts.push('compte');
+      if (summary.profileSynced) parts.push('profil');
+      if (summary.productsSynced > 0) {
+        parts.push(`${summary.productsSynced} produit${summary.productsSynced > 1 ? 's' : ''}`);
+      }
+      if (parts.length === 0) return;
+      const remaining = listQueue().length;
+      toast.success('Synchronisation réussie ✅', {
+        description:
+          `Publié : ${parts.join(', ')}.` +
+          (remaining > 0 ? ` ${remaining} élément${remaining > 1 ? 's' : ''} en attente.` : ''),
+      });
+    }
+
+    function notifyPersistentFailures() {
+      const stuck = listQueue().filter(
+        (i) => i.attempts >= PERSISTENT_FAILURE_ATTEMPTS && !persistentNotified.has(i.id),
+      );
+      if (stuck.length === 0) return;
+      stuck.forEach((i) => persistentNotified.add(i.id));
+      const labels = stuck.map((i) =>
+        i.type === 'signup' ? 'inscription' : i.type === 'profile' ? 'profil' : `produit "${i.payload.name}"`,
+      );
+      toast.error('Échec persistant de la synchronisation ⚠️', {
+        description:
+          `Toujours bloqué après ${PERSISTENT_FAILURE_ATTEMPTS} tentatives : ${labels.join(', ')}. ` +
+          `Nouvelle tentative automatique dès que le serveur répond.`,
+        duration: 10_000,
+      });
+    }
+
     async function drain() {
       if (cancelled || running.current) return;
       if (listQueue().length === 0) {
         clearTimer();
         return;
       }
-      // Si le backend est marqué KO, on tente un ping avant tout appel coûteux
       if (!isBackendAvailable()) {
         const ok = await pingBackend();
         if (!ok) {
           onFailure();
+          notifyPersistentFailures();
           return;
         }
       }
       running.current = true;
       let hadFailure = false;
+      const summary: DrainSummary = { signupSynced: false, profileSynced: false, productsSynced: 0 };
       try {
-        // 1) Signup si présent
+        // 1) Signup
         const signup = findSignup();
         if (signup) {
           try {
@@ -106,21 +146,20 @@ export function useOfflineSync() {
                   email: signup.payload.email,
                   password: signup.payload.password,
                 });
-                if (!signErr) {
-                  removeItem(signup.id);
-                  toast.success('Compte synchronisé ✅');
-                } else {
-                  removeItem(signup.id);
-                  toast.error('Compte existant — connecte-toi manuellement');
-                }
+                removeItem(signup.id);
+                persistentNotified.delete(signup.id);
+                if (!signErr) summary.signupSynced = true;
+                else toast.error('Compte existant — connecte-toi manuellement');
               } else {
                 removeItem(signup.id);
+                persistentNotified.delete(signup.id);
                 toast.error('Inscription rejetée : ' + error.message);
               }
             } else {
               markBackendAvailable();
               removeItem(signup.id);
-              toast.success('Compte créé ✅ Synchronisation en cours…');
+              persistentNotified.delete(signup.id);
+              summary.signupSynced = true;
             }
           } catch (err) {
             if (looksLikeBackendDown(err)) {
@@ -150,12 +189,14 @@ export function useOfflineSync() {
                 return;
               }
               removeItem(profile.id);
+              persistentNotified.delete(profile.id);
               toast.error('Profil non synchronisé : ' + error.message);
             } else {
               markBackendAvailable();
               removeItem(profile.id);
+              persistentNotified.delete(profile.id);
               queryClient.invalidateQueries({ queryKey: ['profile'] });
-              toast.success('Profil synchronisé ✅');
+              summary.profileSynced = true;
             }
           } catch (err) {
             if (looksLikeBackendDown(err)) {
@@ -181,10 +222,13 @@ export function useOfflineSync() {
                 return;
               }
               removeItem(item.id);
+              persistentNotified.delete(item.id);
               toast.error(`Produit "${item.payload.name}" rejeté`);
               continue;
             }
             removeItem(item.id);
+            persistentNotified.delete(item.id);
+            summary.productsSynced += 1;
           } catch (err) {
             if (looksLikeBackendDown(err)) {
               markBackendUnavailable();
@@ -193,16 +237,16 @@ export function useOfflineSync() {
             }
           }
         }
-        if (listProducts().length === 0) {
+        if (summary.productsSynced > 0) {
           queryClient.invalidateQueries({ queryKey: ['products'] });
         }
-        // Si tout a été synchronisé et qu'on a un compte local, on le purge
         if (!hadFailure && listQueue().length === 0 && getLocalAccount()) {
           clearLocalAccount();
-          toast.success('Mode hors ligne terminé ✅ Tout est synchronisé');
         }
       } finally {
         running.current = false;
+        notifySummary(summary);
+        if (hadFailure) notifyPersistentFailures();
         if (!cancelled) {
           if (hadFailure || !isBackendAvailable()) onFailure();
           else onSuccess();
@@ -210,7 +254,6 @@ export function useOfflineSync() {
       }
     }
 
-    // Déclenche au montage, à chaque reconnexion, et quand le backend revient
     void drain();
     const unsub = subscribeBackendStatus((available) => {
       if (available) {
