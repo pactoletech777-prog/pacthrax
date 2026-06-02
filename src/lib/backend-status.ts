@@ -4,12 +4,39 @@
  */
 
 type Listener = (available: boolean) => void;
+export type BackendError = { message: string; at: number; source?: string };
+type ErrorListener = (err: BackendError | null) => void;
 
 let available = true;
 let unavailableUntil = 0;
+let lastError: BackendError | null = null;
 const listeners = new Set<Listener>();
+const errorListeners = new Set<ErrorListener>();
 
 const COOLDOWN_MS = 15_000; // pendant 15s on considère le backend KO après un échec réseau
+
+export function getLastBackendError(): BackendError | null {
+  return lastError;
+}
+
+export function recordBackendError(err: unknown, source?: string) {
+  const message = err instanceof Error ? err.message : typeof err === 'string' ? err : 'Erreur inconnue';
+  lastError = { message, at: Date.now(), source };
+  errorListeners.forEach((l) => l(lastError));
+}
+
+export function clearBackendError() {
+  if (lastError) {
+    lastError = null;
+    errorListeners.forEach((l) => l(null));
+  }
+}
+
+export function subscribeBackendError(fn: ErrorListener): () => void {
+  errorListeners.add(fn);
+  return () => errorListeners.delete(fn);
+}
+
 
 export function isBackendAvailable(): boolean {
   if (available) return true;
@@ -33,7 +60,9 @@ export function markBackendAvailable() {
     unavailableUntil = 0;
     notify();
   }
+  clearBackendError();
 }
+
 
 export function resetBackendStatus() {
   available = true;
