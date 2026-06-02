@@ -269,9 +269,15 @@ export function useOfflineSync() {
       if (document.visibilityState === 'visible') void drain();
     };
     const onFocus = () => void drain();
+    const onManualSync = () => {
+      backoffIdx.current = 0;
+      void drain();
+    };
     window.addEventListener('online', onOnline);
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('focus', onFocus);
+    window.addEventListener('paylink:sync-now', onManualSync);
+
 
     return () => {
       cancelled = true;
