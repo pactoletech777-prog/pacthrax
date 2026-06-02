@@ -163,6 +163,8 @@ export default function Profile() {
 
         <BackendStatusBanner />
         <OfflineQueueBanner />
+        <SyncRetryCard />
+
 
         {isLocalOnly && (
           <div className="rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm text-foreground">
