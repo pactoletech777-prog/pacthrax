@@ -19,7 +19,9 @@ import {
   markBackendUnavailable,
   looksLikeBackendDown,
   pingBackend,
+  recordBackendError,
 } from '@/lib/backend-status';
+
 
 // Backoff exponentiel borné (ms) : 5s → 10s → 20s → 40s → 60s → 120s
 const BACKOFF_MS = [5_000, 10_000, 20_000, 40_000, 60_000, 120_000];
