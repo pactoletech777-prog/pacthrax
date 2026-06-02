@@ -286,6 +286,8 @@ export function useOfflineSync() {
       window.removeEventListener('online', onOnline);
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('focus', onFocus);
+      window.removeEventListener('paylink:sync-now', onManualSync);
+
     };
   }, [user?.id, queryClient]);
 }
