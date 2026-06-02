@@ -111,9 +111,20 @@ export function incrementAttempts(id: string) {
   }
 }
 
+export function resetAllAttempts() {
+  const items = read().map((i) => ({ ...i, attempts: 0 }));
+  write(items);
+}
+
+/** Demande à la boucle de synchronisation de retenter immédiatement. */
+export function requestSyncNow() {
+  window.dispatchEvent(new CustomEvent('paylink:sync-now'));
+}
+
 export function clearQueue() {
   write([]);
 }
+
 
 export function findSignup(): Extract<QueueItem, { type: 'signup' }> | undefined {
   return read().find((i): i is Extract<QueueItem, { type: 'signup' }> => i.type === 'signup');
