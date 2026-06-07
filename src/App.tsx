@@ -7,6 +7,7 @@ import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { useDarkMode } from "@/hooks/useDarkMode";
 import { useOfflineSync } from "@/hooks/useOfflineSync";
 import { useLocalAccount } from "@/hooks/useLocalAccount";
+import { SyncStatusIndicator } from "@/components/SyncStatusIndicator";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Setup from "./pages/Setup";
