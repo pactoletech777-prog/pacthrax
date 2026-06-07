@@ -19,9 +19,7 @@ import {
   markBackendUnavailable,
   looksLikeBackendDown,
   pingBackend,
-  recordBackendError,
 } from '@/lib/backend-status';
-
 
 // Backoff exponentiel borné (ms) : 5s → 10s → 20s → 40s → 60s → 120s
 const BACKOFF_MS = [5_000, 10_000, 20_000, 40_000, 60_000, 120_000];
@@ -117,7 +115,6 @@ export function useOfflineSync() {
       if (!isBackendAvailable()) {
         const ok = await pingBackend();
         if (!ok) {
-          recordBackendError(new Error("Le serveur Lovable Cloud ne répond pas (ping)."));
           onFailure();
           notifyPersistentFailures();
           return;
@@ -140,7 +137,6 @@ export function useOfflineSync() {
             if (error) {
               if (looksLikeBackendDown(error)) {
                 markBackendUnavailable();
-                recordBackendError(error);
                 hadFailure = true;
                 return;
               }
@@ -168,7 +164,6 @@ export function useOfflineSync() {
           } catch (err) {
             if (looksLikeBackendDown(err)) {
               markBackendUnavailable();
-              recordBackendError(err);
               hadFailure = true;
               return;
             }
@@ -190,7 +185,6 @@ export function useOfflineSync() {
             if (error) {
               if (looksLikeBackendDown(error)) {
                 markBackendUnavailable();
-                recordBackendError(error);
                 hadFailure = true;
                 return;
               }
@@ -207,7 +201,6 @@ export function useOfflineSync() {
           } catch (err) {
             if (looksLikeBackendDown(err)) {
               markBackendUnavailable();
-              recordBackendError(err);
               hadFailure = true;
               return;
             }
@@ -225,7 +218,6 @@ export function useOfflineSync() {
             if (error) {
               if (looksLikeBackendDown(error)) {
                 markBackendUnavailable();
-                recordBackendError(error);
                 hadFailure = true;
                 return;
               }
@@ -240,7 +232,6 @@ export function useOfflineSync() {
           } catch (err) {
             if (looksLikeBackendDown(err)) {
               markBackendUnavailable();
-              recordBackendError(err);
               hadFailure = true;
               return;
             }
