@@ -38,7 +38,9 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 const AppRoutes = () => {
   useOfflineSync();
   return (
-  <Routes>
+  <>
+    <SyncStatusIndicator />
+    <Routes>
     <Route path="/" element={<Index />} />
     <Route path="/login" element={<Login />} />
     <Route path="/join" element={<Join />} />
