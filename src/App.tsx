@@ -7,6 +7,7 @@ import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { useDarkMode } from "@/hooks/useDarkMode";
 import { useOfflineSync } from "@/hooks/useOfflineSync";
 import { useLocalAccount } from "@/hooks/useLocalAccount";
+import { SyncStatusIndicator } from "@/components/SyncStatusIndicator";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Setup from "./pages/Setup";
@@ -37,7 +38,9 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 const AppRoutes = () => {
   useOfflineSync();
   return (
-  <Routes>
+  <>
+    <SyncStatusIndicator />
+    <Routes>
     <Route path="/" element={<Index />} />
     <Route path="/login" element={<Login />} />
     <Route path="/join" element={<Join />} />
@@ -55,6 +58,7 @@ const AppRoutes = () => {
     <Route path="/driver/:token" element={<DriverDashboard />} />
     <Route path="*" element={<NotFound />} />
   </Routes>
+  </>
   );
 };
 
