@@ -58,6 +58,7 @@ const AppRoutes = () => {
     <Route path="/driver/:token" element={<DriverDashboard />} />
     <Route path="*" element={<NotFound />} />
   </Routes>
+  </>
   );
 };
 
