@@ -16,9 +16,12 @@ import { PhoneInput, toE164 } from '@/components/PhoneInput';
 export default function Join() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [dial, setDial] = useState('+229');
+  const [phone, setPhone] = useState('');
   const [loading, setLoading] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const navigate = useNavigate();
+  const phoneE164 = toE164(dial, phone);
 
   const handleSignUp = async () => {
     if (!email.trim() || !password.trim()) {
