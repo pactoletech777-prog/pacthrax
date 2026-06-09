@@ -11,13 +11,17 @@ import { BackendStatusBanner } from '@/components/BackendStatusBanner';
 import { OfflineQueueBanner } from '@/components/OfflineQueueBanner';
 import { enqueueSignup } from '@/lib/offline-queue';
 import { createLocalAccount } from '@/lib/local-account';
+import { PhoneInput, toE164 } from '@/components/PhoneInput';
 
 export default function Join() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [dial, setDial] = useState('+229');
+  const [phone, setPhone] = useState('');
   const [loading, setLoading] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const navigate = useNavigate();
+  const phoneE164 = toE164(dial, phone);
 
   const handleSignUp = async () => {
     if (!email.trim() || !password.trim()) {
@@ -45,7 +49,10 @@ export default function Join() {
         supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: `${window.location.origin}/setup` },
+          options: {
+            emailRedirectTo: `${window.location.origin}/setup`,
+            data: phoneE164 ? { phone: phoneE164 } : undefined,
+          },
         }),
       {
         maxAttempts: 3,
@@ -145,6 +152,22 @@ export default function Join() {
                 onKeyDown={(e) => e.key === 'Enter' && handleSignUp()}
               />
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-xs font-medium text-muted-foreground pl-1">
+              Numéro WhatsApp (optionnel)
+            </label>
+            <PhoneInput
+              dial={dial}
+              local={phone}
+              onDialChange={setDial}
+              onLocalChange={setPhone}
+              placeholder="97 00 00 00"
+            />
+            <p className="text-[11px] text-muted-foreground pl-1">
+              Tu pourras le saisir plus tard si tu préfères.
+            </p>
           </div>
 
           <Button

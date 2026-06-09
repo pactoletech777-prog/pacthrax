@@ -59,8 +59,18 @@ export default function Setup() {
       setBusinessName(draft.payload.business_name || '');
       setWhatsapp(draft.payload.whatsapp_number?.replace(/^\+\d{1,4}/, '') || '');
       setCategory(draft.payload.category || '');
+      return;
     }
-  }, []);
+    // Sinon, préremplit depuis le téléphone fourni à l'inscription
+    const metaPhone = (user?.user_metadata as { phone?: string } | undefined)?.phone;
+    if (metaPhone) {
+      const m = metaPhone.match(/^(\+\d{1,4})(.*)$/);
+      if (m) {
+        setDial(m[1]);
+        setWhatsapp(m[2]);
+      }
+    }
+  }, [user]);
 
   const saveOffline = (slug: string) => {
     const fullWhatsapp = toE164(dial, whatsapp);
