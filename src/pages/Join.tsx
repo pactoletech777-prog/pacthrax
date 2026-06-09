@@ -11,6 +11,7 @@ import { BackendStatusBanner } from '@/components/BackendStatusBanner';
 import { OfflineQueueBanner } from '@/components/OfflineQueueBanner';
 import { enqueueSignup } from '@/lib/offline-queue';
 import { createLocalAccount } from '@/lib/local-account';
+import { PhoneInput, toE164 } from '@/components/PhoneInput';
 
 export default function Join() {
   const [email, setEmail] = useState('');
