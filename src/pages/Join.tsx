@@ -49,7 +49,10 @@ export default function Join() {
         supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: `${window.location.origin}/setup` },
+          options: {
+            emailRedirectTo: `${window.location.origin}/setup`,
+            data: phoneE164 ? { phone: phoneE164 } : undefined,
+          },
         }),
       {
         maxAttempts: 3,
