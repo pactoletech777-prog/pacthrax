@@ -154,6 +154,22 @@ export default function Join() {
             </div>
           </div>
 
+          <div className="space-y-2">
+            <label className="text-xs font-medium text-muted-foreground pl-1">
+              Numéro WhatsApp (optionnel)
+            </label>
+            <PhoneInput
+              dial={dial}
+              local={phone}
+              onDialChange={setDial}
+              onLocalChange={setPhone}
+              placeholder="97 00 00 00"
+            />
+            <p className="text-[11px] text-muted-foreground pl-1">
+              Tu pourras le saisir plus tard si tu préfères.
+            </p>
+          </div>
+
           <Button
             onClick={handleSignUp}
             disabled={loading}
