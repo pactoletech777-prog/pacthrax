@@ -21,6 +21,7 @@ import Orders from "./pages/Orders";
 import Drivers from "./pages/Drivers";
 import Stats from "./pages/Stats";
 import Admin from "./pages/Admin";
+import AdminAds from "./pages/AdminAds";
 import DriverDashboard from "./pages/DriverDashboard";
 import NotFound from "./pages/NotFound";
 
@@ -55,6 +56,7 @@ const AppRoutes = () => {
     <Route path="/drivers" element={<ProtectedRoute><Drivers /></ProtectedRoute>} />
     <Route path="/stats" element={<ProtectedRoute><Stats /></ProtectedRoute>} />
     <Route path="/admin" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
+    <Route path="/admin/ads" element={<ProtectedRoute><AdminAds /></ProtectedRoute>} />
     <Route path="/driver/:token" element={<DriverDashboard />} />
     <Route path="*" element={<NotFound />} />
   </Routes>

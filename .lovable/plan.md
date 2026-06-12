@@ -1,39 +1,87 @@
+
 ## Objectif
-Rendre l’inscription robuste et compréhensible pour l’utilisateur, tout en supprimant les boucles d’appels inutiles quand Lovable Cloud est en pause.
 
-Point important : une app ne peut pas créer de compte si le backend est réellement en pause. La correction définitive côté code consiste donc à détecter vite l’indisponibilité, arrêter les appels répétés, afficher un message clair, et proposer une reprise simple. La remise en route de l’instance Lovable Cloud doit être faite dans l’interface Cloud.
+Créer un espace publicitaire dédié, réservé à l'administrateur, pour gérer **bannières images** et **vidéos YouTube/Vimeo**, chacune marquée portrait ou paysage. Diffusion sur la page d'accueil et les boutiques publiques `/shop/:slug`.
 
-## Plan d’implémentation
+## 1. Base de données
 
-1. **Ajouter un état global de disponibilité backend**
-   - Créer une petite couche utilitaire côté frontend qui reconnaît les erreurs réseau/backend indisponible.
-   - Mémoriser temporairement l’état “backend indisponible” pour éviter de relancer immédiatement des dizaines d’appels inutiles.
-   - Prévoir une action “Réessayer” qui force un nouveau test.
+Nouvelle table `ads` (la table `banners` actuelle reste en place pour ne rien casser ; l'onglet Bannières dans /admin continue de fonctionner).
 
-2. **Sécuriser le chargement d’authentification initial**
-   - Modifier `useAuth` pour gérer `getSession()` avec `try/catch`.
-   - Éviter que l’application reste bloquée en chargement quand le backend ne répond pas.
-   - Exposer un statut clair : disponible, indisponible, erreur temporaire.
+```sql
+CREATE TYPE public.ad_kind AS ENUM ('image', 'video');
+CREATE TYPE public.ad_orientation AS ENUM ('portrait', 'landscape');
+CREATE TYPE public.ad_placement AS ENUM ('home', 'shop', 'both');
 
-3. **Améliorer l’inscription et la connexion**
-   - Avant `signUp` / `signInWithPassword`, vérifier si le backend est marqué indisponible.
-   - Si oui, ne pas lancer l’appel auth et afficher directement un message clair.
-   - Garder le retry existant pour les vraies erreurs temporaires, mais arrêter après un nombre limité d’essais.
-   - Message proposé : “Le service d’inscription est momentanément indisponible. Réactive Lovable Cloud ou réessaie dans quelques instants.”
+CREATE TABLE public.ads (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  title text,
+  kind ad_kind NOT NULL,
+  orientation ad_orientation NOT NULL,
+  placement ad_placement NOT NULL DEFAULT 'both',
+  media_url text NOT NULL,         -- URL image (bucket banners) OU URL YouTube/Vimeo
+  link_url text,                   -- lien externe au clic (images)
+  is_active boolean DEFAULT true,
+  priority int DEFAULT 0,          -- tri d'affichage
+  created_at timestamptz DEFAULT now()
+);
+```
 
-4. **Ajouter un panneau d’erreur utilisateur clair**
-   - Sur les écrans `Join` et `Login`, afficher un bloc visible quand le service est indisponible.
-   - Inclure un bouton “Réessayer”.
-   - Ne pas afficher de message technique.
+GRANT + RLS :
+- `SELECT` public (anon + authenticated) si `is_active = true` → lecture côté Accueil/Boutique sans auth.
+- `INSERT/UPDATE/DELETE` réservés à `has_role(auth.uid(), 'admin')`.
+- Bucket image réutilisé : `banners` (déjà public).
 
-5. **Réduire les appels en boucle visibles dans les logs**
-   - Empêcher les tentatives répétées déclenchées par l’état auth initial quand le backend est hors ligne.
-   - Nettoyer l’état local si nécessaire seulement côté app, sans toucher aux fichiers auto-générés.
+## 2. Nouvelle page admin `/admin/ads`
 
-## Validation prévue
-- Tester les fonctions de détection d’erreurs avec `Failed to fetch`, timeout, 408, 429 et 5xx.
-- Vérifier que l’écran d’inscription ne boucle plus quand le backend est indisponible.
-- Confirmer que l’utilisateur voit un message clair et un bouton de relance.
+Route protégée + check `useIsAdmin`. Accès via un bouton **« Régie publicitaire »** ajouté en haut de `/admin` (l'onglet Bannières existant reste).
 
-## Action manuelle nécessaire
-Pour que l’inscription fonctionne réellement, Lovable Cloud devra être réactivé depuis l’interface Cloud. Le code peut rendre l’échec propre et évitable, mais il ne peut pas réveiller une instance Cloud pausée depuis le navigateur de l’utilisateur.
+Contenu :
+- **Formulaire de création** :
+  - Titre (optionnel)
+  - Type : Image / Vidéo (radio)
+  - Orientation : Portrait / Paysage (radio)
+  - Emplacement : Accueil / Boutiques / Les deux
+  - Si Image : upload (bucket `banners`) + lien externe optionnel
+  - Si Vidéo : champ URL YouTube ou Vimeo (validation + extraction de l'ID)
+  - Priorité (number)
+- **Liste des publicités** existantes : aperçu (miniature image ou thumbnail YouTube/Vimeo), badges (type, orientation, emplacement), toggle actif, suppression.
+
+## 3. Affichage côté utilisateur
+
+Nouveau composant `<AdSlot placement="home" | "shop" />` :
+- Récupère les pubs actives via un hook `useAds(placement)`.
+- Détecte l'orientation du viewport (`useMediaQuery('(orientation: portrait)')`) et filtre les pubs correspondant à l'orientation (fallback : montre tout si rien ne matche).
+- Carrousel autoplay (réutilise `embla-carousel-react` déjà dans le projet, comme `BannerCarousel`).
+- Pour les vidéos : iframe lazy YouTube/Vimeo avec `loading="lazy"` et ratio adapté (9:16 portrait, 16:9 paysage). Pas d'autoplay son (mute + playsinline).
+
+Intégration :
+- **`src/pages/Index.tsx`** : `<AdSlot placement="home" />` en section dédiée.
+- **`src/pages/Shop.tsx`** : `<AdSlot placement="shop" />` sous l'en-tête boutique.
+
+## 4. Détails techniques
+
+- Utils `parseVideoEmbed(url)` : reconnaît `youtube.com/watch?v=`, `youtu.be/`, `vimeo.com/` → renvoie `{ provider, id, embedUrl }`.
+- Hooks `useAds`, `useAdminAds`, `useCreateAd`, `useToggleAd`, `useDeleteAd` calqués sur `useBanners.tsx`.
+- Optimisation 2G/3G : iframes vidéo en lazy + `srcdoc` placeholder cliquable (chargement réel uniquement au tap), images en `loading="lazy"`.
+- Tri : `priority DESC, created_at DESC`.
+
+## Fichiers
+
+**Créés**
+- `supabase/migrations/<timestamp>_create_ads.sql`
+- `src/hooks/useAds.tsx`
+- `src/lib/video-embed.ts`
+- `src/components/AdSlot.tsx`
+- `src/pages/AdminAds.tsx`
+
+**Modifiés**
+- `src/App.tsx` (route `/admin/ads`)
+- `src/pages/Admin.tsx` (bouton vers `/admin/ads`)
+- `src/pages/Index.tsx` (intégration `AdSlot`)
+- `src/pages/Shop.tsx` (intégration `AdSlot`)
+
+## Hors périmètre
+
+- Pas d'upload de fichiers vidéo (YouTube/Vimeo uniquement, choix validé).
+- Pas de ciblage géographique ou par utilisateur.
+- Pas de statistiques de clics/impressions (peut venir plus tard).

@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      ads: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          kind: Database["public"]["Enums"]["ad_kind"]
+          link_url: string | null
+          media_url: string
+          orientation: Database["public"]["Enums"]["ad_orientation"]
+          placement: Database["public"]["Enums"]["ad_placement"]
+          priority: number
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          kind: Database["public"]["Enums"]["ad_kind"]
+          link_url?: string | null
+          media_url: string
+          orientation: Database["public"]["Enums"]["ad_orientation"]
+          placement?: Database["public"]["Enums"]["ad_placement"]
+          priority?: number
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          kind?: Database["public"]["Enums"]["ad_kind"]
+          link_url?: string | null
+          media_url?: string
+          orientation?: Database["public"]["Enums"]["ad_orientation"]
+          placement?: Database["public"]["Enums"]["ad_placement"]
+          priority?: number
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       banners: {
         Row: {
           created_at: string
@@ -314,6 +356,9 @@ export type Database = {
       }
     }
     Enums: {
+      ad_kind: "image" | "video"
+      ad_orientation: "portrait" | "landscape"
+      ad_placement: "home" | "shop" | "both"
       app_role: "admin" | "user"
       driver_status: "available" | "busy" | "offline"
     }
@@ -443,6 +488,9 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      ad_kind: ["image", "video"],
+      ad_orientation: ["portrait", "landscape"],
+      ad_placement: ["home", "shop", "both"],
       app_role: ["admin", "user"],
       driver_status: ["available", "busy", "offline"],
     },

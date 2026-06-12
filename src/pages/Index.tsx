@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { ShoppingBag, ArrowRight, Zap, Share2, BarChart3 } from 'lucide-react';
 import { useEffect } from 'react';
 import BannerCarousel from '@/components/BannerCarousel';
+import AdSlot from '@/components/AdSlot';
 
 export default function Index() {
   const navigate = useNavigate();
@@ -49,6 +50,9 @@ export default function Index() {
 
       {/* Banners */}
       <BannerCarousel />
+
+      {/* Publicités */}
+      <AdSlot placement="home" />
 
       {/* CTA */}
       <div className="px-6 py-8 space-y-3">
