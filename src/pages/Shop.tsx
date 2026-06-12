@@ -65,8 +65,10 @@ export default function Shop() {
 
     const totalPrice = orderDialog.price + deliveryFee;
     const deliveryInfo = selectedZone ? `\n🚚 Livraison ${selectedZone.zone_name} (~${distance}km): ${formatPrice(deliveryFee)}` : '';
-    const msg = `Bonjour, je veux commander ${orderDialog.productName}\n\n💰 Prix: ${formatPrice(orderDialog.price)}${deliveryInfo}\n💵 Total: ${formatPrice(totalPrice)}${customerName ? `\n👤 ${customerName}` : ''}${customerPhone ? `\n📱 ${customerPhone}` : ''}`;
-    const url = `https://wa.me/${profile.whatsapp_number.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(msg)}`;
+    const sellerPhone = profile.whatsapp_number || '';
+    const msg = `Bonjour, je veux commander ${orderDialog.productName}\n\n💰 Prix: ${formatPrice(orderDialog.price)}${deliveryInfo}\n💵 Total: ${formatPrice(totalPrice)}${customerName ? `\n👤 ${customerName}` : ''}${customerPhone ? `\n📱 ${customerPhone}` : ''}\n\n🏪 ${profile.business_name}${sellerPhone ? `\n📞 ${sellerPhone}` : ''}`;
+    const cleanSellerPhone = sellerPhone.replace(/[^0-9]/g, '');
+    const url = `https://wa.me/${cleanSellerPhone}?text=${encodeURIComponent(msg)}`;
     window.open(url, '_blank');
     setOrderDialog(null);
   };
