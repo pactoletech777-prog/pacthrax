@@ -13,6 +13,7 @@ import { ShoppingBag, MessageCircle, Store, Search, MapPin, Truck } from 'lucide
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { BackendStatusBanner } from '@/components/BackendStatusBanner';
+import AdSlot from '@/components/AdSlot';
 
 export default function Shop() {
   const { slug } = useParams();
@@ -127,8 +128,11 @@ export default function Shop() {
         )}
       </div>
 
+      {/* Publicités */}
+      <AdSlot placement="shop" />
+
       {/* Search */}
-      <div className="px-4 -mt-5 mb-3 space-y-3">
+      <div className="px-4 -mt-1 mb-3 space-y-3">
         <BackendStatusBanner />
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />

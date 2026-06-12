@@ -10,7 +10,7 @@ import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, Users, ShoppingBag, Crown, TrendingUp, Image, Link2, Trash2, Plus, Copy, Check } from 'lucide-react';
+import { ArrowLeft, Users, ShoppingBag, Crown, TrendingUp, Image, Link2, Trash2, Plus, Copy, Check, Megaphone } from 'lucide-react';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 import { formatPrice } from '@/lib/image-utils';
@@ -176,6 +176,18 @@ export default function Admin() {
             </div>
           </CardContent>
         </Card>
+      </div>
+
+      {/* Régie publicitaire */}
+      <div className="px-6 mb-4">
+        <Button
+          onClick={() => navigate('/admin/ads')}
+          variant="outline"
+          className="w-full justify-start gap-2 h-12 rounded-xl"
+        >
+          <Megaphone className="w-4 h-4 text-primary" />
+          <span className="flex-1 text-left">Régie publicitaire (bannières & vidéos)</span>
+        </Button>
       </div>
 
       {/* Tabs */}
