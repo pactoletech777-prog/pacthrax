@@ -8,7 +8,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { formatPrice, buildWhatsAppUrl } from '@/lib/image-utils';
+import { formatPrice } from '@/lib/image-utils';
 import { ShoppingBag, MessageCircle, Store, Search, MapPin, Truck } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
