@@ -16,6 +16,7 @@ import { BackendStatusBanner } from '@/components/BackendStatusBanner';
 
 export default function Shop() {
   const { slug } = useParams();
+  const { user } = useAuth();
   const { data: profile, isLoading: profileLoading, error: profileError } = useProfileBySlug(slug);
   const { data: products, isLoading: productsLoading } = useSellerProducts(profile?.user_id);
   const { data: deliveryZones } = useSellerDeliveryZones(profile?.user_id);
