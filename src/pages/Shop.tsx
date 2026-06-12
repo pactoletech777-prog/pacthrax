@@ -114,6 +114,17 @@ export default function Shop() {
             {profile.category}
           </span>
         )}
+        {profile.whatsapp_number && (
+          <a
+            href={`https://wa.me/${profile.whatsapp_number.replace(/[^0-9]/g, '')}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 mt-2 text-primary-foreground/90 text-sm hover:underline"
+          >
+            <MessageCircle className="w-4 h-4" />
+            {profile.whatsapp_number}
+          </a>
+        )}
       </div>
 
       {/* Search */}
