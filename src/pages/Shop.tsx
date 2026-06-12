@@ -34,7 +34,7 @@ export default function Shop() {
     if (metaPhone && !customerPhone) {
       setCustomerPhone(metaPhone);
     }
-  }, [user]);
+  }, [user, customerPhone]);
 
   const filteredProducts = products?.filter(p =>
     p.name.toLowerCase().includes(search.toLowerCase())
