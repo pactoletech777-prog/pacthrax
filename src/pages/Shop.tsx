@@ -4,6 +4,7 @@ import { useProfileBySlug } from '@/hooks/useProfile';
 import { useSellerProducts } from '@/hooks/useProducts';
 import { useTrackOrder } from '@/hooks/useOrders';
 import { useSellerDeliveryZones, calculateDeliveryFee } from '@/hooks/useDeliveryZones';
+import { useAuth } from '@/hooks/useAuth';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
