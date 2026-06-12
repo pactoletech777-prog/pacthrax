@@ -27,6 +27,15 @@ export default function Shop() {
   const [distance, setDistance] = useState(3);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
+
+  // Pré-remplit le téléphone du client depuis son profil s'il est connecté
+  useEffect(() => {
+    const metaPhone = (user?.user_metadata as { phone?: string } | undefined)?.phone;
+    if (metaPhone && !customerPhone) {
+      setCustomerPhone(metaPhone);
+    }
+  }, [user]);
+
   const filteredProducts = products?.filter(p =>
     p.name.toLowerCase().includes(search.toLowerCase())
   );
