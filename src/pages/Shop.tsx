@@ -304,6 +304,38 @@ export default function Shop() {
                 className="w-full flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-xl py-3 text-sm font-semibold transition-colors">
                 <MessageCircle className="w-5 h-5" /> Commander via WhatsApp
               </button>
+
+              {(() => {
+                const extraLinks = getSellerSocialLinks(profile as SellerSocialProfile, {
+                  message: buildOrderMessage(),
+                }).filter((l) => l.platform !== 'whatsapp');
+                if (extraLinks.length === 0) return null;
+                return (
+                  <div className="space-y-2 pt-1">
+                    <p className="text-xs text-muted-foreground text-center">
+                      Ou commandez via :
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {extraLinks.map((l) => {
+                        const Icon = l.icon;
+                        return (
+                          <button
+                            key={l.platform}
+                            onClick={() => handleSocialOrder(l)}
+                            className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition-colors ${l.brandClass}`}
+                          >
+                            <Icon className="w-4 h-4" />
+                            {l.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p className="text-[10px] text-muted-foreground text-center leading-snug">
+                      Pour TikTok, Instagram, Facebook et Messenger, le message de commande est copié automatiquement — collez-le dans la conversation.
+                    </p>
+                  </div>
+                );
+              })()}
             </div>
           )}
         </DialogContent>
