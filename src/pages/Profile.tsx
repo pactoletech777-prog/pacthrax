@@ -42,6 +42,12 @@ export default function Profile() {
   const [category, setCategory] = useState('');
   const [logoUrl, setLogoUrl] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [tiktokUrl, setTiktokUrl] = useState('');
+  const [instagramUrl, setInstagramUrl] = useState('');
+  const [facebookUrl, setFacebookUrl] = useState('');
+  const [marketplaceUrl, setMarketplaceUrl] = useState('');
+  const [messengerUrl, setMessengerUrl] = useState('');
+  const [telegramUrl, setTelegramUrl] = useState('');
 
   useEffect(() => {
     const source = profile ?? localProfile;
@@ -53,6 +59,20 @@ export default function Profile() {
       setDescription(source.description ?? '');
       setCategory(source.category ?? '');
       setLogoUrl(source.logo_url ?? '');
+      const s = source as typeof source & {
+        tiktok_url?: string | null;
+        instagram_url?: string | null;
+        facebook_url?: string | null;
+        facebook_marketplace_url?: string | null;
+        messenger_url?: string | null;
+        telegram_url?: string | null;
+      };
+      setTiktokUrl(s.tiktok_url ?? '');
+      setInstagramUrl(s.instagram_url ?? '');
+      setFacebookUrl(s.facebook_url ?? '');
+      setMarketplaceUrl(s.facebook_marketplace_url ?? '');
+      setMessengerUrl(s.messenger_url ?? '');
+      setTelegramUrl(s.telegram_url ?? '');
     }
   }, [profile, localProfile]);
 
@@ -95,7 +115,20 @@ export default function Profile() {
   const handleSave = () => {
     const slug = slugify(businessName) || 'boutique';
     const fullWhatsapp = toE164(dial, whatsapp);
-    const payload = { business_name: businessName, whatsapp_number: fullWhatsapp, description, category, logo_url: logoUrl, slug };
+    const payload = {
+      business_name: businessName,
+      whatsapp_number: fullWhatsapp,
+      description,
+      category,
+      logo_url: logoUrl,
+      slug,
+      tiktok_url: tiktokUrl.trim() || null,
+      instagram_url: instagramUrl.trim() || null,
+      facebook_url: facebookUrl.trim() || null,
+      facebook_marketplace_url: marketplaceUrl.trim() || null,
+      messenger_url: messengerUrl.trim() || null,
+      telegram_url: telegramUrl.trim() || null,
+    };
 
     if (isLocalOnly) {
       setLocalProfile(payload);
