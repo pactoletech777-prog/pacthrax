@@ -51,12 +51,20 @@ export default function Shop() {
     setCustomerPhone('');
   };
 
-  const confirmOrder = () => {
+  const buildOrderMessage = () => {
+    if (!profile || !orderDialog) return '';
+    const selectedZone = deliveryZones?.find(z => z.id === selectedZoneId);
+    const deliveryFee = selectedZone ? calculateDeliveryFee(selectedZone, distance) : 0;
+    const totalPrice = orderDialog.price + deliveryFee;
+    const deliveryInfo = selectedZone ? `\n🚚 Livraison ${selectedZone.zone_name} (~${distance}km): ${formatPrice(deliveryFee)}` : '';
+    const sellerPhone = profile.whatsapp_number || '';
+    return `Bonjour, je veux commander ${orderDialog.productName}\n\n💰 Prix: ${formatPrice(orderDialog.price)}${deliveryInfo}\n💵 Total: ${formatPrice(totalPrice)}${customerName ? `\n👤 ${customerName}` : ''}${customerPhone ? `\n📱 ${customerPhone}` : ''}\n\n🏪 ${profile.business_name}${sellerPhone ? `\n📞 ${sellerPhone}` : ''}`;
+  };
+
+  const persistOrder = () => {
     if (!profile || !orderDialog) return;
     const selectedZone = deliveryZones?.find(z => z.id === selectedZoneId);
     const deliveryFee = selectedZone ? calculateDeliveryFee(selectedZone, distance) : 0;
-
-    // Track order with delivery info
     supabase.from('orders').insert({
       seller_id: profile.user_id,
       product_id: orderDialog.productId,
@@ -65,14 +73,26 @@ export default function Shop() {
       delivery_fee: deliveryFee,
       delivery_address: selectedZone?.zone_name ?? '',
     }).then(() => {});
+  };
 
-    const totalPrice = orderDialog.price + deliveryFee;
-    const deliveryInfo = selectedZone ? `\n🚚 Livraison ${selectedZone.zone_name} (~${distance}km): ${formatPrice(deliveryFee)}` : '';
-    const sellerPhone = profile.whatsapp_number || '';
-    const msg = `Bonjour, je veux commander ${orderDialog.productName}\n\n💰 Prix: ${formatPrice(orderDialog.price)}${deliveryInfo}\n💵 Total: ${formatPrice(totalPrice)}${customerName ? `\n👤 ${customerName}` : ''}${customerPhone ? `\n📱 ${customerPhone}` : ''}\n\n🏪 ${profile.business_name}${sellerPhone ? `\n📞 ${sellerPhone}` : ''}`;
-    const cleanSellerPhone = sellerPhone.replace(/[^0-9]/g, '');
+  const confirmOrder = () => {
+    if (!profile || !orderDialog) return;
+    persistOrder();
+    const msg = buildOrderMessage();
+    const cleanSellerPhone = (profile.whatsapp_number || '').replace(/[^0-9]/g, '');
     const url = `https://wa.me/${cleanSellerPhone}?text=${encodeURIComponent(msg)}`;
     window.open(url, '_blank');
+    setOrderDialog(null);
+  };
+
+  const handleSocialOrder = async (platform: ReturnType<typeof getSellerSocialLinks>[number]) => {
+    if (!profile || !orderDialog) return;
+    persistOrder();
+    const msg = buildOrderMessage();
+    const copied = await openSocialOrder(platform, msg);
+    if (copied) {
+      toast.success('Message copié ✂️', { description: 'Collez-le dans la conversation pour passer commande.' });
+    }
     setOrderDialog(null);
   };
 
