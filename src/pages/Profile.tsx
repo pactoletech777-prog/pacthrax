@@ -251,6 +251,82 @@ export default function Profile() {
           </div>
         </div>
 
+        {/* Réseaux & ventes */}
+        <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
+          <div>
+            <h2 className="text-base font-semibold text-foreground">Réseaux & ventes</h2>
+            <p className="text-xs text-muted-foreground">
+              Les boutons apparaîtront automatiquement sur votre boutique pour les réseaux renseignés.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">TikTok</label>
+            <Input
+              value={tiktokUrl}
+              onChange={(e) => setTiktokUrl(e.target.value)}
+              placeholder="https://www.tiktok.com/@votreboutique"
+              className="rounded-xl"
+              inputMode="url"
+              autoCapitalize="off"
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Instagram</label>
+            <Input
+              value={instagramUrl}
+              onChange={(e) => setInstagramUrl(e.target.value)}
+              placeholder="https://www.instagram.com/votreboutique"
+              className="rounded-xl"
+              inputMode="url"
+              autoCapitalize="off"
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Facebook (Page)</label>
+            <Input
+              value={facebookUrl}
+              onChange={(e) => setFacebookUrl(e.target.value)}
+              placeholder="https://www.facebook.com/votreboutique"
+              className="rounded-xl"
+              inputMode="url"
+              autoCapitalize="off"
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Facebook Marketplace</label>
+            <Input
+              value={marketplaceUrl}
+              onChange={(e) => setMarketplaceUrl(e.target.value)}
+              placeholder="https://www.facebook.com/marketplace/item/..."
+              className="rounded-xl"
+              inputMode="url"
+              autoCapitalize="off"
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Messenger</label>
+            <Input
+              value={messengerUrl}
+              onChange={(e) => setMessengerUrl(e.target.value)}
+              placeholder="https://m.me/votreboutique"
+              className="rounded-xl"
+              inputMode="url"
+              autoCapitalize="off"
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Telegram</label>
+            <Input
+              value={telegramUrl}
+              onChange={(e) => setTelegramUrl(e.target.value)}
+              placeholder="https://t.me/votreboutique"
+              className="rounded-xl"
+              inputMode="url"
+              autoCapitalize="off"
+            />
+          </div>
+        </div>
+
         <Button onClick={handleSave} disabled={updateProfile.isPending || (!backendAvailable && !isLocalOnly)} className="w-full h-14 rounded-xl text-lg gap-2" size="lg">
           <Save className="w-5 h-5" />
           {updateProfile.isPending ? 'Sauvegarde...' : (isLocalOnly ? 'Enregistrer localement' : 'Sauvegarder')}
