@@ -14,6 +14,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { supabase } from '@/integrations/supabase/client';
 import { BackendStatusBanner } from '@/components/BackendStatusBanner';
 import AdSlot from '@/components/AdSlot';
+import { getSellerSocialLinks, openSocialOrder, type SellerSocialProfile } from '@/lib/social-links';
+import { toast } from 'sonner';
 
 export default function Shop() {
   const { slug } = useParams();
