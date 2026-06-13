@@ -148,6 +148,29 @@ export default function Shop() {
             {profile.whatsapp_number}
           </a>
         )}
+        {(() => {
+          const headerLinks = getSellerSocialLinks(profile as SellerSocialProfile);
+          if (headerLinks.length === 0) return null;
+          return (
+            <div className="flex flex-wrap items-center justify-center gap-2 mt-4">
+              {headerLinks.map((l) => {
+                const Icon = l.icon;
+                return (
+                  <a
+                    key={l.platform}
+                    href={l.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={l.label}
+                    className={`w-10 h-10 rounded-full flex items-center justify-center shadow-md transition-transform hover:scale-110 ${l.brandClass}`}
+                  >
+                    <Icon className="w-5 h-5" />
+                  </a>
+                );
+              })}
+            </div>
+          );
+        })()}
       </div>
 
       {/* Publicités */}
