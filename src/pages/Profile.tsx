@@ -42,6 +42,12 @@ export default function Profile() {
   const [category, setCategory] = useState('');
   const [logoUrl, setLogoUrl] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [tiktokUrl, setTiktokUrl] = useState('');
+  const [instagramUrl, setInstagramUrl] = useState('');
+  const [facebookUrl, setFacebookUrl] = useState('');
+  const [marketplaceUrl, setMarketplaceUrl] = useState('');
+  const [messengerUrl, setMessengerUrl] = useState('');
+  const [telegramUrl, setTelegramUrl] = useState('');
 
   useEffect(() => {
     const source = profile ?? localProfile;
@@ -53,6 +59,20 @@ export default function Profile() {
       setDescription(source.description ?? '');
       setCategory(source.category ?? '');
       setLogoUrl(source.logo_url ?? '');
+      const s = source as typeof source & {
+        tiktok_url?: string | null;
+        instagram_url?: string | null;
+        facebook_url?: string | null;
+        facebook_marketplace_url?: string | null;
+        messenger_url?: string | null;
+        telegram_url?: string | null;
+      };
+      setTiktokUrl(s.tiktok_url ?? '');
+      setInstagramUrl(s.instagram_url ?? '');
+      setFacebookUrl(s.facebook_url ?? '');
+      setMarketplaceUrl(s.facebook_marketplace_url ?? '');
+      setMessengerUrl(s.messenger_url ?? '');
+      setTelegramUrl(s.telegram_url ?? '');
     }
   }, [profile, localProfile]);
 
@@ -95,7 +115,20 @@ export default function Profile() {
   const handleSave = () => {
     const slug = slugify(businessName) || 'boutique';
     const fullWhatsapp = toE164(dial, whatsapp);
-    const payload = { business_name: businessName, whatsapp_number: fullWhatsapp, description, category, logo_url: logoUrl, slug };
+    const payload = {
+      business_name: businessName,
+      whatsapp_number: fullWhatsapp,
+      description,
+      category,
+      logo_url: logoUrl,
+      slug,
+      tiktok_url: tiktokUrl.trim() || null,
+      instagram_url: instagramUrl.trim() || null,
+      facebook_url: facebookUrl.trim() || null,
+      facebook_marketplace_url: marketplaceUrl.trim() || null,
+      messenger_url: messengerUrl.trim() || null,
+      telegram_url: telegramUrl.trim() || null,
+    };
 
     if (isLocalOnly) {
       setLocalProfile(payload);
@@ -215,6 +248,82 @@ export default function Profile() {
                 </button>
               ))}
             </div>
+          </div>
+        </div>
+
+        {/* Réseaux & ventes */}
+        <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
+          <div>
+            <h2 className="text-base font-semibold text-foreground">Réseaux & ventes</h2>
+            <p className="text-xs text-muted-foreground">
+              Les boutons apparaîtront automatiquement sur votre boutique pour les réseaux renseignés.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">TikTok</label>
+            <Input
+              value={tiktokUrl}
+              onChange={(e) => setTiktokUrl(e.target.value)}
+              placeholder="https://www.tiktok.com/@votreboutique"
+              className="rounded-xl"
+              inputMode="url"
+              autoCapitalize="off"
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Instagram</label>
+            <Input
+              value={instagramUrl}
+              onChange={(e) => setInstagramUrl(e.target.value)}
+              placeholder="https://www.instagram.com/votreboutique"
+              className="rounded-xl"
+              inputMode="url"
+              autoCapitalize="off"
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Facebook (Page)</label>
+            <Input
+              value={facebookUrl}
+              onChange={(e) => setFacebookUrl(e.target.value)}
+              placeholder="https://www.facebook.com/votreboutique"
+              className="rounded-xl"
+              inputMode="url"
+              autoCapitalize="off"
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Facebook Marketplace</label>
+            <Input
+              value={marketplaceUrl}
+              onChange={(e) => setMarketplaceUrl(e.target.value)}
+              placeholder="https://www.facebook.com/marketplace/item/..."
+              className="rounded-xl"
+              inputMode="url"
+              autoCapitalize="off"
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Messenger</label>
+            <Input
+              value={messengerUrl}
+              onChange={(e) => setMessengerUrl(e.target.value)}
+              placeholder="https://m.me/votreboutique"
+              className="rounded-xl"
+              inputMode="url"
+              autoCapitalize="off"
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Telegram</label>
+            <Input
+              value={telegramUrl}
+              onChange={(e) => setTelegramUrl(e.target.value)}
+              placeholder="https://t.me/votreboutique"
+              className="rounded-xl"
+              inputMode="url"
+              autoCapitalize="off"
+            />
           </div>
         </div>
 

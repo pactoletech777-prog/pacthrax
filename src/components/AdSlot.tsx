@@ -12,22 +12,8 @@ export default function AdSlot({ placement, className }: AdSlotProps) {
   const { data: ads } = useAds(placement);
   const [current, setCurrent] = useState(0);
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
-  const [isPortrait, setIsPortrait] = useState(
-    typeof window !== 'undefined' ? window.matchMedia('(orientation: portrait)').matches : true
-  );
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mql = window.matchMedia('(orientation: portrait)');
-    const onChange = (e: MediaQueryListEvent) => setIsPortrait(e.matches);
-    mql.addEventListener('change', onChange);
-    return () => mql.removeEventListener('change', onChange);
-  }, []);
-
-  // Filtre par orientation, avec fallback si rien ne matche
-  const wantedOrientation = isPortrait ? 'portrait' : 'landscape';
-  const filtered: Ad[] = (ads ?? []).filter((a) => a.orientation === wantedOrientation);
-  const list: Ad[] = filtered.length > 0 ? filtered : (ads ?? []);
+  const list: Ad[] = ads ?? [];
   const count = list.length;
 
   useEffect(() => {
@@ -42,51 +28,54 @@ export default function AdSlot({ placement, className }: AdSlotProps) {
 
   if (count === 0) return null;
 
-  const ratioClass = wantedOrientation === 'portrait' ? 'aspect-[9/16] max-h-[60vh]' : 'aspect-video';
+  const currentAd = list[current];
+  const ratioClass =
+    currentAd.orientation === 'portrait'
+      ? 'aspect-[9/16] max-h-[70vh] max-w-[min(100%,calc(70vh*9/16))]'
+      : 'aspect-video w-full';
 
   return (
-    <div className={`w-full px-6 py-3 ${className ?? ''}`}>
-      <div className={`relative overflow-hidden rounded-2xl shadow-lg bg-muted ${ratioClass} mx-auto`}>
-        {list.map((ad, i) => {
-          const isCurrent = i === current;
-          return (
-            <div
-              key={ad.id}
-              className={`absolute inset-0 transition-opacity duration-500 ${isCurrent ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
-            >
-              {ad.kind === 'image' ? (
-                <a
-                  href={ad.link_url || undefined}
-                  target={ad.link_url ? '_blank' : undefined}
-                  rel="noopener noreferrer"
-                  className="block w-full h-full"
-                >
-                  <img
-                    src={ad.media_url}
-                    alt={ad.title || 'Publicité'}
-                    className="w-full h-full object-cover"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-3 flex items-end justify-between">
-                    {ad.title && (
-                      <p className="text-sm font-semibold text-white drop-shadow-md">{ad.title}</p>
-                    )}
-                    {ad.link_url && <ExternalLink className="w-4 h-4 text-white/80" />}
-                  </div>
-                </a>
-              ) : (
-                <VideoAd ad={ad} isActive={activeVideoId === ad.id} onPlay={() => setActiveVideoId(ad.id)} />
-              )}
-            </div>
-          );
-        })}
+    <div className={`w-full px-4 py-3 ${className ?? ''}`}>
+      <div className={`relative overflow-hidden rounded-2xl shadow-lg bg-muted mx-auto ${ratioClass}`}>
+        {currentAd.kind === 'image' ? (
+          <a
+            href={currentAd.link_url || undefined}
+            target={currentAd.link_url ? '_blank' : undefined}
+            rel="noopener noreferrer"
+            className="block w-full h-full"
+          >
+            <img
+              src={currentAd.media_url}
+              alt={currentAd.title || 'Publicité'}
+              className="w-full h-full object-cover"
+              loading="lazy"
+            />
+            {(currentAd.title || currentAd.link_url) && (
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-3 flex items-end justify-between">
+                {currentAd.title && (
+                  <p className="text-sm font-semibold text-white drop-shadow-md">{currentAd.title}</p>
+                )}
+                {currentAd.link_url && <ExternalLink className="w-4 h-4 text-white/80" />}
+              </div>
+            )}
+          </a>
+        ) : (
+          <VideoAd
+            ad={currentAd}
+            isActive={activeVideoId === currentAd.id}
+            onPlay={() => setActiveVideoId(currentAd.id)}
+          />
+        )}
 
         {count > 1 && !activeVideoId && (
           <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
             {list.map((_, i) => (
               <button
                 key={i}
-                onClick={() => setCurrent(i)}
+                onClick={() => {
+                  setCurrent(i);
+                  setActiveVideoId(null);
+                }}
                 className={`h-1.5 rounded-full transition-all ${
                   i === current ? 'w-5 bg-white' : 'w-1.5 bg-white/50'
                 }`}
@@ -102,7 +91,13 @@ export default function AdSlot({ placement, className }: AdSlotProps) {
 
 function VideoAd({ ad, isActive, onPlay }: { ad: Ad; isActive: boolean; onPlay: () => void }) {
   const parsed = parseVideoEmbed(ad.media_url);
-  if (!parsed) return null;
+  if (!parsed) {
+    return (
+      <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground p-4 text-center">
+        Lien vidéo invalide
+      </div>
+    );
+  }
 
   if (!isActive) {
     return (

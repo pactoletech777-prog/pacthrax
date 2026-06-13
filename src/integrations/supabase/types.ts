@@ -284,11 +284,17 @@ export type Database = {
           category: string | null
           created_at: string
           description: string | null
+          facebook_marketplace_url: string | null
+          facebook_url: string | null
           id: string
+          instagram_url: string | null
           is_premium: boolean
           logo_url: string | null
+          messenger_url: string | null
           phone: string
           slug: string | null
+          telegram_url: string | null
+          tiktok_url: string | null
           updated_at: string
           user_id: string
           whatsapp_number: string
@@ -298,11 +304,17 @@ export type Database = {
           category?: string | null
           created_at?: string
           description?: string | null
+          facebook_marketplace_url?: string | null
+          facebook_url?: string | null
           id?: string
+          instagram_url?: string | null
           is_premium?: boolean
           logo_url?: string | null
+          messenger_url?: string | null
           phone?: string
           slug?: string | null
+          telegram_url?: string | null
+          tiktok_url?: string | null
           updated_at?: string
           user_id: string
           whatsapp_number?: string
@@ -312,11 +324,17 @@ export type Database = {
           category?: string | null
           created_at?: string
           description?: string | null
+          facebook_marketplace_url?: string | null
+          facebook_url?: string | null
           id?: string
+          instagram_url?: string | null
           is_premium?: boolean
           logo_url?: string | null
+          messenger_url?: string | null
           phone?: string
           slug?: string | null
+          telegram_url?: string | null
+          tiktok_url?: string | null
           updated_at?: string
           user_id?: string
           whatsapp_number?: string
