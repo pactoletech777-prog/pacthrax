@@ -341,6 +341,54 @@ export type Database = {
         }
         Relationships: []
       }
+      reviews: {
+        Row: {
+          author_name: string
+          author_phone_hash: string | null
+          comment: string | null
+          created_at: string
+          id: string
+          product_id: string
+          rating: number
+          shop_id: string
+        }
+        Insert: {
+          author_name: string
+          author_phone_hash?: string | null
+          comment?: string | null
+          created_at?: string
+          id?: string
+          product_id: string
+          rating: number
+          shop_id: string
+        }
+        Update: {
+          author_name?: string
+          author_phone_hash?: string | null
+          comment?: string | null
+          created_at?: string
+          id?: string
+          product_id?: string
+          rating?: number
+          shop_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string

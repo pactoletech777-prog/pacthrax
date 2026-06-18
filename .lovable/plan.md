@@ -1,78 +1,106 @@
-# Correction vidéo + liens de vente multi-réseaux
+ns# PayLink — Vague 1 : Expérience acheteur next-gen + polish "Cosmic Neon"
 
-## Problème identifié pour la vidéo
+Objectif : rendre la boutique publique (`/shop/:slug`) incontournable pour l'acheteur, sans casser l'existant ni alourdir sur 2G/3G. On garde le style Violet/Or et on l'évolue.
 
-La pub vidéo en base est marquée **`orientation: landscape`**, mais le composant `AdSlot` filtre les pubs selon l'orientation du viewport (téléphone en portrait → ne garde que les pubs portrait). Comme une image portrait existe déjà, le fallback ne se déclenche pas et la vidéo paysage est **masquée à jamais sur mobile**.
+Livré en une seule vague. Les autres axes (IA vendeur, viralité, logistique temps réel) seront proposés ensuite.
 
-Le bon comportement (validé en amont : « une seule orientation par pub » = choisie par l'admin) est de **toujours afficher chaque pub avec son propre ratio**, sans filtre viewport.
+## 1. Recherche & découverte
 
-## 1. Fix AdSlot (`src/components/AdSlot.tsx`)
+- Barre de recherche **vocale** dans la boutique (Web Speech API, fallback silencieux si non supporté). Pas de backend.
+- **Scan code-barre / QR** via la caméra (lib `@zxing/browser`, lazy-loadée uniquement au clic) pour retrouver un produit par référence ou ouvrir une boutique.
+- Filtres rapides (catégorie, prix, dispo) en chips horizontales scrollables.
+- Tri (nouveautés, prix ↑/↓, mieux notés).
 
-- Supprimer la détection `matchMedia('(orientation: portrait)')` et le filtre `wantedOrientation`.
-- Afficher **toutes** les pubs actives du placement, dans l'ordre `priority DESC`.
-- Le ratio (`aspect-[9/16]` pour portrait, `aspect-video` pour paysage) est appliqué **par slide** (sur l'élément qui porte l'image/iframe) au lieu d'un ratio global du conteneur.
-- Hauteur max raisonnable sur mobile pour le portrait (`max-h-[70vh]`).
-- Carrousel autoplay conservé (5 s), pause si une vidéo est en lecture.
+## 2. Panier multi-vendeurs
 
-## 2. Liens de vente multi-réseaux
+- Nouveau `useCart` (Zustand + localStorage, déjà compatible offline). Items = `{ productId, sellerId, qty, price, snapshot }`.
+- Bouton "Ajouter au panier" sur chaque carte produit, en plus de "Commander direct WhatsApp".
+- Page `/cart` regroupée **par vendeur** : un récapitulatif + un bouton de commande social par vendeur (réutilise `social-links.ts`).
+- Badge panier flottant (compteur) visible sur `/shop/:slug` et `/`.
 
-### Schéma : étendre `profiles`
+## 3. Avis & notes produits
 
-Migration ajoutant des colonnes texte nullables :
+- Table `reviews` : `id, product_id, shop_id, author_name, author_phone_hash, rating (1-5), comment, created_at`.
+- RLS : insert public (rate-limit applicatif simple par localStorage + hash téléphone), select public, update/delete réservé propriétaire de la boutique.
+- Affichage : moyenne + nombre d'avis sur la carte produit, détail dans la fiche produit (modal/sheet).
+- Formulaire compact (étoiles + commentaire court + prénom + téléphone optionnel).
 
-- `tiktok_url`
-- `instagram_url`
-- `facebook_url`
-- `facebook_marketplace_url`
-- `messenger_url`
-- `telegram_url`
+## 4. Stories produit partageables
 
-Aucune politique RLS à modifier (les policies existantes de `profiles` couvrent déjà ces colonnes). Pas de GRANT supplémentaire.
+- Bouton "Partager" sur chaque produit → génère un visuel 9:16 (canvas) avec photo, prix, nom boutique, QR vers `/shop/:slug?p=<id>` → `navigator.share` si dispo, sinon téléchargement PNG.
+- Idéal WhatsApp Status / TikTok / Instagram.
 
-### Saisie côté vendeur (`src/pages/Profile.tsx`)
+## 5. Fiche produit enrichie (Sheet)
 
-Nouvelle section **« Réseaux & ventes »** avec un champ par réseau, sous le champ WhatsApp existant. Placeholders explicites (`https://www.tiktok.com/@votreboutique`, `https://www.instagram.com/...`, `https://www.facebook.com/marketplace/item/...`, etc.). Aide courte : *« Le bouton apparaîtra automatiquement sur votre boutique. »*
+- Click produit → Sheet plein écran (au lieu de modale actuelle) avec : galerie swipe, prix, stock, description, avis, boutons "Ajouter au panier" + "Commander maintenant" (sociaux).
+- Lazy-load des images, blur placeholder, format WebP conservé.
 
-### Helper `src/lib/social-links.ts`
+## 6. Polish Cosmic Neon (design)
 
-Fonctions pures pour :
+Évolution du système existant, **pas** de refonte de tokens :
 
-- normaliser l'URL saisie (ajout `https://` si manquant, suppression d'espaces) ;
-- construire les liens DM/contact directs avec message pré-rempli quand la plateforme le permet :
-  - **WhatsApp** : `https://wa.me/<phone>?text=<msg>` (déjà en place, conservé)
-  - **Telegram** : `https://t.me/<user>?text=<msg>` si username, sinon URL brute
-  - **Messenger** : `https://m.me/<page>` (pas de pré-remplissage supporté → on copie le message dans le presse-papier au clic)
-  - **Instagram** : lien profil + copie du message au presse-papier (l'API DM n'autorise pas le texte pré-rempli sur le web)
-  - **TikTok** : lien profil + copie du message
-  - **Facebook Marketplace** : URL fournie par le vendeur (page boutique ou annonce produit) + copie du message
-- exposer `getSellerSocialLinks(profile)` qui renvoie un tableau `{ platform, label, href, color, icon, copyMessage? }` filtré sur les champs renseignés.
+- Halos `--glow-primary` plus marqués sur CTA et cartes au hover.
+- Micro-interactions : `animate-fade-in` / `hover-scale` / `story-link` déjà dispos → appliqués systématiquement sur cartes, chips, boutons sociaux.
+- Glassmorphism renforcé sur header boutique (déjà `.glass-card`) + sticky search bar.
+- Skeletons néon (shimmer violet) pendant le chargement produits.
+- Empty states illustrés (SVG inline, < 2 Ko) au lieu du texte sec.
+- Confettis légers (CSS, sans lib) à l'ajout panier.
 
-### Affichage public (`src/pages/Shop.tsx`)
+## 7. Performance & offline (non-négociable)
 
-1. **Header boutique** : sous le numéro WhatsApp, ajouter une rangée d'icônes circulaires (Lucide `Music2` pour TikTok, `Instagram`, `Facebook`, `Send` pour Telegram, `MessageCircleMore` pour Messenger, `Store` pour Marketplace) → ouvre l'URL en `target="_blank"`.
-2. **Dialog de commande** : sous le bouton vert WhatsApp existant, afficher les boutons « Commander via TikTok / Instagram / Messenger / Telegram / Marketplace » uniquement pour les réseaux configurés. Au clic :
-   - si la plateforme accepte le texte pré-rempli → ouvre directement l'URL avec message ;
-   - sinon → copie le message structuré dans le presse-papier (toast *« Message copié, collez-le dans le chat »*) puis ouvre l'URL.
-3. Le message commande reste celui déjà construit (produit, prix, livraison, nom & téléphone client, infos vendeur).
+- Toutes les nouvelles libs (`@zxing/browser`, canvas stories) chargées en **dynamic import** au premier usage.
+- Pas de polices ajoutées (Montserrat / Space Grotesk système déjà en place).
+- Images d'avis : non supportées en V1 (texte uniquement) pour rester léger.
+- `useCart` persiste en `localStorage`, fonctionne offline. Synchronisation des avis via la file offline existante.
 
-### Tokens & couleurs
+## Détails techniques
 
-Les couleurs de marque (rose Instagram, bleu FB, noir TikTok, etc.) restent **uniquement** sur les icônes/avatars sociaux (cas d'usage légitime de couleurs de marque). Le reste de l'UI utilise les tokens du design system.
+### Fichiers créés
+- `src/hooks/useCart.tsx` — store Zustand, sélecteurs par vendeur.
+- `src/hooks/useReviews.tsx` — React Query CRUD avis.
+- `src/hooks/useVoiceSearch.tsx` — wrapper Web Speech API.
+- `src/components/cart/CartButton.tsx`, `CartDrawer.tsx`, `CartSellerGroup.tsx`.
+- `src/components/product/ProductSheet.tsx`, `ProductRating.tsx`, `ReviewForm.tsx`, `ReviewList.tsx`.
+- `src/components/shop/ShopSearchBar.tsx` (vocal + scan), `ShopFilters.tsx`.
+- `src/components/share/StoryShareDialog.tsx` (génération canvas 9:16).
+- `src/pages/Cart.tsx` (route `/cart`).
+- `supabase/migrations/<ts>_reviews.sql` (table + RLS + GRANT).
 
-## Fichiers
+### Fichiers modifiés
+- `src/pages/Shop.tsx` — nouvelle barre de recherche, filtres, tri, ProductSheet, bouton panier, story share, intégration avis.
+- `src/pages/Index.tsx` — bouton panier flottant si items présents.
+- `src/App.tsx` — route `/cart`.
+- `src/integrations/supabase/types.ts` — ajout type `reviews`.
 
-**Créés**
-- `supabase/migrations/<timestamp>_add_social_links_to_profiles.sql`
-- `src/lib/social-links.ts`
+### Schéma SQL (résumé)
 
-**Modifiés**
-- `src/components/AdSlot.tsx` (fix orientation)
-- `src/pages/Profile.tsx` (champs réseaux)
-- `src/pages/Shop.tsx` (boutons sociaux header + dialog)
-- `src/hooks/useProfile.tsx` (types des nouveaux champs si besoin)
+```sql
+create table public.reviews (
+  id uuid primary key default gen_random_uuid(),
+  product_id uuid not null references public.products(id) on delete cascade,
+  shop_id uuid not null references public.profiles(id) on delete cascade,
+  author_name text not null,
+  author_phone_hash text,
+  rating smallint not null check (rating between 1 and 5),
+  comment text,
+  created_at timestamptz not null default now()
+);
+grant select, insert on public.reviews to anon, authenticated;
+grant update, delete on public.reviews to authenticated;
+grant all on public.reviews to service_role;
+alter table public.reviews enable row level security;
+-- policies: select public, insert public, update/delete par owner de la boutique via has_role/owner check
+create index on public.reviews(product_id);
+```
 
-## Hors périmètre
+### Dépendances ajoutées
+- `zustand` (panier, léger ~3 Ko gz)
+- `@zxing/browser` (scan, lazy import uniquement)
 
-- Pas de scraping/OAuth des plateformes (impossible côté front sans backend dédié).
-- Pas de publication automatique sur TikTok/Instagram/Facebook (nécessiterait des connecteurs OAuth et la validation App Review de chaque plateforme).
-- Pas de stats de clics par réseau (peut venir ensuite).
+## Hors périmètre Vague 1
+- Paiement Mobile Money (Vague suivante).
+- IA vendeur, parrainage/QR boutique, carte live livreur → vagues suivantes.
+- Notifications push web (nécessite SW dédié, à planifier séparément).
+
+## Après validation
+Une fois cette vague livrée et testée, je proposerai la Vague 2 (IA vendeur ou viralité, au choix).
