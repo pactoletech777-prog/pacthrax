@@ -377,3 +377,53 @@ export default function Shop() {
     </div>
   );
 }
+
+interface ProductCardProps {
+  product: { id: string; name: string; price: number; image_url?: string | null };
+  onOpen: () => void;
+  onOrder: () => void;
+  onAddToCart: () => void;
+}
+
+function ProductCard({ product, onOpen, onOrder, onAddToCart }: ProductCardProps) {
+  const { avg, count } = useProductRatingSummary(product.id);
+  return (
+    <Card className="overflow-hidden rounded-2xl border-0 shadow-md transition-all duration-300 hover:shadow-glow-soft hover:-translate-y-0.5 animate-fade-in">
+      <button onClick={onOpen} className="block w-full text-left">
+        {product.image_url ? (
+          <img src={product.image_url} alt={product.name} className="w-full h-36 object-cover" loading="lazy" />
+        ) : (
+          <div className="w-full h-36 bg-muted flex items-center justify-center">
+            <ShoppingBag className="w-10 h-10 text-muted-foreground" />
+          </div>
+        )}
+      </button>
+      <CardContent className="p-3 space-y-2">
+        <button onClick={onOpen} className="w-full text-left">
+          <p className="font-semibold text-foreground text-sm leading-tight truncate">{product.name}</p>
+        </button>
+        <div className="flex items-center justify-between">
+          <p className="text-primary font-bold text-sm">{formatPrice(product.price)}</p>
+          <ProductRating avg={avg} count={count} />
+        </div>
+        <div className="grid grid-cols-[1fr_auto] gap-1.5">
+          <button
+            onClick={onOrder}
+            className="flex items-center justify-center gap-1.5 bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-xl py-2 text-xs font-semibold transition-colors"
+          >
+            <MessageCircle className="w-3.5 h-3.5" />
+            Commander
+          </button>
+          <button
+            onClick={onAddToCart}
+            aria-label="Ajouter au panier"
+            className="w-9 h-9 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary flex items-center justify-center transition-colors"
+          >
+            <ShoppingCart className="w-4 h-4" />
+          </button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
