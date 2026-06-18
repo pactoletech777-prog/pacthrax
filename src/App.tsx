@@ -23,6 +23,7 @@ import Stats from "./pages/Stats";
 import Admin from "./pages/Admin";
 import AdminAds from "./pages/AdminAds";
 import DriverDashboard from "./pages/DriverDashboard";
+import Cart from "./pages/Cart";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -58,6 +59,7 @@ const AppRoutes = () => {
     <Route path="/admin" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
     <Route path="/admin/ads" element={<ProtectedRoute><AdminAds /></ProtectedRoute>} />
     <Route path="/driver/:token" element={<DriverDashboard />} />
+    <Route path="/cart" element={<Cart />} />
     <Route path="*" element={<NotFound />} />
   </Routes>
   </>

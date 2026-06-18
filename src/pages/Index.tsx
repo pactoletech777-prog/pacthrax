@@ -5,6 +5,7 @@ import { ShoppingBag, ArrowRight, Zap, Share2, BarChart3 } from 'lucide-react';
 import { useEffect } from 'react';
 import BannerCarousel from '@/components/BannerCarousel';
 import AdSlot from '@/components/AdSlot';
+import { CartButton } from '@/components/cart/CartButton';
 
 export default function Index() {
   const navigate = useNavigate();
@@ -64,6 +65,7 @@ export default function Index() {
           Gratuit • Sans carte bancaire • Prêt en 2 min
         </p>
       </div>
+      <CartButton floating />
     </div>
   );
 }
