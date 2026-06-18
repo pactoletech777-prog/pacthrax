@@ -9,13 +9,19 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { formatPrice } from '@/lib/image-utils';
-import { ShoppingBag, MessageCircle, Store, Search, MapPin, Truck } from 'lucide-react';
+import { ShoppingBag, MessageCircle, Store, Search, MapPin, Truck, Mic, MicOff, ShoppingCart } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { BackendStatusBanner } from '@/components/BackendStatusBanner';
 import AdSlot from '@/components/AdSlot';
 import { getSellerSocialLinks, openSocialOrder, type SellerSocialProfile } from '@/lib/social-links';
 import { toast } from 'sonner';
+import { useVoiceSearch } from '@/hooks/useVoiceSearch';
+import { useCart } from '@/hooks/useCart';
+import { CartButton } from '@/components/cart/CartButton';
+import { ProductSheet } from '@/components/product/ProductSheet';
+import { ProductRating } from '@/components/product/ProductRating';
+import { useProductRatingSummary } from '@/hooks/useReviews';
 
 export default function Shop() {
   const { slug } = useParams();
