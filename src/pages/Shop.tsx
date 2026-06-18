@@ -31,11 +31,14 @@ export default function Shop() {
   const { data: deliveryZones } = useSellerDeliveryZones(profile?.user_id);
   const trackOrder = useTrackOrder();
   const [search, setSearch] = useState('');
+  const [sheetProductId, setSheetProductId] = useState<string | null>(null);
   const [orderDialog, setOrderDialog] = useState<{ productId: string; productName: string; price: number } | null>(null);
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
   const [distance, setDistance] = useState(3);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
+  const voice = useVoiceSearch((text) => setSearch(text));
+  const addToCart = useCart((s) => s.add);
 
   // Pré-remplit le téléphone du client depuis son profil s'il est connecté
   useEffect(() => {
