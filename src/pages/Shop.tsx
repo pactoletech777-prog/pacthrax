@@ -194,8 +194,18 @@ export default function Shop() {
             placeholder="Rechercher un produit..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="pl-10 rounded-xl bg-card shadow-md border-0 h-11"
+            className="pl-10 pr-12 rounded-xl bg-card shadow-md border-0 h-11"
           />
+          {voice.supported && (
+            <button
+              type="button"
+              onClick={() => (voice.listening ? voice.stop() : voice.start())}
+              aria-label={voice.listening ? 'Arrêter l\'écoute' : 'Recherche vocale'}
+              className={`absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center transition-all ${voice.listening ? 'bg-destructive text-destructive-foreground animate-neon-pulse' : 'bg-primary/15 text-primary hover:bg-primary/25'}`}
+            >
+              {voice.listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+            </button>
+          )}
         </div>
       </div>
 
@@ -206,7 +216,7 @@ export default function Shop() {
             {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-56 rounded-2xl" />)}
           </div>
         ) : !filteredProducts?.length ? (
-          <div className="text-center py-16">
+          <div className="text-center py-16 animate-fade-in">
             <ShoppingBag className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
             <p className="text-muted-foreground">
               {search ? 'Aucun résultat' : 'Aucun produit pour le moment'}
@@ -215,30 +225,45 @@ export default function Shop() {
         ) : (
           <div className="grid grid-cols-2 gap-3">
             {filteredProducts.map((product) => (
-              <Card key={product.id} className="overflow-hidden rounded-2xl border-0 shadow-md">
-                {product.image_url ? (
-                  <img src={product.image_url} alt={product.name} className="w-full h-36 object-cover" loading="lazy" />
-                ) : (
-                  <div className="w-full h-36 bg-muted flex items-center justify-center">
-                    <ShoppingBag className="w-10 h-10 text-muted-foreground" />
-                  </div>
-                )}
-                <CardContent className="p-3 space-y-2">
-                  <p className="font-semibold text-foreground text-sm leading-tight truncate">{product.name}</p>
-                  <p className="text-primary font-bold text-sm">{formatPrice(product.price)}</p>
-                  <button
-                    onClick={() => openOrderDialog(product.id, product.name, product.price)}
-                    className="w-full flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-xl py-2.5 text-sm font-semibold transition-colors"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    Commander
-                  </button>
-                </CardContent>
-              </Card>
+              <ProductCard
+                key={product.id}
+                product={product}
+                onOpen={() => setSheetProductId(product.id)}
+                onOrder={() => openOrderDialog(product.id, product.name, product.price)}
+                onAddToCart={() => {
+                  addToCart({
+                    productId: product.id,
+                    sellerId: profile.user_id,
+                    sellerName: profile.business_name,
+                    sellerSlug: profile.slug ?? null,
+                    name: product.name,
+                    price: product.price,
+                    image: product.image_url,
+                  });
+                  toast.success('Ajouté au panier 🛍️');
+                }}
+              />
             ))}
           </div>
         )}
       </div>
+
+      <CartButton floating />
+
+      <ProductSheet
+        open={!!sheetProductId}
+        onOpenChange={(o) => { if (!o) setSheetProductId(null); }}
+        product={(products ?? []).find((p) => p.id === sheetProductId) ?? null}
+        shop={{ user_id: profile.user_id, business_name: profile.business_name, slug: profile.slug }}
+        onOrder={() => {
+          const p = (products ?? []).find((x) => x.id === sheetProductId);
+          if (p) {
+            setSheetProductId(null);
+            openOrderDialog(p.id, p.name, p.price);
+          }
+        }}
+      />
+
 
       {/* Order dialog with delivery zone selection */}
       <Dialog open={!!orderDialog} onOpenChange={(open) => { if (!open) setOrderDialog(null); }}>
