@@ -42,8 +42,8 @@ export function useReferralLeaderboard() {
   return useQuery({
     queryKey: ['referral_leaderboard'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('referral_leaderboard' as any)
+      const { data, error } = await (supabase as any)
+        .from('referral_leaderboard')
         .select('*');
       if (error) throw error;
       return (data ?? []) as Array<{ business_name: string; slug: string | null; referrals_count: number }>;
