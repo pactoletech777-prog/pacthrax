@@ -1,106 +1,89 @@
-ns# PayLink — Vague 1 : Expérience acheteur next-gen + polish "Cosmic Neon"
+## Vague 2 — Parrainage viral (QR + liens trackés + récompenses)
 
-Objectif : rendre la boutique publique (`/shop/:slug`) incontournable pour l'acheteur, sans casser l'existant ni alourdir sur 2G/3G. On garde le style Violet/Or et on l'évolue.
+Objectif: chaque vendeur dispose d'un lien et d'un QR code uniques. Quand un ami s'inscrit via ce lien, le parrain gagne des points convertibles en **jours Premium** ou en **boosts de visibilité** (mise en avant boutique).
 
-Livré en une seule vague. Les autres axes (IA vendeur, viralité, logistique temps réel) seront proposés ensuite.
+### 1. Base de données (1 migration)
 
-## 1. Recherche & découverte
+**Table `referrals`**
+- `referrer_id` (user_id du parrain), `referred_id` (filleul, nullable jusqu'à inscription)
+- `code` (text unique, 8 car. ex. `PL-A3F9K2`), `status` (`pending` | `signed_up` | `rewarded`)
+- `clicks` (compteur), `signed_up_at`, `rewarded_at`
 
-- Barre de recherche **vocale** dans la boutique (Web Speech API, fallback silencieux si non supporté). Pas de backend.
-- **Scan code-barre / QR** via la caméra (lib `@zxing/browser`, lazy-loadée uniquement au clic) pour retrouver un produit par référence ou ouvrir une boutique.
-- Filtres rapides (catégorie, prix, dispo) en chips horizontales scrollables.
-- Tri (nouveautés, prix ↑/↓, mieux notés).
+**Table `referral_rewards`** (historique)
+- `user_id`, `kind` (`premium_days` | `visibility_boost`), `amount` (int), `source_referral_id`, `created_at`
 
-## 2. Panier multi-vendeurs
+**Ajouts à `profiles`**
+- `referral_code` (text unique, généré au trigger `handle_new_user`)
+- `referral_points` (int, défaut 0)
+- `premium_until` (timestamptz, nullable) — remplace progressivement `is_premium` côté lecture (compat conservée)
+- `visibility_boost_until` (timestamptz, nullable)
 
-- Nouveau `useCart` (Zustand + localStorage, déjà compatible offline). Items = `{ productId, sellerId, qty, price, snapshot }`.
-- Bouton "Ajouter au panier" sur chaque carte produit, en plus de "Commander direct WhatsApp".
-- Page `/cart` regroupée **par vendeur** : un récapitulatif + un bouton de commande social par vendeur (réutilise `social-links.ts`).
-- Badge panier flottant (compteur) visible sur `/shop/:slug` et `/`.
+**Fonctions / triggers**
+- `generate_referral_code()` — code court lisible, vérif unicité
+- `handle_new_user` mis à jour: génère `referral_code`, et si `raw_user_meta_data->>'ref'` présent, crée la ligne `referrals` liée
+- `claim_referral_reward(kind)` (SECURITY DEFINER): débite les points, crédite Premium (7 j / 50 pts) ou Boost visibilité (3 j / 30 pts), insère dans `referral_rewards`
+- Trigger sur `referrals` → quand `status` passe à `signed_up`, +10 points au parrain
 
-## 3. Avis & notes produits
+**RLS**: parrain voit ses propres referrals/rewards; insert publique sur `referrals` pour incrémenter `clicks` via RPC dédiée `track_referral_click(code)`.
 
-- Table `reviews` : `id, product_id, shop_id, author_name, author_phone_hash, rating (1-5), comment, created_at`.
-- RLS : insert public (rate-limit applicatif simple par localStorage + hash téléphone), select public, update/delete réservé propriétaire de la boutique.
-- Affichage : moyenne + nombre d'avis sur la carte produit, détail dans la fiche produit (modal/sheet).
-- Formulaire compact (étoiles + commentaire court + prénom + téléphone optionnel).
+### 2. Frontend
 
-## 4. Stories produit partageables
+**Nouvelle page `/parrainage`** (`src/pages/Referral.tsx`)
+- En-tête Cosmic Neon: points actuels, badge Premium restant
+- Carte "Mon lien": URL `https://…/?ref=CODE` + bouton copier + bouton partager (`navigator.share`)
+- Carte "Mon QR code": QR généré côté client (lib `qrcode` déjà légère ~15 Ko gz, sinon canvas maison) + bouton télécharger PNG
+- Section "Récompenses": deux cartes claim
+  - **7 jours Premium** — 50 pts
+  - **Boost visibilité 3 jours** — 30 pts
+- Historique: liste des filleuls (nom boutique masqué si non inscrit) + récompenses débloquées
+- Mini classement top 5 parrains du mois (lecture publique anonymisée: business_name + nb filleuls)
 
-- Bouton "Partager" sur chaque produit → génère un visuel 9:16 (canvas) avec photo, prix, nom boutique, QR vers `/shop/:slug?p=<id>` → `navigator.share` si dispo, sinon téléchargement PNG.
-- Idéal WhatsApp Status / TikTok / Instagram.
+**Hook `useReferral.tsx`**
+- `useMyReferralStats()`, `useClaimReward()`, `useReferralLeaderboard()`
 
-## 5. Fiche produit enrichie (Sheet)
+**Capture du code à l'inscription**
+- `src/App.tsx`: au mount, si `?ref=CODE` dans l'URL → `localStorage.setItem('paylink_ref', code)` + appel RPC `track_referral_click(code)`
+- `src/pages/Join.tsx` (signup): à la création du compte, passer `options.data.ref` = code stocké
+- Trigger DB lie automatiquement parrain ↔ filleul
 
-- Click produit → Sheet plein écran (au lieu de modale actuelle) avec : galerie swipe, prix, stock, description, avis, boutons "Ajouter au panier" + "Commander maintenant" (sociaux).
-- Lazy-load des images, blur placeholder, format WebP conservé.
+**Affichage Premium dynamique**
+- `useProfile` expose `isPremiumActive = is_premium || premium_until > now()`
+- Badge boutique "Premium" et "Boost" affichés via `premium_until` / `visibility_boost_until`
+- Tri Shop: boutiques avec `visibility_boost_until` actif remontent en tête
 
-## 6. Polish Cosmic Neon (design)
+**Entrée menu**
+- Lien "Parrainage" dans le Dashboard vendeur (carte dédiée avec compteur points)
 
-Évolution du système existant, **pas** de refonte de tokens :
+### 3. Détails techniques
 
-- Halos `--glow-primary` plus marqués sur CTA et cartes au hover.
-- Micro-interactions : `animate-fade-in` / `hover-scale` / `story-link` déjà dispos → appliqués systématiquement sur cartes, chips, boutons sociaux.
-- Glassmorphism renforcé sur header boutique (déjà `.glass-card`) + sticky search bar.
-- Skeletons néon (shimmer violet) pendant le chargement produits.
-- Empty states illustrés (SVG inline, < 2 Ko) au lieu du texte sec.
-- Confettis légers (CSS, sans lib) à l'ajout panier.
+- QR: import dynamique de `qrcode` (~15 Ko gz) pour rester light 2G/3G
+- Aucun cookie tiers, tout en `localStorage` + RPC publique rate-limitée par IP (Supabase natif)
+- Anti-fraude V1: 1 reward / filleul, filleul ≠ parrain, code expire si non utilisé sous 30 j
+- Mode offline: page parrainage affiche dernière valeur cache React Query
 
-## 7. Performance & offline (non-négociable)
+### 4. Hors périmètre (Vague 3+)
 
-- Toutes les nouvelles libs (`@zxing/browser`, canvas stories) chargées en **dynamic import** au premier usage.
-- Pas de polices ajoutées (Montserrat / Space Grotesk système déjà en place).
-- Images d'avis : non supportées en V1 (texte uniquement) pour rester léger.
-- `useCart` persiste en `localStorage`, fonctionne offline. Synchronisation des avis via la file offline existante.
+- Paiement Mobile Money pour acheter du Premium
+- Parrainage acheteur → vendeur (uniquement vendeur ↔ vendeur en V2)
+- Notifications push web quand un filleul s'inscrit (toast in-app uniquement en V2)
 
-## Détails techniques
+### 5. Fichiers
 
-### Fichiers créés
-- `src/hooks/useCart.tsx` — store Zustand, sélecteurs par vendeur.
-- `src/hooks/useReviews.tsx` — React Query CRUD avis.
-- `src/hooks/useVoiceSearch.tsx` — wrapper Web Speech API.
-- `src/components/cart/CartButton.tsx`, `CartDrawer.tsx`, `CartSellerGroup.tsx`.
-- `src/components/product/ProductSheet.tsx`, `ProductRating.tsx`, `ReviewForm.tsx`, `ReviewList.tsx`.
-- `src/components/shop/ShopSearchBar.tsx` (vocal + scan), `ShopFilters.tsx`.
-- `src/components/share/StoryShareDialog.tsx` (génération canvas 9:16).
-- `src/pages/Cart.tsx` (route `/cart`).
-- `supabase/migrations/<ts>_reviews.sql` (table + RLS + GRANT).
+**Créés**
+- `supabase/migrations/<ts>_referrals.sql`
+- `src/pages/Referral.tsx`
+- `src/hooks/useReferral.tsx`
+- `src/components/referral/ReferralCard.tsx`, `QrCodeCard.tsx`, `RewardClaimCard.tsx`, `ReferralLeaderboard.tsx`
 
-### Fichiers modifiés
-- `src/pages/Shop.tsx` — nouvelle barre de recherche, filtres, tri, ProductSheet, bouton panier, story share, intégration avis.
-- `src/pages/Index.tsx` — bouton panier flottant si items présents.
-- `src/App.tsx` — route `/cart`.
-- `src/integrations/supabase/types.ts` — ajout type `reviews`.
+**Modifiés**
+- `src/App.tsx` (capture `?ref`, route `/parrainage`)
+- `src/pages/Join.tsx` (passer ref au signup)
+- `src/pages/Dashboard.tsx` (carte parrainage)
+- `src/pages/Shop.tsx` (tri boost, badge boost)
+- `src/hooks/useProfile.tsx` (helper `isPremiumActive`)
+- `src/integrations/supabase/types.ts` (auto)
 
-### Schéma SQL (résumé)
+### 6. Dépendance
+- `qrcode` (~15 Ko gz, lazy-loaded)
 
-```sql
-create table public.reviews (
-  id uuid primary key default gen_random_uuid(),
-  product_id uuid not null references public.products(id) on delete cascade,
-  shop_id uuid not null references public.profiles(id) on delete cascade,
-  author_name text not null,
-  author_phone_hash text,
-  rating smallint not null check (rating between 1 and 5),
-  comment text,
-  created_at timestamptz not null default now()
-);
-grant select, insert on public.reviews to anon, authenticated;
-grant update, delete on public.reviews to authenticated;
-grant all on public.reviews to service_role;
-alter table public.reviews enable row level security;
--- policies: select public, insert public, update/delete par owner de la boutique via has_role/owner check
-create index on public.reviews(product_id);
-```
-
-### Dépendances ajoutées
-- `zustand` (panier, léger ~3 Ko gz)
-- `@zxing/browser` (scan, lazy import uniquement)
-
-## Hors périmètre Vague 1
-- Paiement Mobile Money (Vague suivante).
-- IA vendeur, parrainage/QR boutique, carte live livreur → vagues suivantes.
-- Notifications push web (nécessite SW dédié, à planifier séparément).
-
-## Après validation
-Une fois cette vague livrée et testée, je proposerai la Vague 2 (IA vendeur ou viralité, au choix).
+Valide pour que je lance la migration puis le code.

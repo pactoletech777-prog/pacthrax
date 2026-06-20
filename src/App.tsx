@@ -24,7 +24,10 @@ import Admin from "./pages/Admin";
 import AdminAds from "./pages/AdminAds";
 import DriverDashboard from "./pages/DriverDashboard";
 import Cart from "./pages/Cart";
+import Referral from "./pages/Referral";
 import NotFound from "./pages/NotFound";
+import { useEffect } from "react";
+import { trackReferralClick } from "./hooks/useReferral";
 
 const queryClient = new QueryClient();
 
@@ -39,6 +42,16 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
 const AppRoutes = () => {
   useOfflineSync();
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const ref = params.get('ref');
+      if (ref) {
+        localStorage.setItem('paylink_ref', ref);
+        trackReferralClick(ref);
+      }
+    } catch { /* ignore */ }
+  }, []);
   return (
   <>
     <SyncStatusIndicator />
@@ -60,6 +73,7 @@ const AppRoutes = () => {
     <Route path="/admin/ads" element={<ProtectedRoute><AdminAds /></ProtectedRoute>} />
     <Route path="/driver/:token" element={<DriverDashboard />} />
     <Route path="/cart" element={<Cart />} />
+    <Route path="/parrainage" element={<ProtectedRoute><Referral /></ProtectedRoute>} />
     <Route path="*" element={<NotFound />} />
   </Routes>
   </>

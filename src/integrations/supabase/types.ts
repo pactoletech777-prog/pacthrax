@@ -292,11 +292,15 @@ export type Database = {
           logo_url: string | null
           messenger_url: string | null
           phone: string
+          premium_until: string | null
+          referral_code: string | null
+          referral_points: number
           slug: string | null
           telegram_url: string | null
           tiktok_url: string | null
           updated_at: string
           user_id: string
+          visibility_boost_until: string | null
           whatsapp_number: string
         }
         Insert: {
@@ -312,11 +316,15 @@ export type Database = {
           logo_url?: string | null
           messenger_url?: string | null
           phone?: string
+          premium_until?: string | null
+          referral_code?: string | null
+          referral_points?: number
           slug?: string | null
           telegram_url?: string | null
           tiktok_url?: string | null
           updated_at?: string
           user_id: string
+          visibility_boost_until?: string | null
           whatsapp_number?: string
         }
         Update: {
@@ -332,12 +340,82 @@ export type Database = {
           logo_url?: string | null
           messenger_url?: string | null
           phone?: string
+          premium_until?: string | null
+          referral_code?: string | null
+          referral_points?: number
           slug?: string | null
           telegram_url?: string | null
           tiktok_url?: string | null
           updated_at?: string
           user_id?: string
+          visibility_boost_until?: string | null
           whatsapp_number?: string
+        }
+        Relationships: []
+      }
+      referral_rewards: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          kind: string
+          points_spent: number
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          kind: string
+          points_spent: number
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          kind?: string
+          points_spent?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      referrals: {
+        Row: {
+          clicks: number
+          code: string
+          created_at: string
+          id: string
+          referred_id: string | null
+          referrer_id: string
+          rewarded_at: string | null
+          signed_up_at: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          clicks?: number
+          code: string
+          created_at?: string
+          id?: string
+          referred_id?: string | null
+          referrer_id: string
+          rewarded_at?: string | null
+          signed_up_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          clicks?: number
+          code?: string
+          created_at?: string
+          id?: string
+          referred_id?: string | null
+          referrer_id?: string
+          rewarded_at?: string | null
+          signed_up_at?: string | null
+          status?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -409,9 +487,18 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      referral_leaderboard: {
+        Row: {
+          business_name: string | null
+          referrals_count: number | null
+          slug: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
+      claim_referral_reward: { Args: { _kind: string }; Returns: Json }
+      generate_referral_code: { Args: never; Returns: string }
       get_driver_id_by_token: { Args: { _token: string }; Returns: string }
       has_role: {
         Args: {
@@ -420,6 +507,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      track_referral_click: { Args: { _code: string }; Returns: undefined }
     }
     Enums: {
       ad_kind: "image" | "video"
