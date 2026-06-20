@@ -12,7 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { formatPrice } from '@/lib/image-utils';
 import {
   Plus, Eye, Share2, ShoppingBag, Package, TrendingUp,
-  LogOut, User, ChevronRight, ClipboardList, BarChart3, Settings, Bell, Truck
+  LogOut, User, ChevronRight, ClipboardList, BarChart3, Settings, Bell, Truck, Gift, Sparkles
 } from 'lucide-react';
 import BannerCarousel from '@/components/BannerCarousel';
 import { BackendStatusBanner } from '@/components/BackendStatusBanner';
@@ -169,6 +169,29 @@ export default function Dashboard() {
             Statistiques
           </Button>
         </div>
+
+        <button
+          onClick={() => navigate('/parrainage')}
+          className="w-full text-left rounded-2xl p-4 bg-gradient-to-br from-primary via-primary to-accent/70 text-primary-foreground shadow-lg relative overflow-hidden active:scale-[0.99] transition-transform"
+        >
+          <div className="absolute inset-0 opacity-30 pointer-events-none" style={{ background: 'radial-gradient(circle at 90% 0%, hsl(var(--accent) / 0.6), transparent 50%)' }} />
+          <div className="relative flex items-center gap-3">
+            <div className="w-11 h-11 rounded-xl bg-primary-foreground/20 flex items-center justify-center">
+              <Gift className="w-5 h-5" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="font-semibold flex items-center gap-1">Parrainage <Sparkles className="w-3.5 h-3.5 text-accent" /></p>
+              <p className="text-xs text-primary-foreground/80">Gagne du Premium et de la visibilité en invitant tes amis.</p>
+            </div>
+            <ChevronRight className="w-5 h-5" />
+          </div>
+          <div className="relative mt-3 flex items-center justify-between text-xs">
+            <span className="rounded-full bg-primary-foreground/15 px-2.5 py-1">
+              {(profile as any)?.referral_points ?? 0} pts
+            </span>
+            <span className="text-primary-foreground/80">Voir mon lien & QR →</span>
+          </div>
+        </button>
 
         {isAdmin && (
           <Button onClick={() => navigate('/admin')} variant="outline" className="w-full h-14 rounded-xl gap-2 border-accent text-accent">
