@@ -52,7 +52,7 @@ export default function Referral() {
             <Gift className="w-5 h-5 text-primary-foreground" />
             <h1 className="text-xl font-bold text-primary-foreground">Parrainage</h1>
           </div>
-          <p className="text-primary-foreground/80 text-sm">Invite un ami, gagne du Premium et de la visibilité.</p>
+          <p className="text-primary-foreground/80 text-sm">Invite un ami : +10 pts par inscription. 50 pts = 24 h de boost visibilité.</p>
 
           <div className="grid grid-cols-3 gap-2 mt-5">
             <div className="rounded-xl bg-primary-foreground/15 backdrop-blur-sm p-3 text-center">
