@@ -283,6 +283,43 @@ export default function Profile() {
               autoCapitalize="off"
             />
           </div>
+
+          {/* TikTok Live */}
+          <div className="space-y-3 rounded-xl border border-border/70 bg-muted/30 p-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${tiktokIsLive ? 'bg-red-500/15 text-red-500 animate-pulse' : 'bg-muted text-muted-foreground'}`}>
+                  <Radio className="w-4 h-4" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium">Je suis en LIVE TikTok</p>
+                  <p className="text-[11px] text-muted-foreground">Un badge rouge apparaît sur ta boutique.</p>
+                </div>
+              </div>
+              <Switch checked={tiktokIsLive} onCheckedChange={setTiktokIsLive} />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-muted-foreground">Nom d'utilisateur TikTok</label>
+              <Input
+                value={tiktokUsername}
+                onChange={(e) => setTiktokUsername(e.target.value)}
+                placeholder="@votreboutique"
+                className="rounded-xl"
+                autoCapitalize="off"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-muted-foreground">Lien du live (optionnel)</label>
+              <Input
+                value={tiktokLiveUrl}
+                onChange={(e) => setTiktokLiveUrl(e.target.value)}
+                placeholder="https://www.tiktok.com/@votreboutique/live"
+                className="rounded-xl"
+                inputMode="url"
+                autoCapitalize="off"
+              />
+            </div>
+          </div>
           <div className="space-y-2">
             <label className="text-sm font-medium">Instagram</label>
             <Input
