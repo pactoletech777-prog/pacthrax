@@ -89,9 +89,8 @@ export default function Referral() {
         <QrCodeCard url={url} />
 
         <div>
-          <h2 className="text-sm font-semibold text-foreground mb-2 px-1">Récompenses</h2>
+          <h2 className="text-sm font-semibold text-foreground mb-2 px-1">Récompense</h2>
           <div className="space-y-3">
-            <RewardClaimCard kind="premium_days" points={points} />
             <RewardClaimCard kind="visibility_boost" points={points} />
           </div>
         </div>
