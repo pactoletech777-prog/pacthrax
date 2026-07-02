@@ -138,6 +138,23 @@ export default function Shop() {
           </div>
         )}
         <h1 className="text-2xl font-bold text-primary-foreground">{profile.business_name}</h1>
+        {(() => {
+          const p = profile as typeof profile & { tiktok_is_live?: boolean; tiktok_live_url?: string | null; tiktok_url?: string | null; tiktok_username?: string | null };
+          if (!p.tiktok_is_live) return null;
+          const uname = (p.tiktok_username ?? '').replace(/^@/, '');
+          const href = p.tiktok_live_url || (uname ? `https://www.tiktok.com/@${uname}/live` : p.tiktok_url || '#');
+          return (
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full bg-red-500 text-white text-xs font-bold shadow-lg animate-pulse"
+            >
+              <span className="w-2 h-2 rounded-full bg-white" />
+              LIVE TikTok · Regarder
+            </a>
+          );
+        })()}
         {profile.description && (
           <p className="text-primary-foreground/80 text-sm mt-1 max-w-xs mx-auto">{profile.description}</p>
         )}
