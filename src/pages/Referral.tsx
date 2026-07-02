@@ -139,7 +139,7 @@ export default function Referral() {
         )}
 
         <p className="text-center text-[11px] text-muted-foreground">
-          1 inscription = 10 points. 50 pts = 7 j Premium · 30 pts = 3 j boost.
+          1 inscription = 10 points · 50 pts = 24 h boost visibilité. Protection anti-fraude activée (1 par téléphone).
         </p>
       </div>
     </div>
