@@ -128,8 +128,7 @@ export default function Referral() {
                 {rewards.map((r) => (
                   <li key={r.id} className="flex justify-between">
                     <span>
-                      {r.kind === 'premium_days' ? '👑 ' : '🚀 '}
-                      {r.amount} {r.kind === 'premium_days' ? 'jours Premium' : 'jours boost'}
+                      🚀 Boost visibilité {r.amount} h
                     </span>
                     <span>−{r.points_spent} pts · {fmtDate(r.created_at)}</span>
                   </li>
