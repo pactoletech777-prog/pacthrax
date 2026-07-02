@@ -181,6 +181,19 @@ export default function Dashboard() {
           </Button>
         </div>
 
+        {profile && (
+          <div className={`rounded-2xl p-4 border flex items-center gap-3 ${isLive ? 'border-red-500/50 bg-red-500/10' : 'border-border bg-card'}`}>
+            <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${isLive ? 'bg-red-500 text-white animate-pulse' : 'bg-muted text-muted-foreground'}`}>
+              <Radio className="w-5 h-5" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="font-semibold text-foreground text-sm">Signaler mon LIVE TikTok</p>
+              <p className="text-xs text-muted-foreground">{isLive ? 'Un badge rouge est visible sur ta boutique.' : 'Actives quand tu démarres ton live.'}</p>
+            </div>
+            <Switch checked={isLive} disabled={updateProfile.isPending || !backendAvailable} onCheckedChange={toggleLive} />
+          </div>
+        )}
+
         <button
           onClick={() => navigate('/parrainage')}
           className="w-full text-left rounded-2xl p-4 bg-gradient-to-br from-primary via-primary to-accent/70 text-primary-foreground shadow-lg relative overflow-hidden active:scale-[0.99] transition-transform"
