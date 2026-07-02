@@ -43,6 +43,9 @@ export default function Profile() {
   const [logoUrl, setLogoUrl] = useState('');
   const [uploading, setUploading] = useState(false);
   const [tiktokUrl, setTiktokUrl] = useState('');
+  const [tiktokUsername, setTiktokUsername] = useState('');
+  const [tiktokLiveUrl, setTiktokLiveUrl] = useState('');
+  const [tiktokIsLive, setTiktokIsLive] = useState(false);
   const [instagramUrl, setInstagramUrl] = useState('');
   const [facebookUrl, setFacebookUrl] = useState('');
   const [marketplaceUrl, setMarketplaceUrl] = useState('');
