@@ -64,6 +64,9 @@ export default function Profile() {
       setLogoUrl(source.logo_url ?? '');
       const s = source as typeof source & {
         tiktok_url?: string | null;
+        tiktok_username?: string | null;
+        tiktok_live_url?: string | null;
+        tiktok_is_live?: boolean | null;
         instagram_url?: string | null;
         facebook_url?: string | null;
         facebook_marketplace_url?: string | null;
@@ -71,6 +74,9 @@ export default function Profile() {
         telegram_url?: string | null;
       };
       setTiktokUrl(s.tiktok_url ?? '');
+      setTiktokUsername(s.tiktok_username ?? '');
+      setTiktokLiveUrl(s.tiktok_live_url ?? '');
+      setTiktokIsLive(!!s.tiktok_is_live);
       setInstagramUrl(s.instagram_url ?? '');
       setFacebookUrl(s.facebook_url ?? '');
       setMarketplaceUrl(s.facebook_marketplace_url ?? '');
