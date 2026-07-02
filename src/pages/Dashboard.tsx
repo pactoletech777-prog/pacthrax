@@ -12,8 +12,10 @@ import { Badge } from '@/components/ui/badge';
 import { formatPrice } from '@/lib/image-utils';
 import {
   Plus, Eye, Share2, ShoppingBag, Package, TrendingUp,
-  LogOut, User, ChevronRight, ClipboardList, BarChart3, Settings, Bell, Truck, Gift, Sparkles
+  LogOut, User, ChevronRight, ClipboardList, BarChart3, Settings, Bell, Truck, Gift, Sparkles, Radio
 } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+import { useUpdateProfile } from '@/hooks/useProfile';
 import BannerCarousel from '@/components/BannerCarousel';
 import { BackendStatusBanner } from '@/components/BackendStatusBanner';
 import { OfflineQueueBanner } from '@/components/OfflineQueueBanner';
@@ -36,6 +38,15 @@ export default function Dashboard() {
   const isLocalOnly = !user && !!localAccount;
   const displayProfile = profile ?? (localProfile ? { ...localProfile, business_name: localProfile.business_name } : null);
   const displayProducts = products ?? localProducts;
+  const updateProfile = useUpdateProfile();
+  const isLive = !!(profile as any)?.tiktok_is_live;
+  const toggleLive = (v: boolean) => {
+    if (!profile) return;
+    updateProfile.mutate({ tiktok_is_live: v } as any, {
+      onSuccess: () => toast.success(v ? '🔴 LIVE TikTok signalé sur ta boutique' : 'LIVE désactivé'),
+      onError: () => toast.error('Impossible de mettre à jour le statut'),
+    });
+  };
 
   // Enable realtime notifications
   useRealtimeOrders();
@@ -169,6 +180,19 @@ export default function Dashboard() {
             Statistiques
           </Button>
         </div>
+
+        {profile && (
+          <div className={`rounded-2xl p-4 border flex items-center gap-3 ${isLive ? 'border-red-500/50 bg-red-500/10' : 'border-border bg-card'}`}>
+            <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${isLive ? 'bg-red-500 text-white animate-pulse' : 'bg-muted text-muted-foreground'}`}>
+              <Radio className="w-5 h-5" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="font-semibold text-foreground text-sm">Signaler mon LIVE TikTok</p>
+              <p className="text-xs text-muted-foreground">{isLive ? 'Un badge rouge est visible sur ta boutique.' : 'Actives quand tu démarres ton live.'}</p>
+            </div>
+            <Switch checked={isLive} disabled={updateProfile.isPending || !backendAvailable} onCheckedChange={toggleLive} />
+          </div>
+        )}
 
         <button
           onClick={() => navigate('/parrainage')}

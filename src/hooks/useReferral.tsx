@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 
-export type RewardKind = 'premium_days' | 'visibility_boost';
+export type RewardKind = 'visibility_boost';
 
 export function useMyReferrals() {
   const { user } = useAuth();

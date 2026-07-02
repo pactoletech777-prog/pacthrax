@@ -52,7 +52,7 @@ export default function Referral() {
             <Gift className="w-5 h-5 text-primary-foreground" />
             <h1 className="text-xl font-bold text-primary-foreground">Parrainage</h1>
           </div>
-          <p className="text-primary-foreground/80 text-sm">Invite un ami, gagne du Premium et de la visibilité.</p>
+          <p className="text-primary-foreground/80 text-sm">Invite un ami : +10 pts par inscription. 50 pts = 24 h de boost visibilité.</p>
 
           <div className="grid grid-cols-3 gap-2 mt-5">
             <div className="rounded-xl bg-primary-foreground/15 backdrop-blur-sm p-3 text-center">
@@ -89,9 +89,8 @@ export default function Referral() {
         <QrCodeCard url={url} />
 
         <div>
-          <h2 className="text-sm font-semibold text-foreground mb-2 px-1">Récompenses</h2>
+          <h2 className="text-sm font-semibold text-foreground mb-2 px-1">Récompense</h2>
           <div className="space-y-3">
-            <RewardClaimCard kind="premium_days" points={points} />
             <RewardClaimCard kind="visibility_boost" points={points} />
           </div>
         </div>
@@ -129,8 +128,7 @@ export default function Referral() {
                 {rewards.map((r) => (
                   <li key={r.id} className="flex justify-between">
                     <span>
-                      {r.kind === 'premium_days' ? '👑 ' : '🚀 '}
-                      {r.amount} {r.kind === 'premium_days' ? 'jours Premium' : 'jours boost'}
+                      🚀 Boost visibilité {r.amount} h
                     </span>
                     <span>−{r.points_spent} pts · {fmtDate(r.created_at)}</span>
                   </li>
@@ -141,7 +139,7 @@ export default function Referral() {
         )}
 
         <p className="text-center text-[11px] text-muted-foreground">
-          1 inscription = 10 points. 50 pts = 7 j Premium · 30 pts = 3 j boost.
+          1 inscription = 10 points · 50 pts = 24 h boost visibilité. Protection anti-fraude activée (1 par téléphone).
         </p>
       </div>
     </div>

@@ -9,7 +9,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
 import { compressImage, slugify } from '@/lib/image-utils';
 import { toast } from 'sonner';
-import { ArrowLeft, Camera, Save, Copy, Share2 } from 'lucide-react';
+import { ArrowLeft, Camera, Save, Copy, Share2, Radio } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
 import { PhoneInput, splitPhone, toE164 } from '@/components/PhoneInput';
 import { BackendStatusBanner } from '@/components/BackendStatusBanner';
 import { OfflineQueueBanner } from '@/components/OfflineQueueBanner';
@@ -43,6 +44,9 @@ export default function Profile() {
   const [logoUrl, setLogoUrl] = useState('');
   const [uploading, setUploading] = useState(false);
   const [tiktokUrl, setTiktokUrl] = useState('');
+  const [tiktokUsername, setTiktokUsername] = useState('');
+  const [tiktokLiveUrl, setTiktokLiveUrl] = useState('');
+  const [tiktokIsLive, setTiktokIsLive] = useState(false);
   const [instagramUrl, setInstagramUrl] = useState('');
   const [facebookUrl, setFacebookUrl] = useState('');
   const [marketplaceUrl, setMarketplaceUrl] = useState('');
@@ -61,6 +65,9 @@ export default function Profile() {
       setLogoUrl(source.logo_url ?? '');
       const s = source as typeof source & {
         tiktok_url?: string | null;
+        tiktok_username?: string | null;
+        tiktok_live_url?: string | null;
+        tiktok_is_live?: boolean | null;
         instagram_url?: string | null;
         facebook_url?: string | null;
         facebook_marketplace_url?: string | null;
@@ -68,6 +75,9 @@ export default function Profile() {
         telegram_url?: string | null;
       };
       setTiktokUrl(s.tiktok_url ?? '');
+      setTiktokUsername(s.tiktok_username ?? '');
+      setTiktokLiveUrl(s.tiktok_live_url ?? '');
+      setTiktokIsLive(!!s.tiktok_is_live);
       setInstagramUrl(s.instagram_url ?? '');
       setFacebookUrl(s.facebook_url ?? '');
       setMarketplaceUrl(s.facebook_marketplace_url ?? '');
@@ -123,6 +133,9 @@ export default function Profile() {
       logo_url: logoUrl,
       slug,
       tiktok_url: tiktokUrl.trim() || null,
+      tiktok_username: tiktokUsername.trim().replace(/^@/, '') || null,
+      tiktok_live_url: tiktokLiveUrl.trim() || null,
+      tiktok_is_live: tiktokIsLive,
       instagram_url: instagramUrl.trim() || null,
       facebook_url: facebookUrl.trim() || null,
       facebook_marketplace_url: marketplaceUrl.trim() || null,
@@ -269,6 +282,43 @@ export default function Profile() {
               inputMode="url"
               autoCapitalize="off"
             />
+          </div>
+
+          {/* TikTok Live */}
+          <div className="space-y-3 rounded-xl border border-border/70 bg-muted/30 p-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${tiktokIsLive ? 'bg-red-500/15 text-red-500 animate-pulse' : 'bg-muted text-muted-foreground'}`}>
+                  <Radio className="w-4 h-4" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium">Je suis en LIVE TikTok</p>
+                  <p className="text-[11px] text-muted-foreground">Un badge rouge apparaît sur ta boutique.</p>
+                </div>
+              </div>
+              <Switch checked={tiktokIsLive} onCheckedChange={setTiktokIsLive} />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-muted-foreground">Nom d'utilisateur TikTok</label>
+              <Input
+                value={tiktokUsername}
+                onChange={(e) => setTiktokUsername(e.target.value)}
+                placeholder="@votreboutique"
+                className="rounded-xl"
+                autoCapitalize="off"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-muted-foreground">Lien du live (optionnel)</label>
+              <Input
+                value={tiktokLiveUrl}
+                onChange={(e) => setTiktokLiveUrl(e.target.value)}
+                placeholder="https://www.tiktok.com/@votreboutique/live"
+                className="rounded-xl"
+                inputMode="url"
+                autoCapitalize="off"
+              />
+            </div>
           </div>
           <div className="space-y-2">
             <label className="text-sm font-medium">Instagram</label>

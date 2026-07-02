@@ -1,6 +1,6 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Crown, Rocket, Sparkles } from 'lucide-react';
+import { Rocket, Sparkles } from 'lucide-react';
 import { useClaimReward, type RewardKind } from '@/hooks/useReferral';
 import { toast } from 'sonner';
 
@@ -10,18 +10,10 @@ interface Props {
 }
 
 const META = {
-  premium_days: {
-    title: '7 jours Premium',
-    desc: 'Boutique mise en avant, badge doré, fonctionnalités exclusives.',
-    cost: 50,
-    icon: Crown,
-    accent: 'from-amber-500/20 to-amber-500/5 border-amber-500/40',
-    iconBg: 'bg-amber-500/20 text-amber-500',
-  },
   visibility_boost: {
-    title: 'Boost visibilité 3 jours',
-    desc: 'Ta boutique remonte en tête des résultats pendant 72 h.',
-    cost: 30,
+    title: 'Boost visibilité 24 h',
+    desc: 'Ta boutique remonte en tête des résultats pendant 24 heures.',
+    cost: 50,
     icon: Rocket,
     accent: 'from-primary/20 to-primary/5 border-primary/40',
     iconBg: 'bg-primary/20 text-primary',
