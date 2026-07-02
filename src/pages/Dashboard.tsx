@@ -38,6 +38,15 @@ export default function Dashboard() {
   const isLocalOnly = !user && !!localAccount;
   const displayProfile = profile ?? (localProfile ? { ...localProfile, business_name: localProfile.business_name } : null);
   const displayProducts = products ?? localProducts;
+  const updateProfile = useUpdateProfile();
+  const isLive = !!(profile as any)?.tiktok_is_live;
+  const toggleLive = (v: boolean) => {
+    if (!profile) return;
+    updateProfile.mutate({ tiktok_is_live: v } as any, {
+      onSuccess: () => toast.success(v ? '🔴 LIVE TikTok signalé sur ta boutique' : 'LIVE désactivé'),
+      onError: () => toast.error('Impossible de mettre à jour le statut'),
+    });
+  };
 
   // Enable realtime notifications
   useRealtimeOrders();
