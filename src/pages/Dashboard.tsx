@@ -12,8 +12,10 @@ import { Badge } from '@/components/ui/badge';
 import { formatPrice } from '@/lib/image-utils';
 import {
   Plus, Eye, Share2, ShoppingBag, Package, TrendingUp,
-  LogOut, User, ChevronRight, ClipboardList, BarChart3, Settings, Bell, Truck, Gift, Sparkles
+  LogOut, User, ChevronRight, ClipboardList, BarChart3, Settings, Bell, Truck, Gift, Sparkles, Radio
 } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+import { useUpdateProfile } from '@/hooks/useProfile';
 import BannerCarousel from '@/components/BannerCarousel';
 import { BackendStatusBanner } from '@/components/BackendStatusBanner';
 import { OfflineQueueBanner } from '@/components/OfflineQueueBanner';
