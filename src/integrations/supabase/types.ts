@@ -297,7 +297,11 @@ export type Database = {
           referral_points: number
           slug: string | null
           telegram_url: string | null
+          tiktok_is_live: boolean
+          tiktok_live_started_at: string | null
+          tiktok_live_url: string | null
           tiktok_url: string | null
+          tiktok_username: string | null
           updated_at: string
           user_id: string
           visibility_boost_until: string | null
@@ -321,7 +325,11 @@ export type Database = {
           referral_points?: number
           slug?: string | null
           telegram_url?: string | null
+          tiktok_is_live?: boolean
+          tiktok_live_started_at?: string | null
+          tiktok_live_url?: string | null
           tiktok_url?: string | null
+          tiktok_username?: string | null
           updated_at?: string
           user_id: string
           visibility_boost_until?: string | null
@@ -345,11 +353,54 @@ export type Database = {
           referral_points?: number
           slug?: string | null
           telegram_url?: string | null
+          tiktok_is_live?: boolean
+          tiktok_live_started_at?: string | null
+          tiktok_live_url?: string | null
           tiktok_url?: string | null
+          tiktok_username?: string | null
           updated_at?: string
           user_id?: string
           visibility_boost_until?: string | null
           whatsapp_number?: string
+        }
+        Relationships: []
+      }
+      referral_click_rate: {
+        Row: {
+          count: number
+          ip: unknown
+          window_start: string
+        }
+        Insert: {
+          count?: number
+          ip: unknown
+          window_start: string
+        }
+        Update: {
+          count?: number
+          ip?: unknown
+          window_start?: string
+        }
+        Relationships: []
+      }
+      referral_phone_guard: {
+        Row: {
+          created_at: string
+          phone: string
+          referred_id: string
+          referrer_id: string
+        }
+        Insert: {
+          created_at?: string
+          phone: string
+          referred_id: string
+          referrer_id: string
+        }
+        Update: {
+          created_at?: string
+          phone?: string
+          referred_id?: string
+          referrer_id?: string
         }
         Relationships: []
       }
