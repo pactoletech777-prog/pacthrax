@@ -73,7 +73,7 @@ const AppRoutes = () => {
     <Route path="/drivers" element={<ProtectedRoute><PaymentGuard><Drivers /></PaymentGuard></ProtectedRoute>} />
     <Route path="/stats" element={<ProtectedRoute><PaymentGuard><Stats /></PaymentGuard></ProtectedRoute>} />
     <Route path="/admin" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
-    <Route path="/admin/ads" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
+    <Route path="/admin/ads" element={<ProtectedRoute><AdminAds /></ProtectedRoute>} />
     <Route path="/driver/:token" element={<DriverDashboard />} />
     <Route path="/cart" element={<Cart />} />
     <Route path="/parrainage" element={<ProtectedRoute><PaymentGuard><Referral /></PaymentGuard></ProtectedRoute>} />
