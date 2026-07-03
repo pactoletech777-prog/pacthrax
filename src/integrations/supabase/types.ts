@@ -56,6 +56,24 @@ export type Database = {
         }
         Relationships: []
       }
+      app_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: Json
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          value: Json
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: Json
+        }
+        Relationships: []
+      }
       banners: {
         Row: {
           created_at: string
@@ -291,6 +309,14 @@ export type Database = {
           is_premium: boolean
           logo_url: string | null
           messenger_url: string | null
+          payment_admin_note: string | null
+          payment_amount: number | null
+          payment_operator: string | null
+          payment_phone: string | null
+          payment_reference: string | null
+          payment_status: string
+          payment_submitted_at: string | null
+          payment_validated_at: string | null
           phone: string
           premium_until: string | null
           referral_code: string | null
@@ -319,6 +345,14 @@ export type Database = {
           is_premium?: boolean
           logo_url?: string | null
           messenger_url?: string | null
+          payment_admin_note?: string | null
+          payment_amount?: number | null
+          payment_operator?: string | null
+          payment_phone?: string | null
+          payment_reference?: string | null
+          payment_status?: string
+          payment_submitted_at?: string | null
+          payment_validated_at?: string | null
           phone?: string
           premium_until?: string | null
           referral_code?: string | null
@@ -347,6 +381,14 @@ export type Database = {
           is_premium?: boolean
           logo_url?: string | null
           messenger_url?: string | null
+          payment_admin_note?: string | null
+          payment_amount?: number | null
+          payment_operator?: string | null
+          payment_phone?: string | null
+          payment_reference?: string | null
+          payment_status?: string
+          payment_submitted_at?: string | null
+          payment_validated_at?: string | null
           phone?: string
           premium_until?: string | null
           referral_code?: string | null
@@ -558,7 +600,20 @@ export type Database = {
         }
         Returns: boolean
       }
+      submit_shop_payment: {
+        Args: {
+          _amount: number
+          _operator: string
+          _phone: string
+          _reference: string
+        }
+        Returns: undefined
+      }
       track_referral_click: { Args: { _code: string }; Returns: undefined }
+      validate_shop_payment: {
+        Args: { _decision: string; _note?: string; _target_user: string }
+        Returns: undefined
+      }
     }
     Enums: {
       ad_kind: "image" | "video"

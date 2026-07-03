@@ -25,7 +25,9 @@ import AdminAds from "./pages/AdminAds";
 import DriverDashboard from "./pages/DriverDashboard";
 import Cart from "./pages/Cart";
 import Referral from "./pages/Referral";
+import Payment from "./pages/Payment";
 import NotFound from "./pages/NotFound";
+import { PaymentGuard } from "./components/PaymentGuard";
 import { useEffect } from "react";
 import { trackReferralClick } from "./hooks/useReferral";
 
@@ -61,19 +63,20 @@ const AppRoutes = () => {
     <Route path="/join" element={<Join />} />
     <Route path="/shop/:slug" element={<Shop />} />
     <Route path="/setup" element={<Setup />} />
-    <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+    <Route path="/paiement" element={<ProtectedRoute><Payment /></ProtectedRoute>} />
+    <Route path="/dashboard" element={<ProtectedRoute><PaymentGuard><Dashboard /></PaymentGuard></ProtectedRoute>} />
     <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-    <Route path="/products" element={<ProtectedRoute><ProductList /></ProtectedRoute>} />
-    <Route path="/products/new" element={<ProductForm />} />
-    <Route path="/products/edit/:id" element={<ProtectedRoute><ProductForm /></ProtectedRoute>} />
-    <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
-    <Route path="/drivers" element={<ProtectedRoute><Drivers /></ProtectedRoute>} />
-    <Route path="/stats" element={<ProtectedRoute><Stats /></ProtectedRoute>} />
+    <Route path="/products" element={<ProtectedRoute><PaymentGuard><ProductList /></PaymentGuard></ProtectedRoute>} />
+    <Route path="/products/new" element={<PaymentGuard><ProductForm /></PaymentGuard>} />
+    <Route path="/products/edit/:id" element={<ProtectedRoute><PaymentGuard><ProductForm /></PaymentGuard></ProtectedRoute>} />
+    <Route path="/orders" element={<ProtectedRoute><PaymentGuard><Orders /></PaymentGuard></ProtectedRoute>} />
+    <Route path="/drivers" element={<ProtectedRoute><PaymentGuard><Drivers /></PaymentGuard></ProtectedRoute>} />
+    <Route path="/stats" element={<ProtectedRoute><PaymentGuard><Stats /></PaymentGuard></ProtectedRoute>} />
     <Route path="/admin" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
     <Route path="/admin/ads" element={<ProtectedRoute><AdminAds /></ProtectedRoute>} />
     <Route path="/driver/:token" element={<DriverDashboard />} />
     <Route path="/cart" element={<Cart />} />
-    <Route path="/parrainage" element={<ProtectedRoute><Referral /></ProtectedRoute>} />
+    <Route path="/parrainage" element={<ProtectedRoute><PaymentGuard><Referral /></PaymentGuard></ProtectedRoute>} />
     <Route path="*" element={<NotFound />} />
   </Routes>
   </>

@@ -1,16 +1,18 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useIsAdmin, useAllProfiles, useAllOrders } from '@/hooks/useAdmin';
 import { useAdminBanners, useCreateBanner, useToggleBanner, useDeleteBanner, uploadBannerImage } from '@/hooks/useBanners';
+import { useAdminPendingPayments, useValidatePayment, usePaymentSettings, useUpdatePaymentSettings } from '@/hooks/useShopPayment';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, Users, ShoppingBag, Crown, TrendingUp, Image, Link2, Trash2, Plus, Copy, Check, Megaphone } from 'lucide-react';
+import { ArrowLeft, Users, ShoppingBag, Crown, TrendingUp, Image, Link2, Trash2, Plus, Copy, Check, Megaphone, Wallet, CheckCircle2, XCircle, Gift, Settings2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 import { formatPrice } from '@/lib/image-utils';
@@ -26,11 +28,54 @@ export default function Admin() {
   const deleteBanner = useDeleteBanner();
   const qc = useQueryClient();
 
+  const { data: pendingPayments } = useAdminPendingPayments();
+  const validatePayment = useValidatePayment();
+  const { data: paySettings } = usePaymentSettings();
+  const updatePaySettings = useUpdatePaymentSettings();
+
   const [bannerTitle, setBannerTitle] = useState('');
   const [bannerLink, setBannerLink] = useState('');
   const [uploading, setUploading] = useState(false);
   const [copied, setCopied] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  const [feeAmount, setFeeAmount] = useState<string>('');
+  const [mtn, setMtn] = useState('');
+  const [moov, setMoov] = useState('');
+  const [celtiis, setCeltiis] = useState('');
+  const [instructions, setInstructions] = useState('');
+  const [rejectNote, setRejectNote] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (paySettings) {
+      setFeeAmount(String(paySettings.fee.amount ?? ''));
+      setMtn(paySettings.accounts.mtn ?? '');
+      setMoov(paySettings.accounts.moov ?? '');
+      setCeltiis(paySettings.accounts.celtiis ?? '');
+      setInstructions(paySettings.accounts.instructions ?? '');
+    }
+  }, [paySettings]);
+
+  const saveSettings = async () => {
+    try {
+      await updatePaySettings.mutateAsync({
+        fee: { amount: parseInt(feeAmount || '0', 10), currency: 'FCFA', enabled: true },
+        accounts: { mtn: mtn.trim(), moov: moov.trim(), celtiis: celtiis.trim(), instructions: instructions.trim() },
+      });
+      toast.success('Paramètres sauvegardés');
+    } catch (e: any) {
+      toast.error(e?.message ?? 'Erreur');
+    }
+  };
+
+  const decide = async (userId: string, decision: 'paid' | 'rejected' | 'offered') => {
+    try {
+      await validatePayment.mutateAsync({ userId, decision, note: rejectNote[userId] });
+      toast.success(decision === 'paid' ? 'Paiement validé ✅' : decision === 'offered' ? 'Accès offert 🎁' : 'Paiement rejeté');
+    } catch (e: any) {
+      toast.error(e?.message ?? 'Erreur');
+    }
+  };
 
   const inviteLink = `${window.location.origin}/join`;
 
@@ -192,12 +237,101 @@ export default function Admin() {
 
       {/* Tabs */}
       <div className="px-6">
-        <Tabs defaultValue="users" className="w-full">
-          <TabsList className="w-full rounded-xl">
+        <Tabs defaultValue="payments" className="w-full">
+          <TabsList className="w-full rounded-xl flex-wrap h-auto">
+            <TabsTrigger value="payments" className="flex-1 gap-1">
+              <Wallet className="w-3.5 h-3.5" />
+              Paiements
+              {pendingPayments && pendingPayments.filter((p: any) => p.payment_status === 'submitted').length > 0 && (
+                <Badge className="ml-1 h-4 min-w-4 px-1 text-[10px] bg-destructive text-destructive-foreground">
+                  {pendingPayments.filter((p: any) => p.payment_status === 'submitted').length}
+                </Badge>
+              )}
+            </TabsTrigger>
             <TabsTrigger value="users" className="flex-1">Utilisateurs</TabsTrigger>
             <TabsTrigger value="orders" className="flex-1">Commandes</TabsTrigger>
             <TabsTrigger value="banners" className="flex-1">Bannières</TabsTrigger>
+            <TabsTrigger value="settings" className="flex-1 gap-1"><Settings2 className="w-3.5 h-3.5" />Config</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="payments" className="mt-4 space-y-3">
+            {!pendingPayments?.length ? (
+              <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">Aucun paiement à traiter 🎉</CardContent></Card>
+            ) : (
+              pendingPayments.map((p: any) => (
+                <Card key={p.user_id} className={p.payment_status === 'submitted' ? 'border-accent/40' : ''}>
+                  <CardContent className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-foreground truncate">{p.business_name || 'Sans nom'}</p>
+                        <p className="text-xs text-muted-foreground">{p.phone || '—'}</p>
+                      </div>
+                      <Badge variant={p.payment_status === 'submitted' ? 'default' : p.payment_status === 'rejected' ? 'destructive' : 'outline'}>
+                        {p.payment_status === 'submitted' ? 'À valider' : p.payment_status === 'rejected' ? 'Rejeté' : 'En attente'}
+                      </Badge>
+                    </div>
+                    {p.payment_status !== 'pending' && (
+                      <div className="bg-muted rounded-lg p-3 text-xs space-y-1">
+                        <div className="flex justify-between"><span className="text-muted-foreground">Opérateur</span><span className="font-medium uppercase">{p.payment_operator || '—'}</span></div>
+                        <div className="flex justify-between"><span className="text-muted-foreground">Référence</span><span className="font-mono font-medium">{p.payment_reference || '—'}</span></div>
+                        <div className="flex justify-between"><span className="text-muted-foreground">Numéro payeur</span><span className="font-medium">{p.payment_phone || '—'}</span></div>
+                        <div className="flex justify-between"><span className="text-muted-foreground">Montant</span><span className="font-medium">{formatPrice(p.payment_amount || 0)}</span></div>
+                        <div className="flex justify-between"><span className="text-muted-foreground">Envoyé le</span><span className="font-medium">{p.payment_submitted_at ? new Date(p.payment_submitted_at).toLocaleString('fr-FR') : '—'}</span></div>
+                      </div>
+                    )}
+                    <Input
+                      placeholder="Note (visible si rejet)"
+                      value={rejectNote[p.user_id] || ''}
+                      onChange={(e) => setRejectNote({ ...rejectNote, [p.user_id]: e.target.value })}
+                      className="h-9 text-xs"
+                    />
+                    <div className="grid grid-cols-3 gap-2">
+                      <Button size="sm" onClick={() => decide(p.user_id, 'paid')} className="gap-1">
+                        <CheckCircle2 className="w-4 h-4" />Valider
+                      </Button>
+                      <Button size="sm" variant="outline" onClick={() => decide(p.user_id, 'offered')} className="gap-1">
+                        <Gift className="w-4 h-4" />Offrir
+                      </Button>
+                      <Button size="sm" variant="destructive" onClick={() => decide(p.user_id, 'rejected')} className="gap-1">
+                        <XCircle className="w-4 h-4" />Rejeter
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            )}
+          </TabsContent>
+
+          <TabsContent value="settings" className="mt-4 space-y-3">
+            <Card>
+              <CardContent className="p-4 space-y-3">
+                <p className="text-sm font-semibold">Tarif d'ouverture de boutique</p>
+                <div className="flex items-center gap-2">
+                  <Input type="number" min={0} value={feeAmount} onChange={(e) => setFeeAmount(e.target.value)} placeholder="2000" />
+                  <span className="text-sm text-muted-foreground">FCFA</span>
+                </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-4 space-y-3">
+                <p className="text-sm font-semibold">Numéros MoMo affichés aux vendeurs</p>
+                <Input placeholder="MTN MoMo — ex : +229 XX XX XX XX" value={mtn} onChange={(e) => setMtn(e.target.value)} />
+                <Input placeholder="Moov Money" value={moov} onChange={(e) => setMoov(e.target.value)} />
+                <Input placeholder="Celtiis Cash (optionnel)" value={celtiis} onChange={(e) => setCeltiis(e.target.value)} />
+                <Textarea
+                  placeholder="Instructions affichées sous les numéros"
+                  value={instructions}
+                  onChange={(e) => setInstructions(e.target.value)}
+                  rows={3}
+                />
+                <Button onClick={saveSettings} disabled={updatePaySettings.isPending} className="w-full">
+                  {updatePaySettings.isPending ? 'Sauvegarde…' : 'Sauvegarder'}
+                </Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+
 
           <TabsContent value="users" className="mt-4 space-y-3">
             {profilesLoading ? (
