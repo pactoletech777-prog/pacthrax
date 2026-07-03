@@ -1,0 +1,252 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
+import { ArrowLeft, Copy, Check, Clock, ShieldCheck, XCircle, Sparkles } from 'lucide-react';
+import { toast } from 'sonner';
+import { usePaymentSettings, useMyPaymentStatus, useSubmitShopPayment } from '@/hooks/useShopPayment';
+import { useAuth } from '@/hooks/useAuth';
+
+const OPERATORS = [
+  { id: 'mtn', label: 'MTN MoMo', color: 'from-yellow-400 to-yellow-500' },
+  { id: 'moov', label: 'Moov Money', color: 'from-blue-500 to-blue-600' },
+  { id: 'celtiis', label: 'Celtiis Cash', color: 'from-red-500 to-red-600' },
+  { id: 'autre', label: 'Autre', color: 'from-gray-500 to-gray-600' },
+] as const;
+
+export default function Payment() {
+  const navigate = useNavigate();
+  const { signOut } = useAuth();
+  const { data: settings, isLoading: sLoad } = usePaymentSettings();
+  const { data: status, isLoading: stLoad } = useMyPaymentStatus();
+  const submit = useSubmitShopPayment();
+
+  const [operator, setOperator] = useState<string>('mtn');
+  const [reference, setReference] = useState('');
+  const [phone, setPhone] = useState('');
+  const [copied, setCopied] = useState<string | null>(null);
+
+  const fee = settings?.fee?.amount ?? 2000;
+  const currency = settings?.fee?.currency ?? 'FCFA';
+  const accounts = settings?.accounts ?? {};
+
+  const numberFor = (op: string) =>
+    op === 'mtn' ? accounts.mtn : op === 'moov' ? accounts.moov : op === 'celtiis' ? accounts.celtiis : '';
+
+  const copyNumber = (n?: string) => {
+    if (!n) return;
+    navigator.clipboard.writeText(n);
+    setCopied(n);
+    toast.success('Numéro copié');
+    setTimeout(() => setCopied(null), 1500);
+  };
+
+  const handleSubmit = async () => {
+    if (!reference.trim() || reference.trim().length < 4) {
+      toast.error('Colle la référence de transaction reçue par SMS');
+      return;
+    }
+    try {
+      await submit.mutateAsync({ reference: reference.trim(), phone: phone.trim(), operator, amount: fee });
+      toast.success('Paiement soumis ! On te répond sous 24h.', { duration: 4000 });
+    } catch (e: any) {
+      toast.error(e?.message ?? 'Erreur');
+    }
+  };
+
+  if (sLoad || stLoad) {
+    return (
+      <div className="min-h-screen bg-background p-6 space-y-4">
+        <Skeleton className="h-32 w-full rounded-2xl" />
+        <Skeleton className="h-64 w-full rounded-2xl" />
+      </div>
+    );
+  }
+
+  const s = status?.payment_status ?? 'pending';
+  const isPaid = s === 'paid' || s === 'offered';
+  const isSubmitted = s === 'submitted';
+  const isRejected = s === 'rejected';
+
+  return (
+    <div className="min-h-screen bg-background pb-10">
+      {/* Hero Cosmic Neon */}
+      <div className="relative overflow-hidden bg-gradient-to-br from-primary via-primary to-accent px-6 pt-8 pb-14 rounded-b-[2rem]">
+        <div className="absolute inset-0 opacity-30 bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,0.4),transparent_50%),radial-gradient(circle_at_80%_60%,rgba(255,255,255,0.25),transparent_50%)]" />
+        <div className="relative">
+          <button onClick={() => navigate('/dashboard')} className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center mb-4">
+            <ArrowLeft className="w-5 h-5 text-white" />
+          </button>
+          <div className="flex items-center gap-2 mb-2">
+            <Sparkles className="w-5 h-5 text-white" />
+            <p className="text-xs uppercase tracking-widest text-white/80 font-semibold">Activation boutique</p>
+          </div>
+          <h1 className="text-3xl font-bold text-white leading-tight">
+            {fee.toLocaleString('fr-FR')} <span className="text-xl font-medium">{currency}</span>
+          </h1>
+          <p className="text-white/90 text-sm mt-2 max-w-xs">
+            Un paiement unique pour ouvrir ta boutique et vendre sans limite.
+          </p>
+        </div>
+      </div>
+
+      <div className="px-6 -mt-8 space-y-4">
+        {/* Statut actuel */}
+        {isPaid && (
+          <Card className="border-primary/30 bg-primary/5">
+            <CardContent className="p-5 flex items-start gap-3">
+              <ShieldCheck className="w-6 h-6 text-primary flex-shrink-0 mt-0.5" />
+              <div className="flex-1">
+                <p className="font-semibold text-foreground">Boutique activée 🎉</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {s === 'offered' ? 'Accès offert par PayLink.' : 'Merci pour ton paiement. Tu peux vendre sans limite.'}
+                </p>
+                <Button className="mt-3" size="sm" onClick={() => navigate('/dashboard')}>
+                  Aller au tableau de bord
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {isSubmitted && (
+          <Card className="border-accent/30 bg-accent/5">
+            <CardContent className="p-5 flex items-start gap-3">
+              <Clock className="w-6 h-6 text-accent flex-shrink-0 mt-0.5 animate-pulse" />
+              <div className="flex-1">
+                <p className="font-semibold text-foreground">Paiement en cours de vérification</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Référence <span className="font-mono">{status?.payment_reference}</span> — envoyée le{' '}
+                  {status?.payment_submitted_at ? new Date(status.payment_submitted_at).toLocaleString('fr-FR') : ''}.
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">Réponse sous 24h. Tu recevras un mail à la validation.</p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {isRejected && (
+          <Card className="border-destructive/30 bg-destructive/5">
+            <CardContent className="p-5 flex items-start gap-3">
+              <XCircle className="w-6 h-6 text-destructive flex-shrink-0 mt-0.5" />
+              <div className="flex-1">
+                <p className="font-semibold text-foreground">Paiement refusé</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {status?.payment_admin_note || "Nous n'avons pas retrouvé la transaction. Vérifie la référence et resoumets."}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {!isPaid && (
+          <>
+            {/* Étape 1 : envoyer l'argent */}
+            <Card>
+              <CardContent className="p-5 space-y-4">
+                <div className="flex items-center gap-2">
+                  <Badge className="bg-primary text-primary-foreground">1</Badge>
+                  <p className="font-semibold text-foreground">Envoie {fee.toLocaleString('fr-FR')} {currency} au numéro ci-dessous</p>
+                </div>
+
+                <div className="grid gap-2">
+                  {(['mtn', 'moov', 'celtiis'] as const).map((op) => {
+                    const n = numberFor(op);
+                    if (!n) return null;
+                    const meta = OPERATORS.find((o) => o.id === op)!;
+                    return (
+                      <button
+                        key={op}
+                        onClick={() => copyNumber(n)}
+                        className={`w-full flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r ${meta.color} text-white shadow-sm active:scale-[.98] transition`}
+                      >
+                        <div className="flex-1 text-left">
+                          <p className="text-[11px] uppercase tracking-wider opacity-90">{meta.label}</p>
+                          <p className="text-lg font-bold font-mono">{n}</p>
+                        </div>
+                        {copied === n ? <Check className="w-5 h-5" /> : <Copy className="w-5 h-5 opacity-90" />}
+                      </button>
+                    );
+                  })}
+                  {!accounts.mtn && !accounts.moov && !accounts.celtiis && (
+                    <div className="p-4 rounded-xl bg-muted text-sm text-muted-foreground">
+                      Numéros MoMo non encore configurés. Contacte le support PayLink.
+                    </div>
+                  )}
+                </div>
+
+                {accounts.instructions && (
+                  <p className="text-xs text-muted-foreground leading-relaxed">{accounts.instructions}</p>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Étape 2 : coller référence */}
+            <Card>
+              <CardContent className="p-5 space-y-4">
+                <div className="flex items-center gap-2">
+                  <Badge className="bg-primary text-primary-foreground">2</Badge>
+                  <p className="font-semibold text-foreground">Colle la référence de transaction</p>
+                </div>
+
+                <div className="grid grid-cols-4 gap-2">
+                  {OPERATORS.map((o) => (
+                    <button
+                      key={o.id}
+                      type="button"
+                      onClick={() => setOperator(o.id)}
+                      className={`px-2 py-2 rounded-lg text-xs font-medium border transition ${
+                        operator === o.id ? 'bg-primary text-primary-foreground border-primary' : 'bg-card text-foreground border-border'
+                      }`}
+                    >
+                      {o.label.split(' ')[0]}
+                    </button>
+                  ))}
+                </div>
+
+                <Input
+                  placeholder="Ex : ABC123456789"
+                  value={reference}
+                  onChange={(e) => setReference(e.target.value)}
+                  className="h-12 text-base font-mono"
+                  maxLength={64}
+                />
+
+                <Input
+                  placeholder="Ton numéro payeur (optionnel)"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="h-12 text-base"
+                  inputMode="tel"
+                  maxLength={20}
+                />
+
+                <Button
+                  onClick={handleSubmit}
+                  disabled={submit.isPending}
+                  className="w-full h-13 rounded-xl text-base"
+                >
+                  {submit.isPending ? 'Envoi…' : 'Envoyer pour vérification'}
+                </Button>
+
+                <p className="text-[11px] text-muted-foreground text-center">
+                  Validation sous 24h ouvrées. Aucun débit automatique.
+                </p>
+              </CardContent>
+            </Card>
+          </>
+        )}
+
+        <button
+          onClick={() => signOut().then(() => navigate('/login'))}
+          className="w-full text-center text-xs text-muted-foreground underline pt-2"
+        >
+          Se déconnecter
+        </button>
+      </div>
+    </div>
+  );
+}
