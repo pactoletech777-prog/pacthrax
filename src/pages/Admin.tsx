@@ -28,11 +28,54 @@ export default function Admin() {
   const deleteBanner = useDeleteBanner();
   const qc = useQueryClient();
 
+  const { data: pendingPayments } = useAdminPendingPayments();
+  const validatePayment = useValidatePayment();
+  const { data: paySettings } = usePaymentSettings();
+  const updatePaySettings = useUpdatePaymentSettings();
+
   const [bannerTitle, setBannerTitle] = useState('');
   const [bannerLink, setBannerLink] = useState('');
   const [uploading, setUploading] = useState(false);
   const [copied, setCopied] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  const [feeAmount, setFeeAmount] = useState<string>('');
+  const [mtn, setMtn] = useState('');
+  const [moov, setMoov] = useState('');
+  const [celtiis, setCeltiis] = useState('');
+  const [instructions, setInstructions] = useState('');
+  const [rejectNote, setRejectNote] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (paySettings) {
+      setFeeAmount(String(paySettings.fee.amount ?? ''));
+      setMtn(paySettings.accounts.mtn ?? '');
+      setMoov(paySettings.accounts.moov ?? '');
+      setCeltiis(paySettings.accounts.celtiis ?? '');
+      setInstructions(paySettings.accounts.instructions ?? '');
+    }
+  }, [paySettings]);
+
+  const saveSettings = async () => {
+    try {
+      await updatePaySettings.mutateAsync({
+        fee: { amount: parseInt(feeAmount || '0', 10), currency: 'FCFA', enabled: true },
+        accounts: { mtn: mtn.trim(), moov: moov.trim(), celtiis: celtiis.trim(), instructions: instructions.trim() },
+      });
+      toast.success('Paramètres sauvegardés');
+    } catch (e: any) {
+      toast.error(e?.message ?? 'Erreur');
+    }
+  };
+
+  const decide = async (userId: string, decision: 'paid' | 'rejected' | 'offered') => {
+    try {
+      await validatePayment.mutateAsync({ userId, decision, note: rejectNote[userId] });
+      toast.success(decision === 'paid' ? 'Paiement validé ✅' : decision === 'offered' ? 'Accès offert 🎁' : 'Paiement rejeté');
+    } catch (e: any) {
+      toast.error(e?.message ?? 'Erreur');
+    }
+  };
 
   const inviteLink = `${window.location.origin}/join`;
 
