@@ -9,6 +9,7 @@ import { ArrowLeft, Copy, Check, Clock, ShieldCheck, XCircle, Sparkles } from 'l
 import { toast } from 'sonner';
 import { usePaymentSettings, useMyPaymentStatus, useSubmitShopPayment } from '@/hooks/useShopPayment';
 import { useAuth } from '@/hooks/useAuth';
+import { RedeemCodeCard } from '@/components/payment/RedeemCodeCard';
 
 const OPERATORS = [
   { id: 'mtn', label: 'MTN MoMo', color: 'from-yellow-400 to-yellow-500' },
@@ -144,6 +145,15 @@ export default function Payment() {
 
         {!isPaid && (
           <>
+            {/* Déblocage instantané par code */}
+            <RedeemCodeCard onSuccess={() => navigate('/dashboard')} />
+
+            <div className="flex items-center gap-3 py-1">
+              <div className="flex-1 h-px bg-border" />
+              <span className="text-[11px] uppercase tracking-widest text-muted-foreground">ou</span>
+              <div className="flex-1 h-px bg-border" />
+            </div>
+
             {/* Étape 1 : envoyer l'argent */}
             <Card>
               <CardContent className="p-5 space-y-4">

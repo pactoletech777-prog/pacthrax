@@ -14,6 +14,66 @@ export type Database = {
   }
   public: {
     Tables: {
+      activation_codes: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          id: string
+          note: string | null
+          qr_token: string
+          status: string
+          updated_at: string
+          used_at: string | null
+          used_by: string | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          id?: string
+          note?: string | null
+          qr_token?: string
+          status?: string
+          updated_at?: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          id?: string
+          note?: string | null
+          qr_token?: string
+          status?: string
+          updated_at?: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Relationships: []
+      }
+      activation_redeem_rate: {
+        Row: {
+          count: number
+          user_id: string
+          window_start: string
+        }
+        Insert: {
+          count?: number
+          user_id: string
+          window_start: string
+        }
+        Update: {
+          count?: number
+          user_id?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       ads: {
         Row: {
           created_at: string
@@ -591,6 +651,28 @@ export type Database = {
     }
     Functions: {
       claim_referral_reward: { Args: { _kind: string }; Returns: Json }
+      generate_activation_codes: {
+        Args: { _count: number; _days?: number; _note?: string }
+        Returns: {
+          code: string
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          id: string
+          note: string | null
+          qr_token: string
+          status: string
+          updated_at: string
+          used_at: string | null
+          used_by: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "activation_codes"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       generate_referral_code: { Args: never; Returns: string }
       get_driver_id_by_token: { Args: { _token: string }; Returns: string }
       has_role: {
@@ -600,6 +682,8 @@ export type Database = {
         }
         Returns: boolean
       }
+      redeem_activation_code: { Args: { _code: string }; Returns: Json }
+      revoke_activation_code: { Args: { _id: string }; Returns: undefined }
       submit_shop_payment: {
         Args: {
           _amount: number

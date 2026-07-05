@@ -12,7 +12,8 @@ import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, Users, ShoppingBag, Crown, TrendingUp, Image, Link2, Trash2, Plus, Copy, Check, Megaphone, Wallet, CheckCircle2, XCircle, Gift, Settings2 } from 'lucide-react';
+import { ArrowLeft, Users, ShoppingBag, Crown, TrendingUp, Image, Link2, Trash2, Plus, Copy, Check, Megaphone, Wallet, CheckCircle2, XCircle, Gift, Settings2, KeyRound } from 'lucide-react';
+import { ActivationCodesTab } from '@/components/admin/ActivationCodesTab';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 import { formatPrice } from '@/lib/image-utils';
@@ -249,10 +250,15 @@ export default function Admin() {
               )}
             </TabsTrigger>
             <TabsTrigger value="users" className="flex-1">Utilisateurs</TabsTrigger>
+            <TabsTrigger value="codes" className="flex-1 gap-1"><KeyRound className="w-3.5 h-3.5" />Codes</TabsTrigger>
             <TabsTrigger value="orders" className="flex-1">Commandes</TabsTrigger>
             <TabsTrigger value="banners" className="flex-1">Bannières</TabsTrigger>
             <TabsTrigger value="settings" className="flex-1 gap-1"><Settings2 className="w-3.5 h-3.5" />Config</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="codes" className="mt-4">
+            <ActivationCodesTab />
+          </TabsContent>
 
           <TabsContent value="payments" className="mt-4 space-y-3">
             {!pendingPayments?.length ? (
