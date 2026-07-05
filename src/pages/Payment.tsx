@@ -9,6 +9,7 @@ import { ArrowLeft, Copy, Check, Clock, ShieldCheck, XCircle, Sparkles } from 'l
 import { toast } from 'sonner';
 import { usePaymentSettings, useMyPaymentStatus, useSubmitShopPayment } from '@/hooks/useShopPayment';
 import { useAuth } from '@/hooks/useAuth';
+import { RedeemCodeCard } from '@/components/payment/RedeemCodeCard';
 
 const OPERATORS = [
   { id: 'mtn', label: 'MTN MoMo', color: 'from-yellow-400 to-yellow-500' },
