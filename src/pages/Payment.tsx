@@ -146,7 +146,7 @@ export default function Payment() {
         {!isPaid && (
           <>
             {/* Déblocage instantané par code */}
-            <RedeemCodeCard onSuccess={() => navigate('/dashboard')} />
+            <RedeemCodeCard onSuccess={() => navigate('/paiement/succes')} />
 
             <div className="flex items-center gap-3 py-1">
               <div className="flex-1 h-px bg-border" />
