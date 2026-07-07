@@ -26,6 +26,7 @@ import DriverDashboard from "./pages/DriverDashboard";
 import Cart from "./pages/Cart";
 import Referral from "./pages/Referral";
 import Payment from "./pages/Payment";
+import PaymentSuccess from "./pages/PaymentSuccess";
 import NotFound from "./pages/NotFound";
 import { PaymentGuard } from "./components/PaymentGuard";
 import { useEffect } from "react";
@@ -64,6 +65,7 @@ const AppRoutes = () => {
     <Route path="/shop/:slug" element={<Shop />} />
     <Route path="/setup" element={<Setup />} />
     <Route path="/paiement" element={<ProtectedRoute><Payment /></ProtectedRoute>} />
+    <Route path="/paiement/succes" element={<ProtectedRoute><PaymentSuccess /></ProtectedRoute>} />
     <Route path="/dashboard" element={<ProtectedRoute><PaymentGuard><Dashboard /></PaymentGuard></ProtectedRoute>} />
     <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
     <Route path="/products" element={<ProtectedRoute><PaymentGuard><ProductList /></PaymentGuard></ProtectedRoute>} />
