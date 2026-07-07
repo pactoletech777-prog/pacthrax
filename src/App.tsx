@@ -26,6 +26,7 @@ import DriverDashboard from "./pages/DriverDashboard";
 import Cart from "./pages/Cart";
 import Referral from "./pages/Referral";
 import Payment from "./pages/Payment";
+import PaymentSuccess from "./pages/PaymentSuccess";
 import NotFound from "./pages/NotFound";
 import { PaymentGuard } from "./components/PaymentGuard";
 import { useEffect } from "react";
