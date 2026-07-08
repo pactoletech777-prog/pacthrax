@@ -169,6 +169,14 @@ export default function Profile() {
       facebook_marketplace_url: marketplaceUrl.trim() || null,
       messenger_url: messengerUrl.trim() || null,
       telegram_url: telegramUrl.trim() || null,
+      share_enabled_whatsapp: shareEnabled.whatsapp,
+      share_enabled_telegram: shareEnabled.telegram,
+      share_enabled_messenger: shareEnabled.messenger,
+      share_enabled_instagram: shareEnabled.instagram,
+      share_enabled_tiktok: shareEnabled.tiktok,
+      share_enabled_facebook: shareEnabled.facebook,
+      share_enabled_facebook_marketplace: shareEnabled.facebook_marketplace,
+      share_message_template: shareTemplate.trim() || null,
     };
 
     if (isLocalOnly) {
