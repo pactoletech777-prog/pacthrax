@@ -34,9 +34,9 @@ function buildMessage(
   const productsBlock = formatProducts(products);
   if (template && template.trim()) {
     return template
-      .replaceAll('{business}', businessName)
-      .replaceAll('{link}', publicUrl)
-      .replaceAll('{products}', productsBlock);
+      .split('{business}').join(businessName)
+      .split('{link}').join(publicUrl)
+      .split('{products}').join(productsBlock);
   }
   const lines: string[] = [];
   lines.push(`🛍️ ${businessName} — Ma boutique PayLink`);
