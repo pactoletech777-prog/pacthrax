@@ -22,7 +22,8 @@ import { OfflineQueueBanner } from '@/components/OfflineQueueBanner';
 import { useBackendAvailable } from '@/hooks/useBackendAvailable';
 import { useLocalAccount, useLocalProfile, useLocalProducts } from '@/hooks/useLocalAccount';
 import { toast } from 'sonner';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { MultiShareCard } from '@/components/share/MultiShareCard';
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -62,16 +63,13 @@ export default function Dashboard() {
   const totalOrders = orders?.length ?? 0;
   const totalRevenue = orders?.reduce((sum, o: any) => sum + (o.products?.price ?? 0), 0) ?? 0;
 
+  const shareRef = useRef<HTMLDivElement | null>(null);
   const shareLink = () => {
-    const slug = displayProfile?.slug;
-    if (!slug) return;
-    const url = `${window.location.origin}/shop/${slug}`;
-    if (navigator.share) {
-      navigator.share({ title: displayProfile?.business_name ?? 'Ma boutique', url });
-    } else {
-      navigator.clipboard.writeText(url);
-      toast.success('Lien copié !');
+    if (!displayProfile?.slug) {
+      toast.error("Configure d'abord ton lien PayLink");
+      return;
     }
+    shareRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   if (profileLoading) {
@@ -180,6 +178,26 @@ export default function Dashboard() {
             Statistiques
           </Button>
         </div>
+
+        {profile?.slug && (
+          <div ref={shareRef} className="scroll-mt-4">
+            <MultiShareCard
+              userId={profile.user_id}
+              businessName={profile.business_name || 'Ma boutique'}
+              publicUrl={`${window.location.origin}/shop/${profile.slug}`}
+              social={{
+                whatsapp_number: profile.whatsapp_number,
+                tiktok_url: profile.tiktok_url,
+                instagram_url: profile.instagram_url,
+                facebook_url: profile.facebook_url,
+                facebook_marketplace_url: profile.facebook_marketplace_url,
+                messenger_url: profile.messenger_url,
+                telegram_url: profile.telegram_url,
+              }}
+            />
+          </div>
+        )}
+
 
         {profile && (
           <div className={`rounded-2xl p-4 border flex items-center gap-3 ${isLive ? 'border-red-500/50 bg-red-500/10' : 'border-border bg-card'}`}>

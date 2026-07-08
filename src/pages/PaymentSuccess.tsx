@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useProfile } from '@/hooks/useProfile';
+import { MultiShareCard } from '@/components/share/MultiShareCard';
 
 export default function PaymentSuccess() {
   const navigate = useNavigate();
@@ -183,6 +184,25 @@ export default function PaymentSuccess() {
             </CardContent>
           </Card>
         )}
+
+        {profile && publicUrl && (
+          <MultiShareCard
+            userId={profile.user_id}
+            businessName={profile.business_name || 'Ma boutique'}
+            publicUrl={publicUrl}
+            social={{
+              whatsapp_number: profile.whatsapp_number,
+              tiktok_url: profile.tiktok_url,
+              instagram_url: profile.instagram_url,
+              facebook_url: profile.facebook_url,
+              facebook_marketplace_url: profile.facebook_marketplace_url,
+              messenger_url: profile.messenger_url,
+              telegram_url: profile.telegram_url,
+            }}
+          />
+        )}
+
+
 
         <Button
           variant="ghost"
