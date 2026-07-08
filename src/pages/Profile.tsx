@@ -83,6 +83,14 @@ export default function Profile() {
         facebook_marketplace_url?: string | null;
         messenger_url?: string | null;
         telegram_url?: string | null;
+        share_enabled_whatsapp?: boolean | null;
+        share_enabled_telegram?: boolean | null;
+        share_enabled_messenger?: boolean | null;
+        share_enabled_instagram?: boolean | null;
+        share_enabled_tiktok?: boolean | null;
+        share_enabled_facebook?: boolean | null;
+        share_enabled_facebook_marketplace?: boolean | null;
+        share_message_template?: string | null;
       };
       setTiktokUrl(s.tiktok_url ?? '');
       setTiktokUsername(s.tiktok_username ?? '');
@@ -93,6 +101,16 @@ export default function Profile() {
       setMarketplaceUrl(s.facebook_marketplace_url ?? '');
       setMessengerUrl(s.messenger_url ?? '');
       setTelegramUrl(s.telegram_url ?? '');
+      setShareEnabled({
+        whatsapp: s.share_enabled_whatsapp ?? true,
+        telegram: s.share_enabled_telegram ?? true,
+        messenger: s.share_enabled_messenger ?? true,
+        instagram: s.share_enabled_instagram ?? true,
+        tiktok: s.share_enabled_tiktok ?? true,
+        facebook: s.share_enabled_facebook ?? true,
+        facebook_marketplace: s.share_enabled_facebook_marketplace ?? true,
+      });
+      setShareTemplate(s.share_message_template ?? '');
     }
   }, [profile, localProfile]);
 
