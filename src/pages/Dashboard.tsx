@@ -179,6 +179,26 @@ export default function Dashboard() {
           </Button>
         </div>
 
+        {profile?.slug && (
+          <div ref={shareRef} className="scroll-mt-4">
+            <MultiShareCard
+              userId={profile.user_id}
+              businessName={profile.business_name || 'Ma boutique'}
+              publicUrl={`${window.location.origin}/shop/${profile.slug}`}
+              social={{
+                whatsapp_number: profile.whatsapp_number,
+                tiktok_url: profile.tiktok_url,
+                instagram_url: profile.instagram_url,
+                facebook_url: profile.facebook_url,
+                facebook_marketplace_url: profile.facebook_marketplace_url,
+                messenger_url: profile.messenger_url,
+                telegram_url: profile.telegram_url,
+              }}
+            />
+          </div>
+        )}
+
+
         {profile && (
           <div className={`rounded-2xl p-4 border flex items-center gap-3 ${isLive ? 'border-red-500/50 bg-red-500/10' : 'border-border bg-card'}`}>
             <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${isLive ? 'bg-red-500 text-white animate-pulse' : 'bg-muted text-muted-foreground'}`}>
