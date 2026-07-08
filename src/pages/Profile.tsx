@@ -413,6 +413,52 @@ export default function Profile() {
           </div>
         </div>
 
+        {/* Partage sur les réseaux */}
+        <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
+          <div>
+            <h2 className="text-base font-semibold text-foreground">Partage en un clic</h2>
+            <p className="text-xs text-muted-foreground">
+              Choisis les réseaux à ouvrir avec le bouton « Tout partager » et personnalise le message.
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            {([
+              ['whatsapp', 'WhatsApp'],
+              ['telegram', 'Telegram'],
+              ['messenger', 'Messenger'],
+              ['instagram', 'Instagram'],
+              ['tiktok', 'TikTok'],
+              ['facebook', 'Facebook'],
+              ['facebook_marketplace', 'Facebook Marketplace'],
+            ] as const).map(([key, label]) => (
+              <div key={key} className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/30 px-3 py-2">
+                <span className="text-sm font-medium">{label}</span>
+                <Switch
+                  checked={shareEnabled[key]}
+                  onCheckedChange={(v) => setShareEnabled((s) => ({ ...s, [key]: v }))}
+                />
+              </div>
+            ))}
+          </div>
+
+          <div className="space-y-2 pt-2">
+            <label className="text-sm font-medium">Message par défaut</label>
+            <Textarea
+              value={shareTemplate}
+              onChange={(e) => setShareTemplate(e.target.value)}
+              className="rounded-xl font-mono text-xs"
+              rows={6}
+              maxLength={600}
+              placeholder={'🛍️ {business} — Ma boutique PayLink\n\n✨ Produits phares :\n{products}\n\n👉 Commande ici : {link}'}
+            />
+            <p className="text-[11px] text-muted-foreground">
+              Variables : <code>{'{business}'}</code>, <code>{'{link}'}</code>, <code>{'{products}'}</code>. Laisse vide pour utiliser le message par défaut.
+            </p>
+          </div>
+        </div>
+
+
         <Button onClick={handleSave} disabled={updateProfile.isPending || (!backendAvailable && !isLocalOnly)} className="w-full h-14 rounded-xl text-lg gap-2" size="lg">
           <Save className="w-5 h-5" />
           {updateProfile.isPending ? 'Sauvegarde...' : (isLocalOnly ? 'Enregistrer localement' : 'Sauvegarder')}
