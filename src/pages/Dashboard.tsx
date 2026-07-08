@@ -22,7 +22,8 @@ import { OfflineQueueBanner } from '@/components/OfflineQueueBanner';
 import { useBackendAvailable } from '@/hooks/useBackendAvailable';
 import { useLocalAccount, useLocalProfile, useLocalProducts } from '@/hooks/useLocalAccount';
 import { toast } from 'sonner';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { MultiShareCard } from '@/components/share/MultiShareCard';
 
 export default function Dashboard() {
   const navigate = useNavigate();
