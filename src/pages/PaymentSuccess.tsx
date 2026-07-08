@@ -185,6 +185,25 @@ export default function PaymentSuccess() {
           </Card>
         )}
 
+        {profile && publicUrl && (
+          <MultiShareCard
+            userId={profile.user_id}
+            businessName={profile.business_name || 'Ma boutique'}
+            publicUrl={publicUrl}
+            social={{
+              whatsapp_number: profile.whatsapp_number,
+              tiktok_url: profile.tiktok_url,
+              instagram_url: profile.instagram_url,
+              facebook_url: profile.facebook_url,
+              facebook_marketplace_url: profile.facebook_marketplace_url,
+              messenger_url: profile.messenger_url,
+              telegram_url: profile.telegram_url,
+            }}
+          />
+        )}
+
+
+
         <Button
           variant="ghost"
           className="w-full h-12 rounded-xl gap-2"
