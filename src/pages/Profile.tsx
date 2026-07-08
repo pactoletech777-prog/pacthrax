@@ -52,6 +52,16 @@ export default function Profile() {
   const [marketplaceUrl, setMarketplaceUrl] = useState('');
   const [messengerUrl, setMessengerUrl] = useState('');
   const [telegramUrl, setTelegramUrl] = useState('');
+  const [shareEnabled, setShareEnabled] = useState({
+    whatsapp: true,
+    telegram: true,
+    messenger: true,
+    instagram: true,
+    tiktok: true,
+    facebook: true,
+    facebook_marketplace: true,
+  });
+  const [shareTemplate, setShareTemplate] = useState('');
 
   useEffect(() => {
     const source = profile ?? localProfile;
