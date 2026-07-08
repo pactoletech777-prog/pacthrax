@@ -63,16 +63,13 @@ export default function Dashboard() {
   const totalOrders = orders?.length ?? 0;
   const totalRevenue = orders?.reduce((sum, o: any) => sum + (o.products?.price ?? 0), 0) ?? 0;
 
+  const shareRef = useRef<HTMLDivElement | null>(null);
   const shareLink = () => {
-    const slug = displayProfile?.slug;
-    if (!slug) return;
-    const url = `${window.location.origin}/shop/${slug}`;
-    if (navigator.share) {
-      navigator.share({ title: displayProfile?.business_name ?? 'Ma boutique', url });
-    } else {
-      navigator.clipboard.writeText(url);
-      toast.success('Lien copié !');
+    if (!displayProfile?.slug) {
+      toast.error("Configure d'abord ton lien PayLink");
+      return;
     }
+    shareRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   if (profileLoading) {
