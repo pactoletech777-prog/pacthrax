@@ -381,6 +381,14 @@ export type Database = {
           premium_until: string | null
           referral_code: string | null
           referral_points: number
+          share_enabled_facebook: boolean
+          share_enabled_facebook_marketplace: boolean
+          share_enabled_instagram: boolean
+          share_enabled_messenger: boolean
+          share_enabled_telegram: boolean
+          share_enabled_tiktok: boolean
+          share_enabled_whatsapp: boolean
+          share_message_template: string | null
           slug: string | null
           telegram_url: string | null
           tiktok_is_live: boolean
@@ -417,6 +425,14 @@ export type Database = {
           premium_until?: string | null
           referral_code?: string | null
           referral_points?: number
+          share_enabled_facebook?: boolean
+          share_enabled_facebook_marketplace?: boolean
+          share_enabled_instagram?: boolean
+          share_enabled_messenger?: boolean
+          share_enabled_telegram?: boolean
+          share_enabled_tiktok?: boolean
+          share_enabled_whatsapp?: boolean
+          share_message_template?: string | null
           slug?: string | null
           telegram_url?: string | null
           tiktok_is_live?: boolean
@@ -453,6 +469,14 @@ export type Database = {
           premium_until?: string | null
           referral_code?: string | null
           referral_points?: number
+          share_enabled_facebook?: boolean
+          share_enabled_facebook_marketplace?: boolean
+          share_enabled_instagram?: boolean
+          share_enabled_messenger?: boolean
+          share_enabled_telegram?: boolean
+          share_enabled_tiktok?: boolean
+          share_enabled_whatsapp?: boolean
+          share_message_template?: string | null
           slug?: string | null
           telegram_url?: string | null
           tiktok_is_live?: boolean

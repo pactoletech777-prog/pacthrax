@@ -52,6 +52,16 @@ export default function Profile() {
   const [marketplaceUrl, setMarketplaceUrl] = useState('');
   const [messengerUrl, setMessengerUrl] = useState('');
   const [telegramUrl, setTelegramUrl] = useState('');
+  const [shareEnabled, setShareEnabled] = useState({
+    whatsapp: true,
+    telegram: true,
+    messenger: true,
+    instagram: true,
+    tiktok: true,
+    facebook: true,
+    facebook_marketplace: true,
+  });
+  const [shareTemplate, setShareTemplate] = useState('');
 
   useEffect(() => {
     const source = profile ?? localProfile;
@@ -73,6 +83,14 @@ export default function Profile() {
         facebook_marketplace_url?: string | null;
         messenger_url?: string | null;
         telegram_url?: string | null;
+        share_enabled_whatsapp?: boolean | null;
+        share_enabled_telegram?: boolean | null;
+        share_enabled_messenger?: boolean | null;
+        share_enabled_instagram?: boolean | null;
+        share_enabled_tiktok?: boolean | null;
+        share_enabled_facebook?: boolean | null;
+        share_enabled_facebook_marketplace?: boolean | null;
+        share_message_template?: string | null;
       };
       setTiktokUrl(s.tiktok_url ?? '');
       setTiktokUsername(s.tiktok_username ?? '');
@@ -83,6 +101,16 @@ export default function Profile() {
       setMarketplaceUrl(s.facebook_marketplace_url ?? '');
       setMessengerUrl(s.messenger_url ?? '');
       setTelegramUrl(s.telegram_url ?? '');
+      setShareEnabled({
+        whatsapp: s.share_enabled_whatsapp ?? true,
+        telegram: s.share_enabled_telegram ?? true,
+        messenger: s.share_enabled_messenger ?? true,
+        instagram: s.share_enabled_instagram ?? true,
+        tiktok: s.share_enabled_tiktok ?? true,
+        facebook: s.share_enabled_facebook ?? true,
+        facebook_marketplace: s.share_enabled_facebook_marketplace ?? true,
+      });
+      setShareTemplate(s.share_message_template ?? '');
     }
   }, [profile, localProfile]);
 
@@ -141,6 +169,14 @@ export default function Profile() {
       facebook_marketplace_url: marketplaceUrl.trim() || null,
       messenger_url: messengerUrl.trim() || null,
       telegram_url: telegramUrl.trim() || null,
+      share_enabled_whatsapp: shareEnabled.whatsapp,
+      share_enabled_telegram: shareEnabled.telegram,
+      share_enabled_messenger: shareEnabled.messenger,
+      share_enabled_instagram: shareEnabled.instagram,
+      share_enabled_tiktok: shareEnabled.tiktok,
+      share_enabled_facebook: shareEnabled.facebook,
+      share_enabled_facebook_marketplace: shareEnabled.facebook_marketplace,
+      share_message_template: shareTemplate.trim() || null,
     };
 
     if (isLocalOnly) {
@@ -151,7 +187,7 @@ export default function Profile() {
       });
       return;
     }
-    updateProfile.mutate(payload, {
+    updateProfile.mutate(payload as any, {
       onSuccess: () => toast.success('Profil mis à jour !'),
       onError: () => {
         // Filet de secours : on garde la modif en local + queue
@@ -376,6 +412,52 @@ export default function Profile() {
             />
           </div>
         </div>
+
+        {/* Partage sur les réseaux */}
+        <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
+          <div>
+            <h2 className="text-base font-semibold text-foreground">Partage en un clic</h2>
+            <p className="text-xs text-muted-foreground">
+              Choisis les réseaux à ouvrir avec le bouton « Tout partager » et personnalise le message.
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            {([
+              ['whatsapp', 'WhatsApp'],
+              ['telegram', 'Telegram'],
+              ['messenger', 'Messenger'],
+              ['instagram', 'Instagram'],
+              ['tiktok', 'TikTok'],
+              ['facebook', 'Facebook'],
+              ['facebook_marketplace', 'Facebook Marketplace'],
+            ] as const).map(([key, label]) => (
+              <div key={key} className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/30 px-3 py-2">
+                <span className="text-sm font-medium">{label}</span>
+                <Switch
+                  checked={shareEnabled[key]}
+                  onCheckedChange={(v) => setShareEnabled((s) => ({ ...s, [key]: v }))}
+                />
+              </div>
+            ))}
+          </div>
+
+          <div className="space-y-2 pt-2">
+            <label className="text-sm font-medium">Message par défaut</label>
+            <Textarea
+              value={shareTemplate}
+              onChange={(e) => setShareTemplate(e.target.value)}
+              className="rounded-xl font-mono text-xs"
+              rows={6}
+              maxLength={600}
+              placeholder={'🛍️ {business} — Ma boutique PayLink\n\n✨ Produits phares :\n{products}\n\n👉 Commande ici : {link}'}
+            />
+            <p className="text-[11px] text-muted-foreground">
+              Variables : <code>{'{business}'}</code>, <code>{'{link}'}</code>, <code>{'{products}'}</code>. Laisse vide pour utiliser le message par défaut.
+            </p>
+          </div>
+        </div>
+
 
         <Button onClick={handleSave} disabled={updateProfile.isPending || (!backendAvailable && !isLocalOnly)} className="w-full h-14 rounded-xl text-lg gap-2" size="lg">
           <Save className="w-5 h-5" />

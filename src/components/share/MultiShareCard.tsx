@@ -3,7 +3,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Copy, Send, Sparkles, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { getSellerSocialLinks, type SellerSocialProfile, type SocialLink } from '@/lib/social-links';
+import { getSellerSocialLinks, type SellerSocialProfile, type SocialLink, type SocialPlatform } from '@/lib/social-links';
 import { useSellerProducts } from '@/hooks/useProducts';
 import { formatPrice } from '@/lib/image-utils';
 
@@ -12,19 +12,38 @@ interface Props {
   businessName: string;
   publicUrl: string;
   social: SellerSocialProfile;
+  /** Optional per-platform enable map. Missing/undefined = enabled by default. */
+  enabled?: Partial<Record<SocialPlatform, boolean>>;
+  /** Optional custom template. Supports {business}, {link}, {products}. */
+  messageTemplate?: string | null;
+}
+
+function formatProducts(products: any[]): string {
+  const top = (products ?? []).slice(0, 3);
+  if (top.length === 0) return '';
+  return top.map((p) => `• ${p.name} — ${formatPrice(p.price)}`).join('\n');
 }
 
 /** Compose a WhatsApp-friendly promo message with top products. */
-function buildMessage(businessName: string, publicUrl: string, products: any[]): string {
-  const top = (products ?? []).slice(0, 3);
+function buildMessage(
+  businessName: string,
+  publicUrl: string,
+  products: any[],
+  template?: string | null,
+): string {
+  const productsBlock = formatProducts(products);
+  if (template && template.trim()) {
+    return template
+      .split('{business}').join(businessName)
+      .split('{link}').join(publicUrl)
+      .split('{products}').join(productsBlock);
+  }
   const lines: string[] = [];
   lines.push(`🛍️ ${businessName} — Ma boutique PayLink`);
   lines.push('');
-  if (top.length > 0) {
+  if (productsBlock) {
     lines.push('✨ Produits phares :');
-    for (const p of top) {
-      lines.push(`• ${p.name} — ${formatPrice(p.price)}`);
-    }
+    lines.push(productsBlock);
     lines.push('');
   }
   lines.push('👉 Commande en ligne ici :');
@@ -32,18 +51,19 @@ function buildMessage(businessName: string, publicUrl: string, products: any[]):
   return lines.join('\n');
 }
 
-export function MultiShareCard({ userId, businessName, publicUrl, social }: Props) {
+export function MultiShareCard({ userId, businessName, publicUrl, social, enabled, messageTemplate }: Props) {
   const { data: products } = useSellerProducts(userId);
 
   const message = useMemo(
-    () => buildMessage(businessName, publicUrl, products ?? []),
-    [businessName, publicUrl, products],
+    () => buildMessage(businessName, publicUrl, products ?? [], messageTemplate),
+    [businessName, publicUrl, products, messageTemplate],
   );
 
-  const links: SocialLink[] = useMemo(
-    () => getSellerSocialLinks(social, { message }),
-    [social, message],
-  );
+  const links: SocialLink[] = useMemo(() => {
+    const all = getSellerSocialLinks(social, { message });
+    if (!enabled) return all;
+    return all.filter((l) => enabled[l.platform] !== false);
+  }, [social, message, enabled]);
 
   const copyMessage = async () => {
     try {
