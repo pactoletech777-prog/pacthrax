@@ -187,7 +187,7 @@ export default function Profile() {
       });
       return;
     }
-    updateProfile.mutate(payload, {
+    updateProfile.mutate(payload as any, {
       onSuccess: () => toast.success('Profil mis à jour !'),
       onError: () => {
         // Filet de secours : on garde la modif en local + queue
