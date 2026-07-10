@@ -12,7 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { formatPrice } from '@/lib/image-utils';
 import {
   Plus, Eye, Share2, ShoppingBag, Package, TrendingUp,
-  LogOut, User, ChevronRight, ClipboardList, BarChart3, Settings, Bell, Truck, Gift, Sparkles, Radio
+  LogOut, User, ChevronRight, ClipboardList, BarChart3, Settings, Bell, Truck, Gift, Sparkles, Radio, QrCode
 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { useUpdateProfile } from '@/hooks/useProfile';
@@ -24,6 +24,7 @@ import { useLocalAccount, useLocalProfile, useLocalProducts } from '@/hooks/useL
 import { toast } from 'sonner';
 import { useEffect, useRef } from 'react';
 import { MultiShareCard } from '@/components/share/MultiShareCard';
+import { PayLinkQrDialog } from '@/components/share/PayLinkQrDialog';
 
 export default function Dashboard() {
   const navigate = useNavigate();
