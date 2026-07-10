@@ -15,7 +15,7 @@ interface PayLinkQrDialogProps {
   publicUrl: string;
   businessName?: string;
   trigger?: React.ReactNode;
-  variant?: 'default' | 'outline' | 'ghost' | 'accent';
+  variant?: 'default' | 'outline' | 'ghost';
   className?: string;
 }
 
