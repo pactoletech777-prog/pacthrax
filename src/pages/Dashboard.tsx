@@ -167,6 +167,14 @@ export default function Dashboard() {
             <Share2 className="w-6 h-6" />
             <span className="text-xs">Partager</span>
           </Button>
+          {displayProfile?.slug && (
+            <PayLinkQrDialog
+              publicUrl={`${window.location.origin}/shop/${displayProfile.slug}`}
+              businessName={displayProfile?.business_name}
+              className="h-14 rounded-xl gap-2 col-span-2"
+              variant="outline"
+            />
+          )}
         </div>
 
         <div className="grid grid-cols-2 gap-3">
