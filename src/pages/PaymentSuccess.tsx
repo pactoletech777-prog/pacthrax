@@ -18,6 +18,7 @@ import {
 import { toast } from 'sonner';
 import { useProfile } from '@/hooks/useProfile';
 import { MultiShareCard } from '@/components/share/MultiShareCard';
+import { PayLinkQrDialog } from '@/components/share/PayLinkQrDialog';
 
 export default function PaymentSuccess() {
   const navigate = useNavigate();
@@ -151,19 +152,24 @@ export default function PaymentSuccess() {
                 {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4 text-muted-foreground" />}
               </button>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-3 gap-2">
                 <Button
                   variant="outline"
-                  className="h-12 rounded-xl gap-2"
+                  className="h-12 rounded-xl gap-2 px-2"
                   onClick={share}
                 >
                   <Share2 className="w-4 h-4" /> Partager
                 </Button>
+                <PayLinkQrDialog
+                  publicUrl={publicUrl}
+                  businessName={profile?.business_name}
+                  className="h-12 rounded-xl gap-2 px-2 w-full"
+                />
                 <Button
-                  className="h-12 rounded-xl gap-2"
+                  className="h-12 rounded-xl gap-2 px-2"
                   onClick={() => window.open(publicUrl, '_blank')}
                 >
-                  <ExternalLink className="w-4 h-4" /> Voir ma boutique
+                  <ExternalLink className="w-4 h-4" /> Voir
                 </Button>
               </div>
             </CardContent>
