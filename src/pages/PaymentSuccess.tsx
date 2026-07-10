@@ -18,6 +18,7 @@ import {
 import { toast } from 'sonner';
 import { useProfile } from '@/hooks/useProfile';
 import { MultiShareCard } from '@/components/share/MultiShareCard';
+import { PayLinkQrDialog } from '@/components/share/PayLinkQrDialog';
 
 export default function PaymentSuccess() {
   const navigate = useNavigate();
