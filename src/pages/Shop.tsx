@@ -126,9 +126,39 @@ export default function Shop() {
     );
   }
 
+  const shopDescription =
+    profile.description?.slice(0, 155) ||
+    `Découvre les produits de ${profile.business_name} sur PayLink et commande directement via WhatsApp en un clic.`;
+
   return (
     <div className="min-h-screen bg-background pb-8">
+      <Seo
+        title={`${profile.business_name} — Boutique PayLink`}
+        description={shopDescription}
+        path={`/shop/${profile.slug}`}
+        image={profile.logo_url || undefined}
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Store',
+          name: profile.business_name,
+          url: `${SITE_URL}/shop/${profile.slug}`,
+          description: shopDescription,
+          ...(profile.logo_url ? { logo: profile.logo_url, image: profile.logo_url } : {}),
+          ...(profile.whatsapp_number ? { telephone: profile.whatsapp_number } : {}),
+          hasOfferCatalog: {
+            '@type': 'OfferCatalog',
+            name: `Produits de ${profile.business_name}`,
+            itemListElement: (products ?? []).slice(0, 50).map((p) => ({
+              '@type': 'Offer',
+              itemOffered: { '@type': 'Product', name: p.name },
+              price: p.price,
+              priceCurrency: 'XOF',
+            })),
+          },
+        }}
+      />
       {/* Header */}
+
       <div className="bg-primary px-6 pt-8 pb-10 rounded-b-3xl text-center">
         {profile.logo_url ? (
           <img src={profile.logo_url} alt={profile.business_name} className="w-20 h-20 rounded-full object-cover mx-auto border-4 border-primary-foreground/30 mb-3 shadow-lg" loading="lazy" />
