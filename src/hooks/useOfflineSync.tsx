@@ -10,6 +10,8 @@ import {
   findSignup,
   findProfile,
   listProducts,
+  getPendingSignupPassword,
+  setPendingSignupPassword,
 } from '@/lib/offline-queue';
 import { getLocalAccount, clearLocalAccount } from '@/lib/local-account';
 import {
@@ -171,6 +173,7 @@ export function useOfflineSync() {
               markBackendAvailable();
               removeItem(signup.id);
               persistentNotified.delete(signup.id);
+              setPendingSignupPassword(null);
               summary.signupSynced = true;
             }
           } catch (err) {
