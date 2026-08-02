@@ -25,16 +25,42 @@ export default function Index() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      <Seo
+        title="PayLink — Créez votre boutique et vendez via WhatsApp"
+        description="PayLink permet aux vendeurs d'Afrique de l'Ouest de créer une boutique en ligne en 2 minutes, de partager un lien unique et de recevoir leurs commandes directement sur WhatsApp."
+        path="/"
+        jsonLd={[
+          {
+            '@context': 'https://schema.org',
+            '@type': 'WebSite',
+            name: 'PayLink',
+            url: SITE_URL,
+            description:
+              "Créez votre boutique en ligne en 2 minutes et vendez via WhatsApp avec un lien PayLink unique.",
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'Organization',
+            name: 'PayLink',
+            url: SITE_URL,
+            description:
+              "Plateforme mobile-first de boutiques en ligne et de commandes WhatsApp pour les vendeurs d'Afrique de l'Ouest.",
+          },
+        ]}
+      />
       {/* Hero */}
       <div className="bg-primary px-6 pt-12 pb-16 rounded-b-[2.5rem] text-center">
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary-foreground/20 mb-6">
           <ShoppingBag className="w-8 h-8 text-primary-foreground" />
         </div>
-        <h1 className="text-3xl font-bold text-primary-foreground mb-3">PayLink</h1>
+        <h1 className="text-3xl font-bold text-primary-foreground mb-3">PayLink — Vendez sur WhatsApp</h1>
         <p className="text-primary-foreground/80 text-lg max-w-xs mx-auto leading-relaxed">
           Crée ta boutique en ligne et vends via WhatsApp en 2 minutes
         </p>
       </div>
+
 
       {/* Features */}
       <div className="px-6 -mt-6 space-y-3 flex-1">
