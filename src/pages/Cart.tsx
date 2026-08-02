@@ -7,6 +7,8 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { getSellerSocialLinks, openSocialOrder, type SellerSocialProfile } from '@/lib/social-links';
 import { toast } from 'sonner';
+import { Seo } from '@/components/Seo';
+
 
 interface SellerInfo extends SellerSocialProfile {
   user_id: string;
@@ -55,10 +57,16 @@ export default function Cart() {
 
   return (
     <div className="min-h-screen bg-background pb-10">
+      <Seo
+        title="Mon panier — PayLink"
+        description="Retrouve les produits ajoutés à ton panier PayLink et envoie ta commande directement au vendeur sur WhatsApp en un clic."
+        path="/cart"
+      />
       <div className="bg-primary px-4 pt-6 pb-8 rounded-b-3xl flex items-center gap-3">
-        <button onClick={() => navigate(-1)} className="w-10 h-10 rounded-full bg-primary-foreground/15 flex items-center justify-center text-primary-foreground">
+        <button aria-label="Retour" onClick={() => navigate(-1)} className="w-10 h-10 rounded-full bg-primary-foreground/15 flex items-center justify-center text-primary-foreground">
           <ArrowLeft className="w-5 h-5" />
         </button>
+
         <h1 className="text-xl font-bold text-primary-foreground">Mon panier</h1>
       </div>
 
@@ -96,16 +104,17 @@ export default function Cart() {
                         <p className="text-sm font-bold text-primary">{formatPrice(it.price * it.qty)}</p>
                       </div>
                       <div className="flex items-center gap-1">
-                        <button onClick={() => setQty(it.productId, it.qty - 1)} className="w-7 h-7 rounded-full border border-border flex items-center justify-center">
+                        <button aria-label={`Diminuer la quantité de ${it.name}`} onClick={() => setQty(it.productId, it.qty - 1)} className="w-7 h-7 rounded-full border border-border flex items-center justify-center">
                           <Minus className="w-3 h-3" />
                         </button>
                         <span className="w-6 text-center text-sm font-semibold">{it.qty}</span>
-                        <button onClick={() => setQty(it.productId, it.qty + 1)} className="w-7 h-7 rounded-full border border-border flex items-center justify-center">
+                        <button aria-label={`Augmenter la quantité de ${it.name}`} onClick={() => setQty(it.productId, it.qty + 1)} className="w-7 h-7 rounded-full border border-border flex items-center justify-center">
                           <Plus className="w-3 h-3" />
                         </button>
-                        <button onClick={() => remove(it.productId)} className="ml-1 text-destructive">
+                        <button aria-label={`Retirer ${it.name} du panier`} onClick={() => remove(it.productId)} className="ml-1 text-destructive">
                           <Trash2 className="w-4 h-4" />
                         </button>
+
                       </div>
                     </li>
                   ))}

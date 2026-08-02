@@ -65,7 +65,10 @@ export default function BannerCarousel() {
             {banners.map((_: any, i: number) => (
               <button
                 key={i}
+                aria-label={`Aller à la bannière ${i + 1}`}
+                aria-current={i === current}
                 onClick={() => setCurrent(i)}
+
                 className={`h-1.5 rounded-full transition-all duration-300 ${
                   i === current
                     ? 'w-5 bg-white'

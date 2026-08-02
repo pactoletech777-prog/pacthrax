@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { Mail, Lock, ArrowRight, ShoppingBag, UserPlus, LogIn } from 'lucide-react';
+import { Seo } from '@/components/Seo';
+
 import { retryAuthCall, friendlyAuthErrorMessage, isTransientAuthError } from '@/lib/auth-retry';
 import { isBackendAvailable } from '@/lib/backend-status';
 import { BackendStatusBanner } from '@/components/BackendStatusBanner';
@@ -77,12 +79,18 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center px-6">
+      <Seo
+        title="Connexion vendeur — PayLink"
+        description="Connecte-toi à ton compte PayLink ou crée ta boutique en ligne gratuite pour vendre tes produits via WhatsApp en quelques minutes."
+        path="/login"
+      />
       <div className="w-full max-w-sm space-y-8">
+
         <div className="text-center space-y-3">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary">
             <ShoppingBag className="w-8 h-8 text-primary-foreground" />
           </div>
-          <h1 className="text-3xl font-bold text-foreground">PayLink</h1>
+          <h1 className="text-3xl font-bold text-foreground">PayLink — Vendez sur WhatsApp</h1>
           <p className="text-muted-foreground text-lg">
             {isSignUp ? 'Crée ton compte vendeur' : 'Connecte-toi à ta boutique'}
           </p>
