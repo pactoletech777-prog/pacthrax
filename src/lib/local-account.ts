@@ -79,19 +79,28 @@ function uid(prefix: string) {
 /* ---------------- Compte ---------------- */
 
 export function getLocalAccount(): LocalAccount | null {
-  return readJSON<LocalAccount>(ACCOUNT_KEY);
+  const acc = readJSON<LocalAccount>(ACCOUNT_KEY);
+  if (!acc) return null;
+  // Purge automatique des comptes locaux périmés
+  if (!acc.createdAt || Date.now() - acc.createdAt > LOCAL_ACCOUNT_TTL_MS) {
+    clearLocalAccount();
+    return null;
+  }
+  // Nettoyage défensif d'anciennes versions qui persistaient un mot de passe
+  if ('password' in (acc as Record<string, unknown>)) {
+    delete (acc as Record<string, unknown>).password;
+    writeJSON(ACCOUNT_KEY, acc);
+  }
+  return acc;
 }
 
-export function createLocalAccount(email: string, password: string): LocalAccount {
-  const existing = getLocalAccount();
-  const acc: LocalAccount = existing ?? {
-    id: uid('local'),
+export function createLocalAccount(email: string): LocalAccount {
+  const existing = readJSON<LocalAccount>(ACCOUNT_KEY);
+  const acc: LocalAccount = {
+    id: existing?.id ?? uid('local'),
     email,
-    password,
-    createdAt: Date.now(),
+    createdAt: existing?.createdAt ?? Date.now(),
   };
-  acc.email = email;
-  acc.password = password;
   writeJSON(ACCOUNT_KEY, acc);
   return acc;
 }
