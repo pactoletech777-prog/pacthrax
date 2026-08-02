@@ -10,6 +10,8 @@ import {
   findSignup,
   findProfile,
   listProducts,
+  getPendingSignupPassword,
+  setPendingSignupPassword,
 } from '@/lib/offline-queue';
 import { getLocalAccount, clearLocalAccount } from '@/lib/local-account';
 import {
@@ -128,10 +130,20 @@ export function useOfflineSync() {
         const signup = findSignup();
         if (signup) {
           try {
+            const pendingPassword = getPendingSignupPassword();
+            if (!pendingPassword) {
+              // Le mot de passe n'est jamais persisté : on demande une ressaisie.
+              removeItem(signup.id);
+              persistentNotified.delete(signup.id);
+              toast.info('Reconnecte-toi pour finaliser ton inscription', {
+                description: 'Par sécurité, ton mot de passe n’est pas conservé sur cet appareil.',
+              });
+              return;
+            }
             incrementAttempts(signup.id);
             const { error } = await supabase.auth.signUp({
               email: signup.payload.email,
-              password: signup.payload.password,
+              password: pendingPassword,
               options: { emailRedirectTo: `${window.location.origin}/setup` },
             });
             if (error) {
@@ -144,21 +156,24 @@ export function useOfflineSync() {
               if (msg.includes('already') || msg.includes('registered')) {
                 const { error: signErr } = await supabase.auth.signInWithPassword({
                   email: signup.payload.email,
-                  password: signup.payload.password,
+                  password: pendingPassword,
                 });
                 removeItem(signup.id);
                 persistentNotified.delete(signup.id);
+                setPendingSignupPassword(null);
                 if (!signErr) summary.signupSynced = true;
                 else toast.error('Compte existant — connecte-toi manuellement');
               } else {
                 removeItem(signup.id);
                 persistentNotified.delete(signup.id);
+                setPendingSignupPassword(null);
                 toast.error('Inscription rejetée : ' + error.message);
               }
             } else {
               markBackendAvailable();
               removeItem(signup.id);
               persistentNotified.delete(signup.id);
+              setPendingSignupPassword(null);
               summary.signupSynced = true;
             }
           } catch (err) {

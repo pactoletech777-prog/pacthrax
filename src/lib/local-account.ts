@@ -4,17 +4,18 @@
  * sans jamais joindre le serveur. Sera promu en vrai compte
  * dès que la synchronisation réussit (useOfflineSync).
  *
- * NOTE: le mot de passe reste en clair en localStorage tant que
- * le compte n'est pas synchronisé. Il est effacé dès que l'auth
- * Supabase confirme l'inscription.
+ * SÉCURITÉ: aucun mot de passe n'est stocké. Le compte local expire
+ * automatiquement après 7 jours.
  */
+
+const LOCAL_ACCOUNT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 export type LocalAccount = {
   id: string; // pseudo-uuid local, préfixé "local-"
   email: string;
-  password: string;
   createdAt: number;
 };
+
 
 export type LocalProfile = {
   business_name: string;
@@ -78,19 +79,28 @@ function uid(prefix: string) {
 /* ---------------- Compte ---------------- */
 
 export function getLocalAccount(): LocalAccount | null {
-  return readJSON<LocalAccount>(ACCOUNT_KEY);
+  const acc = readJSON<LocalAccount>(ACCOUNT_KEY);
+  if (!acc) return null;
+  // Purge automatique des comptes locaux périmés
+  if (!acc.createdAt || Date.now() - acc.createdAt > LOCAL_ACCOUNT_TTL_MS) {
+    clearLocalAccount();
+    return null;
+  }
+  // Nettoyage défensif d'anciennes versions qui persistaient un mot de passe
+  if ('password' in (acc as Record<string, unknown>)) {
+    delete (acc as Record<string, unknown>).password;
+    writeJSON(ACCOUNT_KEY, acc);
+  }
+  return acc;
 }
 
-export function createLocalAccount(email: string, password: string): LocalAccount {
-  const existing = getLocalAccount();
-  const acc: LocalAccount = existing ?? {
-    id: uid('local'),
+export function createLocalAccount(email: string): LocalAccount {
+  const existing = readJSON<LocalAccount>(ACCOUNT_KEY);
+  const acc: LocalAccount = {
+    id: existing?.id ?? uid('local'),
     email,
-    password,
-    createdAt: Date.now(),
+    createdAt: existing?.createdAt ?? Date.now(),
   };
-  acc.email = email;
-  acc.password = password;
   writeJSON(ACCOUNT_KEY, acc);
   return acc;
 }

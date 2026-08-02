@@ -9,7 +9,7 @@ import { retryAuthCall, friendlyAuthErrorMessage, isTransientAuthError } from '@
 import { isBackendAvailable } from '@/lib/backend-status';
 import { BackendStatusBanner } from '@/components/BackendStatusBanner';
 import { OfflineQueueBanner } from '@/components/OfflineQueueBanner';
-import { enqueueSignup } from '@/lib/offline-queue';
+import { enqueueSignup, setPendingSignupPassword } from '@/lib/offline-queue';
 import { createLocalAccount } from '@/lib/local-account';
 import { PhoneInput, toE164 } from '@/components/PhoneInput';
 
@@ -33,8 +33,9 @@ export default function Join() {
       return;
     }
     if (!isBackendAvailable()) {
-      enqueueSignup({ email, password });
-      createLocalAccount(email, password);
+      enqueueSignup({ email });
+      setPendingSignupPassword(password);
+      createLocalAccount(email);
       toast.success('Compte créé en mode hors ligne 📥', {
         description: 'Tu peux configurer ta boutique tout de suite. On synchronise dès que le serveur répond.',
       });
@@ -73,8 +74,9 @@ export default function Join() {
     if (result.error) {
       const msg = friendlyAuthErrorMessage(result.error, attempts, 3);
       if (isTransientAuthError(result.error)) {
-        enqueueSignup({ email, password });
-        createLocalAccount(email, password);
+        enqueueSignup({ email });
+        setPendingSignupPassword(password);
+        createLocalAccount(email);
         toast.success('Compte créé en mode hors ligne 📥', {
           description: 'Tu peux configurer ta boutique. On synchronise dès que le serveur répond.',
         });

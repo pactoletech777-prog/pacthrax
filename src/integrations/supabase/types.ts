@@ -675,6 +675,21 @@ export type Database = {
     }
     Functions: {
       claim_referral_reward: { Args: { _kind: string }; Returns: Json }
+      driver_get_profile: {
+        Args: { _token: string }
+        Returns: {
+          id: string
+          name: string
+          status: Database["public"]["Enums"]["driver_status"]
+          total_deliveries: number
+          zone: string
+        }[]
+      }
+      driver_list_orders: { Args: { _token: string }; Returns: Json }
+      driver_update_order_status: {
+        Args: { _order_id: string; _status: string; _token: string }
+        Returns: undefined
+      }
       generate_activation_codes: {
         Args: { _count: number; _days?: number; _note?: string }
         Returns: {
