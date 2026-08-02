@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useMyOrders } from '@/hooks/useOrders';
 import { useMyProducts } from '@/hooks/useProducts';
 import { Card, CardContent } from '@/components/ui/card';
