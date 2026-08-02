@@ -7,6 +7,8 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { getSellerSocialLinks, openSocialOrder, type SellerSocialProfile } from '@/lib/social-links';
 import { toast } from 'sonner';
+import { Seo } from '@/components/Seo';
+
 
 interface SellerInfo extends SellerSocialProfile {
   user_id: string;
