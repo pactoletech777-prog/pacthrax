@@ -51,12 +51,11 @@ export default function DriverDashboard() {
   const fetchData = async () => {
     if (!token) return;
 
-    // Look up driver by token
-    const { data: driverData, error: driverErr } = await supabase
-      .from('drivers')
-      .select('id, name, status, zone, total_deliveries')
-      .eq('access_token', token)
-      .maybeSingle();
+    // Look up driver via secure token-scoped RPC
+    const { data: driverRows, error: driverErr } = await (supabase as any).rpc('driver_get_profile', {
+      _token: token,
+    });
+    const driverData = Array.isArray(driverRows) ? driverRows[0] : driverRows;
 
     if (driverErr || !driverData) {
       setError('Lien invalide ou expiré');
@@ -66,12 +65,8 @@ export default function DriverDashboard() {
 
     setDriver(driverData as DriverInfo);
 
-    // Fetch assigned orders
-    const { data: ordersData } = await supabase
-      .from('orders')
-      .select('*, products(name, price, image_url)')
-      .eq('driver_id', driverData.id)
-      .order('created_at', { ascending: false });
+    // Fetch assigned orders through the same token-scoped RPC
+    const { data: ordersData } = await (supabase as any).rpc('driver_list_orders', { _token: token });
 
     setOrders((ordersData as DriverOrder[]) ?? []);
     setLoading(false);
@@ -79,59 +74,59 @@ export default function DriverDashboard() {
 
   useEffect(() => { fetchData(); }, [token]);
 
-  // Realtime subscription with sound notification
+  // Polling + notifications (driver access is token-based, not authenticated)
   useEffect(() => {
     if (!driver) return;
-    const channel = supabase
-      .channel('driver-orders')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders', filter: `driver_id=eq.${driver.id}` },
-        async (payload) => {
-          // Play notification sound
-          try {
-            const ctx = new AudioContext();
-            const playTone = (freq: number, delay: number) => {
-              const osc = ctx.createOscillator();
-              const gain = ctx.createGain();
-              osc.connect(gain);
-              gain.connect(ctx.destination);
-              osc.frequency.value = freq;
-              gain.gain.value = 0.4;
-              osc.start(ctx.currentTime + delay);
-              osc.stop(ctx.currentTime + delay + 0.15);
-            };
-            playTone(600, 0);
-            playTone(900, 0.2);
-            playTone(1200, 0.4);
-          } catch {}
+    let knownIds = new Set(orders.map((o) => o.id));
 
-          // Browser notification
-          if ('Notification' in window && Notification.permission === 'granted') {
-            new Notification('🚚 Nouvelle livraison !', { body: 'Une commande vient de vous être assignée', icon: '/placeholder.svg' });
-          }
+    const interval = window.setInterval(async () => {
+      const { data } = await (supabase as any).rpc('driver_list_orders', { _token: token });
+      const list = (data as DriverOrder[]) ?? [];
+      const fresh = list.filter((o) => !knownIds.has(o.id));
+      knownIds = new Set(list.map((o) => o.id));
+      setOrders(list);
 
-          toast.success('🚚 Nouvelle livraison assignée !', { description: 'Consultez les détails ci-dessous', duration: 10000 });
-          fetchData();
+      if (fresh.length > 0) {
+        try {
+          const ctx = new AudioContext();
+          const playTone = (freq: number, delay: number) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.value = freq;
+            gain.gain.value = 0.4;
+            osc.start(ctx.currentTime + delay);
+            osc.stop(ctx.currentTime + delay + 0.15);
+          };
+          playTone(600, 0);
+          playTone(900, 0.2);
+          playTone(1200, 0.4);
+        } catch {}
+
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification('🚚 Nouvelle livraison !', { body: 'Une commande vient de vous être assignée', icon: '/placeholder.svg' });
         }
-      )
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders', filter: `driver_id=eq.${driver.id}` },
-        () => fetchData()
-      )
-      .subscribe();
+
+        toast.success('🚚 Nouvelle livraison assignée !', { description: 'Consultez les détails ci-dessous', duration: 10000 });
+      }
+    }, 15000);
 
     // Request notification permission
     if ('Notification' in window && Notification.permission === 'default') {
       Notification.requestPermission();
     }
 
-    return () => { supabase.removeChannel(channel); };
-  }, [driver?.id]);
+    return () => { window.clearInterval(interval); };
+  }, [driver?.id, token]);
 
   const markDelivered = async (orderId: string) => {
     setUpdatingId(orderId);
-    const { error } = await supabase
-      .from('orders')
-      .update({ status: 'delivered', delivered_at: new Date().toISOString() })
-      .eq('id', orderId);
+    const { error } = await (supabase as any).rpc('driver_update_order_status', {
+      _token: token,
+      _order_id: orderId,
+      _status: 'delivered',
+    });
     if (error) { toast.error('Erreur lors de la mise à jour'); }
     else { toast.success('Commande marquée comme livrée !'); }
     setUpdatingId(null);
@@ -140,8 +135,13 @@ export default function DriverDashboard() {
 
   const markInProgress = async (orderId: string) => {
     setUpdatingId(orderId);
-    await supabase.from('orders').update({ status: 'delivering' }).eq('id', orderId);
-    toast.success('Livraison en cours !');
+    const { error } = await (supabase as any).rpc('driver_update_order_status', {
+      _token: token,
+      _order_id: orderId,
+      _status: 'delivering',
+    });
+    if (error) toast.error('Erreur lors de la mise à jour');
+    else toast.success('Livraison en cours !');
     setUpdatingId(null);
     fetchData();
   };
