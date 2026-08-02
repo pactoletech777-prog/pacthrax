@@ -58,9 +58,10 @@ export function useCartCount() {
 }
 
 export function useCartBySeller() {
-  return useCart((s) => {
+  const items = useCart((s) => s.items);
+  return useMemo(() => {
     const groups = new Map<string, { sellerId: string; sellerName: string; sellerSlug?: string | null; items: CartItem[]; total: number }>();
-    for (const it of s.items) {
+    for (const it of items) {
       const g = groups.get(it.sellerId) ?? {
         sellerId: it.sellerId,
         sellerName: it.sellerName,
@@ -73,5 +74,5 @@ export function useCartBySeller() {
       groups.set(it.sellerId, g);
     }
     return Array.from(groups.values());
-  });
+  }, [items]);
 }
