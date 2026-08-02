@@ -104,16 +104,17 @@ export default function Cart() {
                         <p className="text-sm font-bold text-primary">{formatPrice(it.price * it.qty)}</p>
                       </div>
                       <div className="flex items-center gap-1">
-                        <button onClick={() => setQty(it.productId, it.qty - 1)} className="w-7 h-7 rounded-full border border-border flex items-center justify-center">
+                        <button aria-label={`Diminuer la quantité de ${it.name}`} onClick={() => setQty(it.productId, it.qty - 1)} className="w-7 h-7 rounded-full border border-border flex items-center justify-center">
                           <Minus className="w-3 h-3" />
                         </button>
                         <span className="w-6 text-center text-sm font-semibold">{it.qty}</span>
-                        <button onClick={() => setQty(it.productId, it.qty + 1)} className="w-7 h-7 rounded-full border border-border flex items-center justify-center">
+                        <button aria-label={`Augmenter la quantité de ${it.name}`} onClick={() => setQty(it.productId, it.qty + 1)} className="w-7 h-7 rounded-full border border-border flex items-center justify-center">
                           <Plus className="w-3 h-3" />
                         </button>
-                        <button onClick={() => remove(it.productId)} className="ml-1 text-destructive">
+                        <button aria-label={`Retirer ${it.name} du panier`} onClick={() => remove(it.productId)} className="ml-1 text-destructive">
                           <Trash2 className="w-4 h-4" />
                         </button>
+
                       </div>
                     </li>
                   ))}
