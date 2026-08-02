@@ -25,8 +25,7 @@ export default function Index() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-  return (
-    <div className="min-h-screen bg-background flex flex-col">
+
       <Seo
         title="PayLink — Créez votre boutique et vendez via WhatsApp"
         description="PayLink permet aux vendeurs d'Afrique de l'Ouest de créer une boutique en ligne en 2 minutes, de partager un lien unique et de recevoir leurs commandes directement sur WhatsApp."
