@@ -4,17 +4,18 @@
  * sans jamais joindre le serveur. Sera promu en vrai compte
  * dès que la synchronisation réussit (useOfflineSync).
  *
- * NOTE: le mot de passe reste en clair en localStorage tant que
- * le compte n'est pas synchronisé. Il est effacé dès que l'auth
- * Supabase confirme l'inscription.
+ * SÉCURITÉ: aucun mot de passe n'est stocké. Le compte local expire
+ * automatiquement après 7 jours.
  */
+
+const LOCAL_ACCOUNT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 export type LocalAccount = {
   id: string; // pseudo-uuid local, préfixé "local-"
   email: string;
-  password: string;
   createdAt: number;
 };
+
 
 export type LocalProfile = {
   business_name: string;
