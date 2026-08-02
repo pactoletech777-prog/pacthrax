@@ -55,10 +55,16 @@ export default function Cart() {
 
   return (
     <div className="min-h-screen bg-background pb-10">
+      <Seo
+        title="Mon panier — PayLink"
+        description="Retrouve les produits ajoutés à ton panier PayLink et envoie ta commande directement au vendeur sur WhatsApp en un clic."
+        path="/cart"
+      />
       <div className="bg-primary px-4 pt-6 pb-8 rounded-b-3xl flex items-center gap-3">
-        <button onClick={() => navigate(-1)} className="w-10 h-10 rounded-full bg-primary-foreground/15 flex items-center justify-center text-primary-foreground">
+        <button aria-label="Retour" onClick={() => navigate(-1)} className="w-10 h-10 rounded-full bg-primary-foreground/15 flex items-center justify-center text-primary-foreground">
           <ArrowLeft className="w-5 h-5" />
         </button>
+
         <h1 className="text-xl font-bold text-primary-foreground">Mon panier</h1>
       </div>
 
