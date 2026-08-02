@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { ArrowLeft, Gift, Sparkles, Users } from 'lucide-react';
 import { useProfile } from '@/hooks/useProfile';
 import { useMyReferrals, useMyRewards } from '@/hooks/useReferral';

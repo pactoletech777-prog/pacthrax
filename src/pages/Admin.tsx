@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useIsAdmin, useAllProfiles, useAllOrders } from '@/hooks/useAdmin';
 import { useAdminBanners, useCreateBanner, useToggleBanner, useDeleteBanner, uploadBannerImage } from '@/hooks/useBanners';
 import { useAdminPendingPayments, useValidatePayment, usePaymentSettings, useUpdatePaymentSettings } from '@/hooks/useShopPayment';

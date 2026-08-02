@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { ArrowLeft, ShoppingCart, Trash2, Plus, Minus, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCart, useCartBySeller, type CartItem } from '@/hooks/useCart';
