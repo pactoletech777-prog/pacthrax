@@ -22,6 +22,8 @@ import { CartButton } from '@/components/cart/CartButton';
 import { ProductSheet } from '@/components/product/ProductSheet';
 import { ProductRating } from '@/components/product/ProductRating';
 import { useProductRatingSummary } from '@/hooks/useReviews';
+import { Seo, SITE_URL } from '@/components/Seo';
+
 
 export default function Shop() {
   const { slug } = useParams();
