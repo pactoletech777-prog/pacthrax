@@ -2,12 +2,24 @@
  * File d'attente locale pour les actions à synchroniser quand le backend revient.
  * Stockée en localStorage afin de survivre aux rechargements.
  *
- * NOTE: les identifiants stockés (mot de passe d'inscription) restent en clair
- * dans le localStorage du navigateur. On les efface dès que la synchronisation
- * réussit, ou que l'utilisateur se connecte normalement.
+ * SÉCURITÉ: aucun mot de passe n'est jamais persisté. Le mot de passe d'inscription
+ * est conservé uniquement en mémoire (perdu au rechargement) ; dans ce cas
+ * l'utilisateur est invité à ressaisir ses identifiants.
  */
 
-export type SignupPayload = { email: string; password: string };
+export type SignupPayload = { email: string };
+
+// Mot de passe d'inscription conservé uniquement en mémoire (jamais persisté).
+let pendingSignupPassword: string | null = null;
+
+export function setPendingSignupPassword(password: string | null) {
+  pendingSignupPassword = password;
+}
+
+export function getPendingSignupPassword(): string | null {
+  return pendingSignupPassword;
+}
+
 export type ProfilePayload = {
   business_name: string;
   whatsapp_number: string;
