@@ -82,7 +82,7 @@ export default function Login() {
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary">
             <ShoppingBag className="w-8 h-8 text-primary-foreground" />
           </div>
-          <h1 className="text-3xl font-bold text-foreground">PayLink</h1>
+          <h1 className="text-3xl font-bold text-foreground">PayLink — Vendez sur WhatsApp</h1>
           <p className="text-muted-foreground text-lg">
             {isSignUp ? 'Crée ton compte vendeur' : 'Connecte-toi à ta boutique'}
           </p>
