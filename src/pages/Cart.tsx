@@ -23,8 +23,9 @@ export default function Cart() {
   const clearSeller = useCart((s) => s.clearSeller);
   const [sellers, setSellers] = useState<Record<string, SellerInfo>>({});
 
+  const sellerIdsKey = groups.map((g) => g.sellerId).sort().join(',');
   useEffect(() => {
-    const ids = groups.map((g) => g.sellerId);
+    const ids = sellerIdsKey ? sellerIdsKey.split(',') : [];
     if (ids.length === 0) return;
     supabase
       .from('profiles')
@@ -36,7 +37,7 @@ export default function Cart() {
         for (const p of data) map[p.user_id] = p as SellerInfo;
         setSellers(map);
       });
-  }, [groups]);
+  }, [sellerIdsKey]);
 
   const buildMessage = (sellerName: string, items: CartItem[], total: number) => {
     const lines = items.map((i) => `• ${i.name} × ${i.qty} = ${formatPrice(i.price * i.qty)}`).join('\n');
