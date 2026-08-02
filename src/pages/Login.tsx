@@ -77,7 +77,13 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center px-6">
+      <Seo
+        title="Connexion vendeur — PayLink"
+        description="Connecte-toi à ton compte PayLink ou crée ta boutique en ligne gratuite pour vendre tes produits via WhatsApp en quelques minutes."
+        path="/login"
+      />
       <div className="w-full max-w-sm space-y-8">
+
         <div className="text-center space-y-3">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary">
             <ShoppingBag className="w-8 h-8 text-primary-foreground" />
