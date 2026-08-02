@@ -6,6 +6,8 @@ import { useEffect } from 'react';
 import BannerCarousel from '@/components/BannerCarousel';
 import AdSlot from '@/components/AdSlot';
 import { CartButton } from '@/components/cart/CartButton';
+import { Seo, SITE_URL } from '@/components/Seo';
+
 
 export default function Index() {
   const navigate = useNavigate();
