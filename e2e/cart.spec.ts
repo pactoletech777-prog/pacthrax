@@ -56,7 +56,7 @@ test.describe('Panier', () => {
 
     await expect(page.getByText('🏪 Boutique A')).toBeVisible();
     await expect(page.getByText('🏪 Boutique B')).toBeVisible();
-    await expect(page.getByText('10 000', { exact: false })).toBeVisible();
+    await expect(page.getByText('10 000', { exact: false }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: /Commander via WhatsApp/ })).toHaveCount(2);
     expect(errors).toEqual([]);
   });

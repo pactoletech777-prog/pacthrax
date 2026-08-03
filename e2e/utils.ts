@@ -42,7 +42,12 @@ export async function stubBackend(page: Page, tables: Record<string, TableHandle
     const url = new URL(route.request().url());
     const table = url.pathname.split('/rest/v1/')[1]?.split('?')[0] ?? '';
     const entry = tables[table];
-    const body = typeof entry === 'function' ? (entry as TableHandler)(url) : (entry ?? []);
+    let body = typeof entry === 'function' ? (entry as TableHandler)(url) : (entry ?? []);
+    // PostgREST renvoie un objet (et non un tableau) quand .single()/.maybeSingle() est utilisé
+    const accept = route.request().headers()['accept'] ?? '';
+    if (accept.includes('vnd.pgrst.object')) {
+      body = Array.isArray(body) ? (body[0] ?? null) : body;
+    }
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
