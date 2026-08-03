@@ -27,8 +27,8 @@ export default function Cart() {
   useEffect(() => {
     const ids = sellerIdsKey ? sellerIdsKey.split(',') : [];
     if (ids.length === 0) return;
-    supabase
-      .from('profiles')
+    (supabase as any)
+      .from('public_shops')
       .select('user_id, business_name, whatsapp_number, tiktok_url, instagram_url, facebook_url, facebook_marketplace_url, messenger_url, telegram_url')
       .in('user_id', ids)
       .then(({ data }) => {
