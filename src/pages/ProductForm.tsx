@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router';
 import { useAuth } from '@/hooks/useAuth';
 import { useAddProduct, useUpdateProduct, useDeleteProduct, useMyProducts } from '@/hooks/useProducts';
 import { supabase } from '@/integrations/supabase/client';
+import { uploadUserImage } from '@/lib/storage-upload';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -62,10 +63,12 @@ export default function ProductForm() {
         reader.readAsDataURL(compressed);
         return;
       }
-      const path = `${user.id}/${Date.now()}.webp`;
-      const { error } = await supabase.storage.from('product-images').upload(path, compressed, { contentType: 'image/webp' });
-      if (error) throw error;
-      const { data: { publicUrl } } = supabase.storage.from('product-images').getPublicUrl(path);
+      const publicUrl = await uploadUserImage({
+        bucket: 'product-images',
+        userId: user.id,
+        fileName: `${Date.now()}.webp`,
+        file: compressed,
+      });
       setImageUrl(publicUrl);
     } catch {
       toast.error('Erreur upload image');

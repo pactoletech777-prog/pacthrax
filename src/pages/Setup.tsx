@@ -21,8 +21,8 @@ async function generateUniqueSlug(base: string): Promise<string> {
   let candidate = root;
   let suffix = 1;
   while (suffix < 50) {
-    const { data, error } = await supabase
-      .from('profiles')
+    const { data, error } = await (supabase as any)
+      .from('public_shops')
       .select('id')
       .eq('slug', candidate)
       .maybeSingle();

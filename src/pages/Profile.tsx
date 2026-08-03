@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { useProfile, useUpdateProfile } from '@/hooks/useProfile';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
+import { uploadUserImage } from '@/lib/storage-upload';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -138,10 +139,13 @@ export default function Profile() {
     setUploading(true);
     try {
       const compressed = await compressImage(file, 400);
-      const path = `${user.id}/logo.webp`;
-      const { error } = await supabase.storage.from('seller-logos').upload(path, compressed, { upsert: true, contentType: 'image/webp' });
-      if (error) throw error;
-      const { data: { publicUrl } } = supabase.storage.from('seller-logos').getPublicUrl(path);
+      const publicUrl = await uploadUserImage({
+        bucket: 'seller-logos',
+        userId: user.id,
+        fileName: 'logo.webp',
+        file: compressed,
+        upsert: true,
+      });
       setLogoUrl(publicUrl);
       toast.success('Logo mis à jour !');
     } catch {

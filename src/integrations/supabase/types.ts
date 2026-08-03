@@ -310,6 +310,13 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["user_id"]
           },
+          {
+            foreignKeyName: "orders_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "public_shops"
+            referencedColumns: ["user_id"]
+          },
         ]
       }
       products: {
@@ -352,6 +359,13 @@ export type Database = {
             columns: ["seller_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "products_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "public_shops"
             referencedColumns: ["user_id"]
           },
         ]
@@ -642,6 +656,13 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "reviews_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "public_shops"
+            referencedColumns: ["id"]
+          },
         ]
       }
       user_roles: {
@@ -664,6 +685,87 @@ export type Database = {
       }
     }
     Views: {
+      public_shops: {
+        Row: {
+          business_name: string | null
+          category: string | null
+          created_at: string | null
+          description: string | null
+          facebook_marketplace_url: string | null
+          facebook_url: string | null
+          id: string | null
+          instagram_url: string | null
+          is_premium: boolean | null
+          logo_url: string | null
+          messenger_url: string | null
+          phone: string | null
+          premium_until: string | null
+          slug: string | null
+          telegram_url: string | null
+          tiktok_is_live: boolean | null
+          tiktok_live_started_at: string | null
+          tiktok_live_url: string | null
+          tiktok_url: string | null
+          tiktok_username: string | null
+          updated_at: string | null
+          user_id: string | null
+          visibility_boost_until: string | null
+          whatsapp_number: string | null
+        }
+        Insert: {
+          business_name?: string | null
+          category?: string | null
+          created_at?: string | null
+          description?: string | null
+          facebook_marketplace_url?: string | null
+          facebook_url?: string | null
+          id?: string | null
+          instagram_url?: string | null
+          is_premium?: boolean | null
+          logo_url?: string | null
+          messenger_url?: string | null
+          phone?: string | null
+          premium_until?: string | null
+          slug?: string | null
+          telegram_url?: string | null
+          tiktok_is_live?: boolean | null
+          tiktok_live_started_at?: string | null
+          tiktok_live_url?: string | null
+          tiktok_url?: string | null
+          tiktok_username?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          visibility_boost_until?: string | null
+          whatsapp_number?: string | null
+        }
+        Update: {
+          business_name?: string | null
+          category?: string | null
+          created_at?: string | null
+          description?: string | null
+          facebook_marketplace_url?: string | null
+          facebook_url?: string | null
+          id?: string | null
+          instagram_url?: string | null
+          is_premium?: boolean | null
+          logo_url?: string | null
+          messenger_url?: string | null
+          phone?: string | null
+          premium_until?: string | null
+          slug?: string | null
+          telegram_url?: string | null
+          tiktok_is_live?: boolean | null
+          tiktok_live_started_at?: string | null
+          tiktok_live_url?: string | null
+          tiktok_url?: string | null
+          tiktok_username?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          visibility_boost_until?: string | null
+          whatsapp_number?: string | null
+        }
+        Relationships: []
+      }
       referral_leaderboard: {
         Row: {
           business_name: string | null
