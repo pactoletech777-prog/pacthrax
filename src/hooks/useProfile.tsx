@@ -44,8 +44,9 @@ export function useProfileBySlug(slug: string | undefined) {
   return useQuery({
     queryKey: ['profile', 'slug', slug],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('profiles')
+      // Vue publique : ne contient que les infos boutique (aucun champ de paiement)
+      const { data, error } = await (supabase as any)
+        .from('public_shops')
         .select('*')
         .eq('slug', slug!)
         .single();
@@ -55,3 +56,4 @@ export function useProfileBySlug(slug: string | undefined) {
     enabled: !!slug,
   });
 }
+
