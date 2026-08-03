@@ -55,7 +55,7 @@ test.describe('Upload des images', () => {
     // On passe par le tableau de bord pour que le statut d'activation soit chargé
     await page.goto('/dashboard');
     await expect(page.getByText('Boutique Test').first()).toBeVisible({ timeout: 15000 });
-    await page.goto('/products/new');
+    await page.getByRole('button', { name: /Ajouter/i }).first().click();
     await expect(page.locator('input[type="file"]')).toHaveCount(1, { timeout: 15000 });
     await page.setInputFiles('input[type="file"]', {
       name: 'photo.png',
