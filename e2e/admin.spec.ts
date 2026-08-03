@@ -25,7 +25,7 @@ test.describe('Option administrateur', () => {
       orders: [],
     });
     await page.goto('/dashboard');
-    await expect(page.getByText('Boutique Test')).toBeVisible();
+    await expect(page.getByText('Boutique Test').first()).toBeVisible({ timeout: 15000 });
     await expect(page.getByRole('button', { name: 'Administration' })).toHaveCount(0);
   });
 

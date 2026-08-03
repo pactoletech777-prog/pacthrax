@@ -53,6 +53,7 @@ test.describe('Upload des images', () => {
     });
 
     await page.goto('/products/new');
+    await expect(page.locator('input[type="file"]')).toHaveCount(1, { timeout: 15000 });
     await page.setInputFiles('input[type="file"]', {
       name: 'photo.png',
       mimeType: 'image/png',
