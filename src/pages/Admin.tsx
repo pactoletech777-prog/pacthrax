@@ -12,8 +12,11 @@ import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, Users, ShoppingBag, Crown, TrendingUp, Image, Link2, Trash2, Plus, Copy, Check, Megaphone, Wallet, CheckCircle2, XCircle, Gift, Settings2, KeyRound } from 'lucide-react';
+import { ArrowLeft, Users, ShoppingBag, Crown, TrendingUp, Image, Link2, Trash2, Plus, Copy, Check, Megaphone, Wallet, CheckCircle2, XCircle, Gift, Settings2, KeyRound, AlertTriangle } from 'lucide-react';
 import { ActivationCodesTab } from '@/components/admin/ActivationCodesTab';
+import { ErrorLogsTab } from '@/components/admin/ErrorLogsTab';
+import { useErrorLogs, summarizeErrors } from '@/hooks/useErrorLogs';
+import { logError } from '@/lib/error-log';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 import { formatPrice } from '@/lib/image-utils';
@@ -86,6 +89,7 @@ export default function Admin() {
       .update({ is_premium: !current } as any)
       .eq('user_id', userId);
     if (error) {
+      logError('admin', error, { details: { action: 'toggle-premium', userId } });
       toast.error('Erreur lors de la mise à jour');
       return;
     }
@@ -103,7 +107,8 @@ export default function Admin() {
       setBannerTitle('');
       setBannerLink('');
       toast.success('Bannière ajoutée !');
-    } catch {
+    } catch (err) {
+      logError('upload', err, { details: { bucket: 'banners', action: 'admin-banner' } });
       toast.error("Erreur lors de l'upload");
     } finally {
       setUploading(false);
@@ -254,11 +259,25 @@ export default function Admin() {
             <TabsTrigger value="orders" className="flex-1">Commandes</TabsTrigger>
             <TabsTrigger value="banners" className="flex-1">Bannières</TabsTrigger>
             <TabsTrigger value="settings" className="flex-1 gap-1"><Settings2 className="w-3.5 h-3.5" />Config</TabsTrigger>
+            <TabsTrigger value="errors" className="flex-1 gap-1">
+              <AlertTriangle className="w-3.5 h-3.5" />
+              Erreurs
+              {errorStats.total24h > 0 && (
+                <Badge className="ml-1 h-4 min-w-4 px-1 text-[10px] bg-destructive text-destructive-foreground">
+                  {errorStats.total24h}
+                </Badge>
+              )}
+            </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="errors" className="mt-4">
+            <ErrorLogsTab />
+          </TabsContent>
 
           <TabsContent value="codes" className="mt-4">
             <ActivationCodesTab />
           </TabsContent>
+
 
           <TabsContent value="payments" className="mt-4 space-y-3">
             {!pendingPayments?.length ? (
