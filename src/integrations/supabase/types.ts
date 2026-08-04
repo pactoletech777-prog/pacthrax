@@ -245,6 +245,45 @@ export type Database = {
         }
         Relationships: []
       }
+      error_logs: {
+        Row: {
+          app_version: string | null
+          area: string
+          created_at: string
+          details: Json | null
+          id: string
+          message: string
+          route: string | null
+          severity: string
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          app_version?: string | null
+          area: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+          message: string
+          route?: string | null
+          severity?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          app_version?: string | null
+          area?: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+          message?: string
+          route?: string | null
+          severity?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       orders: {
         Row: {
           created_at: string
