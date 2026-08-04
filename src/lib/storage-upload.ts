@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { logError } from '@/lib/error-log';
 
 /**
  * Les règles de sécurité du stockage exigent que chaque fichier soit rangé
@@ -35,7 +36,13 @@ export async function uploadUserImage({
 }: UploadUserImageOptions): Promise<string> {
   const path = buildUserStoragePath(userId, fileName);
   const { error } = await supabase.storage.from(bucket).upload(path, file, { upsert, contentType });
-  if (error) throw error;
+  if (error) {
+    logError('upload', error, { details: { bucket, path, size: (file as File)?.size } });
+    throw error;
+  }
   const { data } = supabase.storage.from(bucket).getPublicUrl(path);
+  if (!data?.publicUrl) {
+    logError('upload', 'URL publique introuvable après upload', { details: { bucket, path } });
+  }
   return data.publicUrl;
 }

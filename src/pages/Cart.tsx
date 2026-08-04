@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { getSellerSocialLinks, openSocialOrder, type SellerSocialProfile } from '@/lib/social-links';
 import { toast } from 'sonner';
+import { logError } from '@/lib/error-log';
 import { Seo } from '@/components/Seo';
 
 
@@ -31,7 +32,12 @@ export default function Cart() {
       .from('public_shops')
       .select('user_id, business_name, whatsapp_number, tiktok_url, instagram_url, facebook_url, facebook_marketplace_url, messenger_url, telegram_url')
       .in('user_id', ids)
-      .then(({ data }) => {
+      .then(({ data, error }) => {
+        if (error) {
+          logError('cart', error, { details: { step: 'load-sellers', sellers: ids.length } });
+          toast.error('Impossible de charger les vendeurs du panier');
+          return;
+        }
         if (!data) return;
         const map: Record<string, SellerInfo> = {};
         for (const p of data) map[p.user_id] = p as SellerInfo;
@@ -48,6 +54,10 @@ export default function Cart() {
     const seller = sellers[sellerId];
     const phone = (seller?.whatsapp_number || '').replace(/[^0-9]/g, '');
     if (!phone) {
+      logError('cart', 'Numéro WhatsApp vendeur manquant', {
+        severity: 'warning',
+        details: { sellerId, sellerLoaded: !!seller },
+      });
       toast.error('Numéro WhatsApp du vendeur indisponible');
       return;
     }

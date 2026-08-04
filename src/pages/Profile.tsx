@@ -4,6 +4,7 @@ import { useProfile, useUpdateProfile } from '@/hooks/useProfile';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { uploadUserImage } from '@/lib/storage-upload';
+import { logError } from '@/lib/error-log';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -148,7 +149,8 @@ export default function Profile() {
       });
       setLogoUrl(publicUrl);
       toast.success('Logo mis à jour !');
-    } catch {
+    } catch (err) {
+      logError('upload', err, { details: { bucket: 'seller-logos' } });
       toast.error('Erreur upload');
     }
     setUploading(false);
