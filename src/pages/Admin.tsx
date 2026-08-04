@@ -36,6 +36,10 @@ export default function Admin() {
   const validatePayment = useValidatePayment();
   const { data: paySettings } = usePaymentSettings();
   const updatePaySettings = useUpdatePaymentSettings();
+  const { data: errorLogs } = useErrorLogs(150);
+  const errorStats = summarizeErrors(errorLogs);
+
+
 
   const [bannerTitle, setBannerTitle] = useState('');
   const [bannerLink, setBannerLink] = useState('');
