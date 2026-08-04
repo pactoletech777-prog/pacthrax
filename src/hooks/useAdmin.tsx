@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
+import { logError } from '@/lib/error-log';
 
 export function useIsAdmin() {
   const { user } = useAuth();
@@ -13,7 +14,11 @@ export function useIsAdmin() {
         .eq('user_id', user!.id)
         .eq('role', 'admin')
         .maybeSingle();
-      if (error) throw error;
+      if (error) {
+        // Régression connue : un refus d'accès ici faisait disparaître l'option admin
+        logError('admin', error, { severity: 'critical', details: { step: 'role-check' } });
+        throw error;
+      }
       return !!data;
     },
     enabled: !!user,
@@ -28,7 +33,10 @@ export function useAllProfiles() {
         .from('profiles')
         .select('*')
         .order('created_at', { ascending: false });
-      if (error) throw error;
+      if (error) {
+        logError('admin', error, { details: { step: 'load-profiles' } });
+        throw error;
+      }
       return data;
     },
   });
@@ -42,7 +50,10 @@ export function useAllOrders() {
         .from('orders')
         .select('*, products(name, price)')
         .order('created_at', { ascending: false });
-      if (error) throw error;
+      if (error) {
+        logError('admin', error, { details: { step: 'load-orders' } });
+        throw error;
+      }
       return data;
     },
   });

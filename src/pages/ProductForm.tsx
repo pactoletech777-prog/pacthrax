@@ -16,6 +16,7 @@ import { isBackendAvailable, looksLikeBackendDown } from '@/lib/backend-status';
 import { enqueueProduct } from '@/lib/offline-queue';
 import { addLocalProduct } from '@/lib/local-account';
 import { useLocalAccount } from '@/hooks/useLocalAccount';
+import { logError } from '@/lib/error-log';
 
 export default function ProductForm() {
   const { id } = useParams();
@@ -70,7 +71,8 @@ export default function ProductForm() {
         file: compressed,
       });
       setImageUrl(publicUrl);
-    } catch {
+    } catch (err) {
+      logError('upload', err, { details: { bucket: 'product-images' } });
       toast.error('Erreur upload image');
     }
     setUploading(false);
