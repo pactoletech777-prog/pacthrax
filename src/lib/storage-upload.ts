@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { logError } from '@/lib/error-log';
 
 /**
  * Les règles de sécurité du stockage exigent que chaque fichier soit rangé
