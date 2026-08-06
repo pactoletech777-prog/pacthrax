@@ -34,6 +34,35 @@ export function slugify(text: string): string {
     .replace(/(^-|-$)/g, '');
 }
 
+// Mots trop génériques : inutiles dans un lien professionnel
+const SLUG_STOPWORDS = new Set([
+  'la', 'le', 'les', 'de', 'du', 'des', 'et', 'au', 'aux', 'un', 'une', 'l', 'd',
+  'the', 'and', 'of', 'sarl', 'sa', 'sas', 'group', 'groupe', 'company', 'cie',
+  'entreprise', 'etablissement', 'etablissements', 'ets', 'boutique', 'shop', 'store',
+  'business', 'services', 'service', 'production', 'productions', 'prod', 'officiel',
+  'official', 'by', 'chez', 'ma', 'mon', 'my',
+]);
+
+/**
+ * Génère un lien court et professionnel : 2 mots significatifs max, 22 caractères max.
+ * Ex. "Pactole Shalom Lens Production" -> "pactole-shalom"
+ */
+export function shortSlug(text: string, maxLength = 22, maxWords = 2): string {
+  const words = slugify(text).split('-').filter(Boolean);
+  const meaningful = words.filter((w) => w.length > 1 && !SLUG_STOPWORDS.has(w));
+  const source = meaningful.length ? meaningful : words;
+
+  const picked: string[] = [];
+  for (const word of source.slice(0, maxWords)) {
+    const next = picked.length ? `${picked.join('-')}-${word}` : word;
+    if (next.length > maxLength && picked.length) break;
+    picked.push(word);
+  }
+  const slug = picked.join('-').slice(0, maxLength).replace(/-+$/, '');
+  return slug || 'boutique';
+}
+
+
 export function formatPrice(price: number): string {
   return new Intl.NumberFormat('fr-FR').format(price) + ' FCFA';
 }

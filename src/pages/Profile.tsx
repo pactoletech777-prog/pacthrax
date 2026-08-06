@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
-import { compressImage, slugify } from '@/lib/image-utils';
+import { compressImage, shortSlug } from '@/lib/image-utils';
 import { toast } from 'sonner';
 import { ArrowLeft, Camera, Save, Copy, Share2, Radio } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
@@ -157,7 +157,7 @@ export default function Profile() {
   };
 
   const handleSave = () => {
-    const slug = slugify(businessName) || 'boutique';
+    const slug = shortSlug(businessName);
     const fullWhatsapp = toE164(dial, whatsapp);
     const payload = {
       business_name: businessName,

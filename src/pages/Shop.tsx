@@ -7,6 +7,7 @@ import { useSellerDeliveryZones, calculateDeliveryFee } from '@/hooks/useDeliver
 import { useAuth } from '@/hooks/useAuth';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
+import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
 import { formatPrice } from '@/lib/image-utils';
 import { ShoppingBag, MessageCircle, Store, Search, MapPin, Truck, Mic, MicOff, ShoppingCart } from 'lucide-react';
@@ -36,6 +37,7 @@ export default function Shop() {
   const [sheetProductId, setSheetProductId] = useState<string | null>(null);
   const [orderDialog, setOrderDialog] = useState<{ productId: string; productName: string; price: number } | null>(null);
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
+  const [wantsDelivery, setWantsDelivery] = useState(false);
   const [distance, setDistance] = useState(3);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -56,7 +58,8 @@ export default function Shop() {
 
   const openOrderDialog = (productId: string, productName: string, price: number) => {
     setOrderDialog({ productId, productName, price });
-    setSelectedZoneId(deliveryZones?.[0]?.id ?? null);
+    setWantsDelivery(false);
+    setSelectedZoneId(null);
     setDistance(3);
     setCustomerName('');
     setCustomerPhone('');
@@ -336,6 +339,25 @@ export default function Shop() {
 
               {deliveryZones && deliveryZones.length > 0 && (
                 <>
+                  <div className="flex items-center justify-between rounded-xl border border-border p-3">
+                    <div>
+                      <p className="text-sm font-medium text-foreground flex items-center gap-1">
+                        <Truck className="w-4 h-4" /> Livraison (optionnel)
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {wantsDelivery ? 'Choisissez votre zone' : 'Sinon, retrait sur place'}
+                      </p>
+                    </div>
+                    <Switch
+                      checked={wantsDelivery}
+                      aria-label="Activer la livraison"
+                      onCheckedChange={(checked) => {
+                        setWantsDelivery(checked);
+                        setSelectedZoneId(checked ? (deliveryZones[0]?.id ?? null) : null);
+                      }}
+                    />
+                  </div>
+                  {wantsDelivery && (
                   <div>
                     <label className="text-sm font-medium text-foreground mb-1.5 flex items-center gap-1"><Truck className="w-4 h-4" />Zone de livraison</label>
                     <div className="grid grid-cols-2 gap-2">
@@ -348,7 +370,8 @@ export default function Shop() {
                       ))}
                     </div>
                   </div>
-                  {selectedZoneId && (
+                  )}
+                  {wantsDelivery && selectedZoneId && (
                     <div>
                       <label className="text-sm font-medium text-foreground mb-1 block">Distance estimée (km)</label>
                       <Input type="number" min={1} max={deliveryZones.find(z => z.id === selectedZoneId)?.max_distance_km ?? 50}
