@@ -6,7 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
-import { slugify } from '@/lib/image-utils';
+import { shortSlug } from '@/lib/image-utils';
 import { Store, ArrowRight, Sparkles } from 'lucide-react';
 import { PhoneInput, toE164 } from '@/components/PhoneInput';
 import { BackendStatusBanner } from '@/components/BackendStatusBanner';
@@ -17,7 +17,7 @@ import { setLocalProfile, getLocalAccount } from '@/lib/local-account';
 import { useLocalAccount } from '@/hooks/useLocalAccount';
 
 async function generateUniqueSlug(base: string): Promise<string> {
-  const root = slugify(base) || 'boutique';
+  const root = shortSlug(base);
   let candidate = root;
   let suffix = 1;
   while (suffix < 50) {
@@ -95,7 +95,7 @@ export default function Setup() {
 
     // Cas hors ligne : on enregistre tel quel
     if (!isBackendAvailable() || !user) {
-      const fallbackSlug = slugify(businessName) || 'boutique';
+      const fallbackSlug = shortSlug(businessName);
       saveOffline(fallbackSlug);
       return;
     }
@@ -105,7 +105,7 @@ export default function Setup() {
       slug = await generateUniqueSlug(businessName);
     } catch (err) {
       if (looksLikeBackendDown(err)) {
-        saveOffline(slugify(businessName) || 'boutique');
+        saveOffline(shortSlug(businessName));
         return;
       }
       toast.error('Impossible de générer le lien, réessaye');
@@ -169,7 +169,7 @@ export default function Setup() {
             </div>
             {businessName && (
               <p className="text-xs text-muted-foreground">
-                Ton lien : paylink.app/<span className="text-primary font-medium">{slugify(businessName)}</span>
+                Ton lien : paylink.app/<span className="text-primary font-medium">{shortSlug(businessName)}</span>
               </p>
             )}
           </div>
