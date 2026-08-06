@@ -69,7 +69,7 @@ export default function AdSlot({ placement, className }: AdSlotProps) {
         )}
 
         {count > 1 && !activeVideoId && (
-          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
+          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 flex z-10">
             {list.map((_, i) => (
               <button
                 key={i}
@@ -77,11 +77,16 @@ export default function AdSlot({ placement, className }: AdSlotProps) {
                   setCurrent(i);
                   setActiveVideoId(null);
                 }}
-                className={`h-1.5 rounded-full transition-all ${
-                  i === current ? 'w-5 bg-white' : 'w-1.5 bg-white/50'
-                }`}
+                className="p-3 flex items-center justify-center"
                 aria-label={`Voir publicité ${i + 1}`}
-              />
+                aria-current={i === current}
+              >
+                <span
+                  className={`block h-1.5 rounded-full transition-all ${
+                    i === current ? 'w-5 bg-white' : 'w-1.5 bg-white/50'
+                  }`}
+                />
+              </button>
             ))}
           </div>
         )}
@@ -110,7 +115,7 @@ function VideoAd({ ad, isActive, onPlay }: { ad: Ad; isActive: boolean; onPlay: 
         {parsed.thumbnailUrl ? (
           <img
             src={parsed.thumbnailUrl}
-            alt={ad.title || 'Vidéo publicitaire'}
+            alt={ad.title ? '' : 'Vidéo publicitaire'}
             className="w-full h-full object-cover"
             loading="lazy"
           />
