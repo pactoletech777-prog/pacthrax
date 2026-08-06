@@ -28,19 +28,23 @@ export default function BannerCarousel() {
           className="flex transition-transform duration-500 ease-out"
           style={{ transform: `translateX(-${current * 100}%)` }}
         >
-          {banners.map((b: any) => (
-            <a
+          {banners.map((b: any, index: number) => {
+            const Slide = b.link_url ? 'a' : 'div';
+            return (
+            <Slide
               key={b.id}
-              href={b.link_url || undefined}
-              target={b.link_url ? '_blank' : undefined}
-              rel="noopener noreferrer"
+              {...(b.link_url
+                ? { href: b.link_url, target: '_blank', rel: 'noopener noreferrer' }
+                : {})}
               className="relative w-full flex-shrink-0"
             >
               <img
                 src={b.image_url}
-                alt={b.title || 'Publicité'}
+                alt={b.title ? '' : 'Publicité'}
                 className="w-full h-40 object-cover"
-                loading="lazy"
+                loading={index === 0 ? 'eager' : 'lazy'}
+                fetchPriority={index === 0 ? 'high' : 'auto'}
+                decoding="async"
               />
               {/* Gradient overlay */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
@@ -55,26 +59,28 @@ export default function BannerCarousel() {
                   <ExternalLink className="w-4 h-4 text-white/80 flex-shrink-0 ml-2" />
                 )}
               </div>
-            </a>
-          ))}
+            </Slide>
+            );
+          })}
         </div>
 
         {/* Dots indicator */}
         {count > 1 && (
-          <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 flex gap-1.5">
+          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 flex">
             {banners.map((_: any, i: number) => (
               <button
                 key={i}
                 aria-label={`Aller à la bannière ${i + 1}`}
                 aria-current={i === current}
                 onClick={() => setCurrent(i)}
-
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  i === current
-                    ? 'w-5 bg-white'
-                    : 'w-1.5 bg-white/50'
-                }`}
-              />
+                className="p-3 flex items-center justify-center"
+              >
+                <span
+                  className={`block h-1.5 rounded-full transition-all duration-300 ${
+                    i === current ? 'w-5 bg-white' : 'w-1.5 bg-white/50'
+                  }`}
+                />
+              </button>
             ))}
           </div>
         )}

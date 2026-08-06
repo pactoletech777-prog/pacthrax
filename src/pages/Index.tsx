@@ -69,7 +69,7 @@ export default function Index() {
               <Icon className="w-6 h-6 text-accent" />
             </div>
             <div>
-              <h3 className="font-semibold text-foreground">{title}</h3>
+              <h2 className="font-semibold text-foreground">{title}</h2>
               <p className="text-sm text-muted-foreground">{desc}</p>
             </div>
           </div>

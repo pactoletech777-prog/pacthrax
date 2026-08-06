@@ -46,9 +46,10 @@ export default function AdSlot({ placement, className }: AdSlotProps) {
           >
             <img
               src={currentAd.media_url}
-              alt={currentAd.title || 'Publicité'}
+              alt={currentAd.title ? '' : 'Publicité'}
               className="w-full h-full object-cover"
               loading="lazy"
+              decoding="async"
             />
             {(currentAd.title || currentAd.link_url) && (
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-3 flex items-end justify-between">
