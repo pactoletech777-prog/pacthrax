@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { isVisibleNow } from '@/lib/schedule';
 
 export type AdKind = 'image' | 'video';
 export type AdOrientation = 'portrait' | 'landscape';
@@ -16,22 +17,28 @@ export interface Ad {
   is_active: boolean;
   priority: number;
   created_at: string;
+  starts_at: string | null;
+  ends_at: string | null;
 }
 
 export function useAds(placement: 'home' | 'shop') {
   return useQuery({
     queryKey: ['ads-active', placement],
     queryFn: async () => {
+      const nowIso = new Date().toISOString();
       const { data, error } = await supabase
         .from('ads' as any)
         .select('*')
         .eq('is_active', true)
         .in('placement', [placement, 'both'])
+        .or(`starts_at.is.null,starts_at.lte.${nowIso}`)
+        .or(`ends_at.is.null,ends_at.gte.${nowIso}`)
         .order('priority', { ascending: false })
         .order('created_at', { ascending: false });
       if (error) throw error;
-      return (data ?? []) as unknown as Ad[];
+      return ((data ?? []) as unknown as Ad[]).filter((a) => isVisibleNow(a));
     },
+    refetchInterval: 60_000,
   });
 }
 
@@ -53,7 +60,11 @@ export function useAdminAds() {
 export function useCreateAd() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (ad: Omit<Ad, 'id' | 'created_at' | 'is_active'> & { is_active?: boolean }) => {
+    mutationFn: async (ad: Omit<Ad, 'id' | 'created_at' | 'is_active' | 'starts_at' | 'ends_at'> & {
+      is_active?: boolean;
+      starts_at?: string | null;
+      ends_at?: string | null;
+    }) => {
       const { data, error } = await supabase.from('ads' as any).insert(ad as any).select().single();
       if (error) throw error;
       return data;
@@ -70,6 +81,20 @@ export function useToggleAd() {
   return useMutation({
     mutationFn: async ({ id, is_active }: { id: string; is_active: boolean }) => {
       const { error } = await supabase.from('ads' as any).update({ is_active } as any).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin-ads'] });
+      qc.invalidateQueries({ queryKey: ['ads-active'] });
+    },
+  });
+}
+
+export function useUpdateAdSchedule() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, starts_at, ends_at }: { id: string; starts_at: string | null; ends_at: string | null }) => {
+      const { error } = await supabase.from('ads' as any).update({ starts_at, ends_at } as any).eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => {

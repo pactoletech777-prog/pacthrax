@@ -1,7 +1,9 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { useIsAdmin, useAllProfiles, useAllOrders } from '@/hooks/useAdmin';
-import { useAdminBanners, useCreateBanner, useToggleBanner, useDeleteBanner, uploadBannerImage } from '@/hooks/useBanners';
+import { useAdminBanners, useCreateBanner, useToggleBanner, useDeleteBanner, useUpdateBannerSchedule, uploadBannerImage } from '@/hooks/useBanners';
+import { ScheduleFields, ScheduleBadge } from '@/components/admin/ScheduleFields';
+import { localToIso, isoToLocal } from '@/lib/schedule';
 import { useAdminPendingPayments, useValidatePayment, usePaymentSettings, useUpdatePaymentSettings } from '@/hooks/useShopPayment';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
@@ -32,6 +34,7 @@ export default function Admin() {
   const createBanner = useCreateBanner();
   const toggleBanner = useToggleBanner();
   const deleteBanner = useDeleteBanner();
+  const updateBannerSchedule = useUpdateBannerSchedule();
   const qc = useQueryClient();
 
   const { data: pendingPayments } = useAdminPendingPayments();
@@ -45,6 +48,9 @@ export default function Admin() {
 
   const [bannerTitle, setBannerTitle] = useState('');
   const [bannerLink, setBannerLink] = useState('');
+  const [bannerStart, setBannerStart] = useState('');
+  const [bannerEnd, setBannerEnd] = useState('');
+  const [bannerEdit, setBannerEdit] = useState<Record<string, { start: string; end: string }>>({});
   const [uploading, setUploading] = useState(false);
   const [copied, setCopied] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -109,9 +115,17 @@ export default function Admin() {
     setUploading(true);
     try {
       const image_url = await uploadBannerImage(file);
-      await createBanner.mutateAsync({ title: bannerTitle, image_url, link_url: bannerLink });
+      await createBanner.mutateAsync({
+        title: bannerTitle,
+        image_url,
+        link_url: bannerLink,
+        starts_at: localToIso(bannerStart),
+        ends_at: localToIso(bannerEnd),
+      });
       setBannerTitle('');
       setBannerLink('');
+      setBannerStart('');
+      setBannerEnd('');
       toast.success('Bannière ajoutée !');
     } catch (err) {
       logError('upload', err, { details: { bucket: 'banners', action: 'admin-banner' } });
@@ -440,6 +454,13 @@ export default function Admin() {
                   value={bannerLink}
                   onChange={e => setBannerLink(e.target.value)}
                 />
+                <ScheduleFields
+                  idPrefix="banner"
+                  startValue={bannerStart}
+                  endValue={bannerEnd}
+                  onStartChange={setBannerStart}
+                  onEndChange={setBannerEnd}
+                />
                 <input
                   ref={fileRef}
                   type="file"
@@ -471,6 +492,50 @@ export default function Admin() {
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-foreground truncate">{b.title || 'Sans titre'}</p>
                       <p className="text-xs text-muted-foreground truncate">{b.link_url || 'Pas de lien'}</p>
+                      <div className="mt-1"><ScheduleBadge item={b} /></div>
+                      {bannerEdit[b.id] ? (
+                        <div className="mt-2 space-y-2">
+                          <ScheduleFields
+                            idPrefix={`banner-${b.id}`}
+                            startValue={bannerEdit[b.id].start}
+                            endValue={bannerEdit[b.id].end}
+                            onStartChange={(v) => setBannerEdit(s => ({ ...s, [b.id]: { ...s[b.id], start: v } }))}
+                            onEndChange={(v) => setBannerEdit(s => ({ ...s, [b.id]: { ...s[b.id], end: v } }))}
+                          />
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              onClick={async () => {
+                                try {
+                                  await updateBannerSchedule.mutateAsync({
+                                    id: b.id,
+                                    starts_at: localToIso(bannerEdit[b.id].start),
+                                    ends_at: localToIso(bannerEdit[b.id].end),
+                                  });
+                                  setBannerEdit(s => { const n = { ...s }; delete n[b.id]; return n; });
+                                  toast.success('Programmation enregistrée');
+                                } catch (e: any) {
+                                  toast.error(e?.message ?? 'Erreur');
+                                }
+                              }}
+                            >
+                              Enregistrer
+                            </Button>
+                            <Button size="sm" variant="ghost" onClick={() => setBannerEdit(s => { const n = { ...s }; delete n[b.id]; return n; })}>
+                              Annuler
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="mt-1 h-7 px-2 text-xs"
+                          onClick={() => setBannerEdit(s => ({ ...s, [b.id]: { start: isoToLocal(b.starts_at), end: isoToLocal(b.ends_at) } }))}
+                        >
+                          Programmer
+                        </Button>
+                      )}
                     </div>
                     <div className="flex items-center gap-2">
                       <Switch
