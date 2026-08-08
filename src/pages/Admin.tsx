@@ -413,8 +413,16 @@ export default function Admin() {
           </TabsContent>
 
           <TabsContent value="banners" className="mt-4 space-y-4">
+            <Tabs defaultValue="home" className="w-full">
+              <TabsList className="w-full rounded-xl">
+                <TabsTrigger value="home" className="flex-1 gap-1"><Image className="w-3.5 h-3.5" />Accueil</TabsTrigger>
+                <TabsTrigger value="ads" className="flex-1 gap-1"><Megaphone className="w-3.5 h-3.5" />Publicités</TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="home" className="mt-4 space-y-4">
             {/* Add banner form */}
             <Card>
+
               <CardContent className="p-4 space-y-3">
                 <div className="flex items-center gap-2 mb-1">
                   <Image className="w-4 h-4 text-primary" />
