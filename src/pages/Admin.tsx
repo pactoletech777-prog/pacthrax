@@ -233,17 +233,8 @@ export default function Admin() {
         </Card>
       </div>
 
-      {/* Régie publicitaire */}
-      <div className="px-6 mb-4">
-        <Button
-          onClick={() => navigate('/admin/ads')}
-          variant="outline"
-          className="w-full justify-start gap-2 h-12 rounded-xl"
-        >
-          <Megaphone className="w-4 h-4 text-primary" />
-          <span className="flex-1 text-left">Régie publicitaire (bannières & vidéos)</span>
-        </Button>
-      </div>
+
+
 
       {/* Tabs */}
       <div className="px-6">
