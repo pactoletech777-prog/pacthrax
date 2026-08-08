@@ -15,6 +15,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ArrowLeft, Users, ShoppingBag, Crown, TrendingUp, Image, Link2, Trash2, Plus, Copy, Check, Megaphone, Wallet, CheckCircle2, XCircle, Gift, Settings2, KeyRound, AlertTriangle } from 'lucide-react';
 import { ActivationCodesTab } from '@/components/admin/ActivationCodesTab';
 import { ErrorLogsTab } from '@/components/admin/ErrorLogsTab';
+import { AdsManager } from '@/components/admin/AdsManager';
+
 import { useErrorLogs, summarizeErrors } from '@/hooks/useErrorLogs';
 import { logError } from '@/lib/error-log';
 import { toast } from 'sonner';
@@ -233,17 +235,8 @@ export default function Admin() {
         </Card>
       </div>
 
-      {/* Régie publicitaire */}
-      <div className="px-6 mb-4">
-        <Button
-          onClick={() => navigate('/admin/ads')}
-          variant="outline"
-          className="w-full justify-start gap-2 h-12 rounded-xl"
-        >
-          <Megaphone className="w-4 h-4 text-primary" />
-          <span className="flex-1 text-left">Régie publicitaire (bannières & vidéos)</span>
-        </Button>
-      </div>
+
+
 
       {/* Tabs */}
       <div className="px-6">
@@ -422,8 +415,16 @@ export default function Admin() {
           </TabsContent>
 
           <TabsContent value="banners" className="mt-4 space-y-4">
+            <Tabs defaultValue="home" className="w-full">
+              <TabsList className="w-full rounded-xl">
+                <TabsTrigger value="home" className="flex-1 gap-1"><Image className="w-3.5 h-3.5" />Accueil</TabsTrigger>
+                <TabsTrigger value="ads" className="flex-1 gap-1"><Megaphone className="w-3.5 h-3.5" />Publicités</TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="home" className="mt-4 space-y-4">
             {/* Add banner form */}
             <Card>
+
               <CardContent className="p-4 space-y-3">
                 <div className="flex items-center gap-2 mb-1">
                   <Image className="w-4 h-4 text-primary" />
@@ -492,7 +493,14 @@ export default function Admin() {
                 </Card>
               ))
             )}
+              </TabsContent>
+
+              <TabsContent value="ads" className="mt-4">
+                <AdsManager />
+              </TabsContent>
+            </Tabs>
           </TabsContent>
+
         </Tabs>
       </div>
     </div>
