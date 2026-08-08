@@ -15,6 +15,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ArrowLeft, Users, ShoppingBag, Crown, TrendingUp, Image, Link2, Trash2, Plus, Copy, Check, Megaphone, Wallet, CheckCircle2, XCircle, Gift, Settings2, KeyRound, AlertTriangle } from 'lucide-react';
 import { ActivationCodesTab } from '@/components/admin/ActivationCodesTab';
 import { ErrorLogsTab } from '@/components/admin/ErrorLogsTab';
+import { AdsManager } from '@/components/admin/AdsManager';
+
 import { useErrorLogs, summarizeErrors } from '@/hooks/useErrorLogs';
 import { logError } from '@/lib/error-log';
 import { toast } from 'sonner';
