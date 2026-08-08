@@ -4,6 +4,7 @@ import {
   useCreateAd,
   useToggleAd,
   useDeleteAd,
+  useUpdateAdSchedule,
   uploadAdImage,
   type AdKind,
   type AdOrientation,
@@ -18,7 +19,9 @@ import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Image as ImageIcon, Video as VideoIcon, Trash2, Plus } from 'lucide-react';
+import { Image as ImageIcon, Video as VideoIcon, Trash2, Plus, CalendarClock, Check } from 'lucide-react';
+import { ScheduleFields, ScheduleBadge } from '@/components/admin/ScheduleFields';
+import { localToIso, isoToLocal } from '@/lib/schedule';
 import { toast } from 'sonner';
 
 export function AdsManager() {
@@ -26,6 +29,7 @@ export function AdsManager() {
   const createAd = useCreateAd();
   const toggleAd = useToggleAd();
   const deleteAd = useDeleteAd();
+  const updateSchedule = useUpdateAdSchedule();
 
   const [kind, setKind] = useState<AdKind>('image');
   const [orientation, setOrientation] = useState<AdOrientation>('landscape');
@@ -35,6 +39,9 @@ export function AdsManager() {
   const [videoUrl, setVideoUrl] = useState('');
   const [priority, setPriority] = useState(0);
   const [uploading, setUploading] = useState(false);
+  const [startsAt, setStartsAt] = useState('');
+  const [endsAt, setEndsAt] = useState('');
+  const [editing, setEditing] = useState<Record<string, { start: string; end: string }>>({});
   const fileRef = useRef<HTMLInputElement>(null);
 
   const reset = () => {
@@ -42,6 +49,8 @@ export function AdsManager() {
     setLinkUrl('');
     setVideoUrl('');
     setPriority(0);
+    setStartsAt('');
+    setEndsAt('');
     if (fileRef.current) fileRef.current.value = '';
   };
 
@@ -59,6 +68,8 @@ export function AdsManager() {
         media_url,
         link_url: linkUrl || null,
         priority,
+        starts_at: localToIso(startsAt),
+        ends_at: localToIso(endsAt),
       });
       toast.success('Publicité image publiée !');
       reset();
@@ -84,6 +95,8 @@ export function AdsManager() {
         media_url: videoUrl,
         link_url: null,
         priority,
+        starts_at: localToIso(startsAt),
+        ends_at: localToIso(endsAt),
       });
       toast.success('Publicité vidéo publiée !');
       reset();
@@ -153,6 +166,14 @@ export function AdsManager() {
               onChange={(e) => setPriority(Number(e.target.value) || 0)}
             />
           </div>
+
+          <ScheduleFields
+            idPrefix="ad"
+            startValue={startsAt}
+            endValue={endsAt}
+            onStartChange={setStartsAt}
+            onEndChange={setEndsAt}
+          />
 
           {kind === 'image' ? (
             <>
@@ -232,7 +253,61 @@ export function AdsManager() {
                       {ad.priority > 0 && (
                         <Badge variant="outline" className="text-[10px]">P{ad.priority}</Badge>
                       )}
+                      <ScheduleBadge item={ad} />
                     </div>
+                    {editing[ad.id] ? (
+                      <div className="mt-2 space-y-2">
+                        <ScheduleFields
+                          idPrefix={`ad-${ad.id}`}
+                          startValue={editing[ad.id].start}
+                          endValue={editing[ad.id].end}
+                          onStartChange={(v) => setEditing((s) => ({ ...s, [ad.id]: { ...s[ad.id], start: v } }))}
+                          onEndChange={(v) => setEditing((s) => ({ ...s, [ad.id]: { ...s[ad.id], end: v } }))}
+                        />
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            className="gap-1"
+                            onClick={async () => {
+                              try {
+                                await updateSchedule.mutateAsync({
+                                  id: ad.id,
+                                  starts_at: localToIso(editing[ad.id].start),
+                                  ends_at: localToIso(editing[ad.id].end),
+                                });
+                                setEditing((s) => { const n = { ...s }; delete n[ad.id]; return n; });
+                                toast.success('Programmation enregistrée');
+                              } catch (e: any) {
+                                toast.error(e?.message || 'Erreur');
+                              }
+                            }}
+                          >
+                            <Check className="w-3.5 h-3.5" /> Enregistrer
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => setEditing((s) => { const n = { ...s }; delete n[ad.id]; return n; })}
+                          >
+                            Annuler
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="mt-1 h-7 px-2 text-xs gap-1"
+                        onClick={() =>
+                          setEditing((s) => ({
+                            ...s,
+                            [ad.id]: { start: isoToLocal(ad.starts_at), end: isoToLocal(ad.ends_at) },
+                          }))
+                        }
+                      >
+                        <CalendarClock className="w-3.5 h-3.5" /> Programmer
+                      </Button>
+                    )}
                   </div>
                   <div className="flex flex-col items-end gap-2">
                     <Switch
