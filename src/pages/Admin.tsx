@@ -491,7 +491,14 @@ export default function Admin() {
                 </Card>
               ))
             )}
+              </TabsContent>
+
+              <TabsContent value="ads" className="mt-4">
+                <AdsManager />
+              </TabsContent>
+            </Tabs>
           </TabsContent>
+
         </Tabs>
       </div>
     </div>
