@@ -77,6 +77,7 @@ export type Database = {
       ads: {
         Row: {
           created_at: string
+          ends_at: string | null
           id: string
           is_active: boolean
           kind: Database["public"]["Enums"]["ad_kind"]
@@ -85,11 +86,13 @@ export type Database = {
           orientation: Database["public"]["Enums"]["ad_orientation"]
           placement: Database["public"]["Enums"]["ad_placement"]
           priority: number
+          starts_at: string | null
           title: string | null
           updated_at: string
         }
         Insert: {
           created_at?: string
+          ends_at?: string | null
           id?: string
           is_active?: boolean
           kind: Database["public"]["Enums"]["ad_kind"]
@@ -98,11 +101,13 @@ export type Database = {
           orientation: Database["public"]["Enums"]["ad_orientation"]
           placement?: Database["public"]["Enums"]["ad_placement"]
           priority?: number
+          starts_at?: string | null
           title?: string | null
           updated_at?: string
         }
         Update: {
           created_at?: string
+          ends_at?: string | null
           id?: string
           is_active?: boolean
           kind?: Database["public"]["Enums"]["ad_kind"]
@@ -111,6 +116,7 @@ export type Database = {
           orientation?: Database["public"]["Enums"]["ad_orientation"]
           placement?: Database["public"]["Enums"]["ad_placement"]
           priority?: number
+          starts_at?: string | null
           title?: string | null
           updated_at?: string
         }
@@ -137,28 +143,34 @@ export type Database = {
       banners: {
         Row: {
           created_at: string
+          ends_at: string | null
           id: string
           image_url: string
           is_active: boolean
           link_url: string | null
+          starts_at: string | null
           title: string
           updated_at: string
         }
         Insert: {
           created_at?: string
+          ends_at?: string | null
           id?: string
           image_url?: string
           is_active?: boolean
           link_url?: string | null
+          starts_at?: string | null
           title?: string
           updated_at?: string
         }
         Update: {
           created_at?: string
+          ends_at?: string | null
           id?: string
           image_url?: string
           is_active?: boolean
           link_url?: string | null
+          starts_at?: string | null
           title?: string
           updated_at?: string
         }
