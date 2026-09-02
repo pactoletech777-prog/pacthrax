@@ -9,6 +9,7 @@ import { useOfflineSync } from "@/hooks/useOfflineSync";
 import { useRealtimeAdsBanners } from "@/hooks/useRealtimeAdsBanners";
 import { useLocalAccount } from "@/hooks/useLocalAccount";
 import { SyncStatusIndicator } from "@/components/SyncStatusIndicator";
+import { InstallAppBanner } from "@/components/InstallAppBanner";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Setup from "./pages/Setup";
@@ -67,6 +68,7 @@ const AppRoutes = () => {
   return (
   <>
     <SyncStatusIndicator />
+    <InstallAppBanner />
     <Routes>
     <Route path="/" element={<Index />} />
     <Route path="/login" element={<Login />} />
