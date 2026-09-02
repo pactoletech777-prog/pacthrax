@@ -173,4 +173,21 @@ export function installGlobalErrorHandlers() {
   window.addEventListener('unhandledrejection', (event) => {
     logError('app', event.reason, { severity: 'critical', details: { kind: 'unhandledrejection' } });
   });
+
+  // Coupures réseau : trace la perte de connexion (monitoring temps réel)
+  let offlineSince = 0;
+  window.addEventListener('offline', () => {
+    offlineSince = Date.now();
+  });
+  window.addEventListener('online', () => {
+    if (!offlineSince) return;
+    const seconds = Math.round((Date.now() - offlineSince) / 1000);
+    offlineSince = 0;
+    if (seconds >= 5) {
+      logError('network', `Connexion perdue pendant ${seconds}s`, {
+        severity: 'warning',
+        details: { kind: 'offline-period', seconds },
+      });
+    }
+  });
 }
