@@ -6,8 +6,10 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { useDarkMode } from "@/hooks/useDarkMode";
 import { useOfflineSync } from "@/hooks/useOfflineSync";
+import { useRealtimeAdsBanners } from "@/hooks/useRealtimeAdsBanners";
 import { useLocalAccount } from "@/hooks/useLocalAccount";
 import { SyncStatusIndicator } from "@/components/SyncStatusIndicator";
+import { InstallAppBanner } from "@/components/InstallAppBanner";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Setup from "./pages/Setup";
@@ -32,7 +34,14 @@ import { PaymentGuard } from "./components/PaymentGuard";
 import { useEffect } from "react";
 import { trackReferralClick } from "./hooks/useReferral";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: true,
+      refetchOnReconnect: true,
+    },
+  },
+});
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -45,6 +54,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
 const AppRoutes = () => {
   useOfflineSync();
+  useRealtimeAdsBanners();
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -58,6 +68,7 @@ const AppRoutes = () => {
   return (
   <>
     <SyncStatusIndicator />
+    <InstallAppBanner />
     <Routes>
     <Route path="/" element={<Index />} />
     <Route path="/login" element={<Login />} />
