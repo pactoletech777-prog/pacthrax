@@ -29,7 +29,9 @@ import Cart from "./pages/Cart";
 import Referral from "./pages/Referral";
 import Payment from "./pages/Payment";
 import PaymentSuccess from "./pages/PaymentSuccess";
+import Legal from "./pages/Legal";
 import NotFound from "./pages/NotFound";
+
 import { PaymentGuard } from "./components/PaymentGuard";
 import { useEffect } from "react";
 import { trackReferralClick } from "./hooks/useReferral";

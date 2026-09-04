@@ -7,6 +7,8 @@ import BannerCarousel from '@/components/BannerCarousel';
 import AdSlot from '@/components/AdSlot';
 import { CartButton } from '@/components/cart/CartButton';
 import { Seo, SITE_URL } from '@/components/Seo';
+import { SiteFooter } from '@/components/SiteFooter';
+
 
 
 export default function Index() {
@@ -93,6 +95,8 @@ export default function Index() {
         </p>
       </div>
       <CartButton floating />
+      <SiteFooter className="mt-4" />
     </div>
+
   );
 }
