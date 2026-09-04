@@ -29,7 +29,9 @@ import Cart from "./pages/Cart";
 import Referral from "./pages/Referral";
 import Payment from "./pages/Payment";
 import PaymentSuccess from "./pages/PaymentSuccess";
+import Legal from "./pages/Legal";
 import NotFound from "./pages/NotFound";
+
 import { PaymentGuard } from "./components/PaymentGuard";
 import { useEffect } from "react";
 import { trackReferralClick } from "./hooks/useReferral";
@@ -90,7 +92,12 @@ const AppRoutes = () => {
     <Route path="/driver/:token" element={<DriverDashboard />} />
     <Route path="/cart" element={<Cart />} />
     <Route path="/parrainage" element={<ProtectedRoute><PaymentGuard><Referral /></PaymentGuard></ProtectedRoute>} />
+    <Route path="/mentions-legales" element={<Legal />} />
+    <Route path="/cgu" element={<Legal />} />
+    <Route path="/confidentialite" element={<Legal />} />
+    <Route path="/cgv" element={<Legal />} />
     <Route path="*" element={<NotFound />} />
+
   </Routes>
   </>
   );
