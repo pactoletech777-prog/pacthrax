@@ -1,4 +1,4 @@
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
 import { Seo, SITE_URL } from '@/components/Seo';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -7,11 +7,12 @@ import { getLegalDoc, LEGAL_DOCS } from '@/content/legal';
 import NotFound from './NotFound';
 
 export default function Legal() {
-  const { slug } = useParams();
+  const { pathname } = useLocation();
   const navigate = useNavigate();
-  const doc = getLegalDoc(slug);
+  const doc = getLegalDoc(pathname.replace(/^\/+|\/+$/g, ''));
 
   if (!doc) return <NotFound />;
+
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
