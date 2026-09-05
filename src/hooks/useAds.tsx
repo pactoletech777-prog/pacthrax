@@ -19,6 +19,24 @@ export interface Ad {
   created_at: string;
   starts_at: string | null;
   ends_at: string | null;
+  owner_id?: string | null;
+}
+
+/** Publicités appartenant au vendeur connecté (formule Business). */
+export function useMyAds(userId: string | undefined) {
+  return useQuery({
+    queryKey: ['my-ads', userId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('ads' as any)
+        .select('*')
+        .eq('owner_id', userId!)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as unknown as Ad[];
+    },
+    enabled: !!userId,
+  });
 }
 
 export function useAds(placement: 'home' | 'shop') {
@@ -71,6 +89,7 @@ export function useCreateAd() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['admin-ads'] });
+      qc.invalidateQueries({ queryKey: ['my-ads'] });
       qc.invalidateQueries({ queryKey: ['ads-active'] });
     },
   });
@@ -85,6 +104,7 @@ export function useToggleAd() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['admin-ads'] });
+      qc.invalidateQueries({ queryKey: ['my-ads'] });
       qc.invalidateQueries({ queryKey: ['ads-active'] });
     },
   });
@@ -99,6 +119,7 @@ export function useUpdateAdSchedule() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['admin-ads'] });
+      qc.invalidateQueries({ queryKey: ['my-ads'] });
       qc.invalidateQueries({ queryKey: ['ads-active'] });
     },
   });
@@ -113,6 +134,7 @@ export function useDeleteAd() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['admin-ads'] });
+      qc.invalidateQueries({ queryKey: ['my-ads'] });
       qc.invalidateQueries({ queryKey: ['ads-active'] });
     },
   });
