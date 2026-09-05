@@ -859,58 +859,29 @@ export type Database = {
         Args: { _order_id: string; _status: string; _token: string }
         Returns: undefined
       }
-      generate_activation_codes:
-        | {
-            Args: { _count: number; _days?: number; _note?: string }
-            Returns: {
-              code: string
-              created_at: string
-              created_by: string | null
-              expires_at: string
-              id: string
-              note: string | null
-              plan: string
-              qr_token: string
-              status: string
-              updated_at: string
-              used_at: string | null
-              used_by: string | null
-            }[]
-            SetofOptions: {
-              from: "*"
-              to: "activation_codes"
-              isOneToOne: false
-              isSetofReturn: true
-            }
-          }
-        | {
-            Args: {
-              _count: number
-              _days?: number
-              _note?: string
-              _plan?: string
-            }
-            Returns: {
-              code: string
-              created_at: string
-              created_by: string | null
-              expires_at: string
-              id: string
-              note: string | null
-              plan: string
-              qr_token: string
-              status: string
-              updated_at: string
-              used_at: string | null
-              used_by: string | null
-            }[]
-            SetofOptions: {
-              from: "*"
-              to: "activation_codes"
-              isOneToOne: false
-              isSetofReturn: true
-            }
-          }
+      generate_activation_codes: {
+        Args: { _count: number; _days?: number; _note?: string; _plan?: string }
+        Returns: {
+          code: string
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          id: string
+          note: string | null
+          plan: string
+          qr_token: string
+          status: string
+          updated_at: string
+          used_at: string | null
+          used_by: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "activation_codes"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       generate_referral_code: { Args: never; Returns: string }
       get_driver_id_by_token: { Args: { _token: string }; Returns: string }
       has_role: {
@@ -923,41 +894,26 @@ export type Database = {
       plan_duration_days: { Args: { _plan: string }; Returns: number }
       redeem_activation_code: { Args: { _code: string }; Returns: Json }
       revoke_activation_code: { Args: { _id: string }; Returns: undefined }
-      submit_shop_payment:
-        | {
-            Args: {
-              _amount: number
-              _operator: string
-              _phone: string
-              _reference: string
-            }
-            Returns: undefined
-          }
-        | {
-            Args: {
-              _amount: number
-              _operator: string
-              _phone: string
-              _plan?: string
-              _reference: string
-            }
-            Returns: undefined
-          }
+      submit_shop_payment: {
+        Args: {
+          _amount: number
+          _operator: string
+          _phone: string
+          _plan?: string
+          _reference: string
+        }
+        Returns: undefined
+      }
       track_referral_click: { Args: { _code: string }; Returns: undefined }
-      validate_shop_payment:
-        | {
-            Args: { _decision: string; _note?: string; _target_user: string }
-            Returns: undefined
-          }
-        | {
-            Args: {
-              _decision: string
-              _note?: string
-              _plan?: string
-              _target_user: string
-            }
-            Returns: undefined
-          }
+      validate_shop_payment: {
+        Args: {
+          _decision: string
+          _note?: string
+          _plan?: string
+          _target_user: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       ad_kind: "image" | "video"
