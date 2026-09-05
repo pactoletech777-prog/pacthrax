@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
+import { PLANS, PlanId } from '@/lib/plans';
 
 export type PaymentStatus = 'pending' | 'submitted' | 'paid' | 'rejected' | 'offered';
 
@@ -17,6 +18,21 @@ export interface ActivationFee {
   enabled: boolean;
 }
 
+export interface PlanPricing {
+  amount: number;
+  days: number;
+  label: string;
+}
+
+export type ShopPlansSetting = Record<PlanId, PlanPricing> & { currency: string };
+
+const DEFAULT_PLANS: ShopPlansSetting = {
+  basic: { amount: PLANS.basic.amount, days: PLANS.basic.days, label: PLANS.basic.label },
+  pro: { amount: PLANS.pro.amount, days: PLANS.pro.days, label: PLANS.pro.label },
+  business: { amount: PLANS.business.amount, days: PLANS.business.days, label: PLANS.business.label },
+  currency: 'FCFA',
+};
+
 export function usePaymentSettings() {
   return useQuery({
     queryKey: ['app-settings', 'payment'],
@@ -24,17 +40,19 @@ export function usePaymentSettings() {
       const { data, error } = await supabase
         .from('app_settings')
         .select('key,value')
-        .in('key', ['shop_activation_fee', 'momo_accounts']);
+        .in('key', ['shop_activation_fee', 'momo_accounts', 'shop_plans']);
       if (error) throw error;
       const map = Object.fromEntries((data ?? []).map((r: any) => [r.key, r.value]));
       return {
         fee: (map.shop_activation_fee ?? { amount: 2000, currency: 'FCFA', enabled: true }) as ActivationFee,
         accounts: (map.momo_accounts ?? {}) as MomoAccounts,
+        plans: { ...DEFAULT_PLANS, ...(map.shop_plans ?? {}) } as ShopPlansSetting,
       };
     },
     staleTime: 60_000,
   });
 }
+
 
 export function useMyPaymentStatus() {
   const { user } = useAuth();
