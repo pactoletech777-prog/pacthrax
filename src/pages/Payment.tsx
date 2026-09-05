@@ -8,6 +8,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ArrowLeft, Copy, Check, Clock, ShieldCheck, XCircle, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { usePaymentSettings, useMyPaymentStatus, useSubmitShopPayment } from '@/hooks/useShopPayment';
+import { useMyPlan } from '@/hooks/usePlan';
+import { PlanPicker } from '@/components/plan/PlanPicker';
+import { PLANS, PlanId, expiryLabel, formatAmount } from '@/lib/plans';
 import { useAuth } from '@/hooks/useAuth';
 import { RedeemCodeCard } from '@/components/payment/RedeemCodeCard';
 
@@ -25,13 +28,17 @@ export default function Payment() {
   const { data: status, isLoading: stLoad } = useMyPaymentStatus();
   const submit = useSubmitShopPayment();
 
+  const { plan: activePlan, expiresAt, expired } = useMyPlan();
+  const [plan, setPlan] = useState<PlanId>('pro');
   const [operator, setOperator] = useState<string>('mtn');
   const [reference, setReference] = useState('');
   const [phone, setPhone] = useState('');
   const [copied, setCopied] = useState<string | null>(null);
 
-  const fee = settings?.fee?.amount ?? 2000;
-  const currency = settings?.fee?.currency ?? 'FCFA';
+  const pricing = settings?.plans;
+  const fee = pricing?.[plan]?.amount ?? PLANS[plan].amount;
+  const planDays = pricing?.[plan]?.days ?? PLANS[plan].days;
+  const currency = pricing?.currency ?? settings?.fee?.currency ?? 'FCFA';
   const accounts = settings?.accounts ?? {};
 
   const numberFor = (op: string) =>
@@ -51,7 +58,7 @@ export default function Payment() {
       return;
     }
     try {
-      await submit.mutateAsync({ reference: reference.trim(), phone: phone.trim(), operator, amount: fee });
+      await submit.mutateAsync({ reference: reference.trim(), phone: phone.trim(), operator, amount: fee, plan });
       toast.success('Paiement soumis ! On te répond sous 24h.', { duration: 4000 });
     } catch (e: any) {
       toast.error(e?.message ?? 'Erreur');
@@ -68,7 +75,7 @@ export default function Payment() {
   }
 
   const s = status?.payment_status ?? 'pending';
-  const isPaid = s === 'paid' || s === 'offered';
+  const isPaid = !!activePlan;
   const isSubmitted = s === 'submitted';
   const isRejected = s === 'rejected';
 
@@ -83,13 +90,14 @@ export default function Payment() {
           </button>
           <div className="flex items-center gap-2 mb-2">
             <Sparkles className="w-5 h-5 text-white" />
-            <p className="text-xs uppercase tracking-widest text-white/80 font-semibold">Activation boutique</p>
+            <p className="text-xs uppercase tracking-widest text-white/80 font-semibold">Formule {PLANS[plan].label}</p>
           </div>
           <h1 className="text-3xl font-bold text-white leading-tight">
             {fee.toLocaleString('fr-FR')} <span className="text-xl font-medium">{currency}</span>
+            <span className="text-sm font-medium text-white/80"> / {planDays} jours</span>
           </h1>
           <p className="text-white/90 text-sm mt-2 max-w-xs">
-            Un paiement unique pour ouvrir ta boutique et vendre sans limite.
+            Choisis ta formule, paie par Mobile Money, ta boutique s'ouvre après validation.
           </p>
         </div>
       </div>
@@ -101,9 +109,11 @@ export default function Payment() {
             <CardContent className="p-5 flex items-start gap-3">
               <ShieldCheck className="w-6 h-6 text-primary flex-shrink-0 mt-0.5" />
               <div className="flex-1">
-                <p className="font-semibold text-foreground">Boutique activée 🎉</p>
+                <p className="font-semibold text-foreground">
+                  Formule {activePlan ? PLANS[activePlan].label : ''} active 🎉
+                </p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  {s === 'offered' ? 'Accès offert par PayLink.' : 'Merci pour ton paiement. Tu peux vendre sans limite.'}
+                  {expiresAt ? `${expiryLabel(expiresAt)} · jusqu'au ${new Date(expiresAt).toLocaleDateString('fr-FR')}` : 'Accès actif.'}
                 </p>
                 <Button className="mt-3" size="sm" onClick={() => navigate('/dashboard')}>
                   Aller au tableau de bord
@@ -145,6 +155,20 @@ export default function Payment() {
 
         {!isPaid && (
           <>
+            {expired && (
+              <Card className="border-destructive/40 bg-destructive/5">
+                <CardContent className="p-4 text-sm text-foreground">
+                  Ta formule a expiré. Choisis une formule ci-dessous pour rouvrir ta boutique.
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Choix de la formule */}
+            <div className="space-y-2">
+              <p className="font-semibold text-foreground">Choisis ta formule</p>
+              <PlanPicker value={plan} onChange={setPlan} pricing={pricing} currentPlan={activePlan} />
+            </div>
+
             {/* Déblocage instantané par code */}
             <RedeemCodeCard onSuccess={() => navigate('/paiement/succes')} />
 
@@ -159,7 +183,7 @@ export default function Payment() {
               <CardContent className="p-5 space-y-4">
                 <div className="flex items-center gap-2">
                   <Badge className="bg-primary text-primary-foreground">1</Badge>
-                  <p className="font-semibold text-foreground">Envoie {fee.toLocaleString('fr-FR')} {currency} au numéro ci-dessous</p>
+                  <p className="font-semibold text-foreground">Envoie {formatAmount(fee)} ({PLANS[plan].label}) au numéro ci-dessous</p>
                 </div>
 
                 <div className="grid gap-2">
