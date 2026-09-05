@@ -61,7 +61,7 @@ export function useMyPaymentStatus() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('profiles')
-        .select('payment_status,payment_reference,payment_phone,payment_operator,payment_amount,payment_submitted_at,payment_validated_at,payment_admin_note')
+        .select('payment_status,payment_reference,payment_phone,payment_operator,payment_amount,payment_submitted_at,payment_validated_at,payment_admin_note,plan,plan_expires_at,payment_plan')
         .eq('user_id', user!.id)
         .maybeSingle();
       if (error) throw error;
@@ -74,6 +74,9 @@ export function useMyPaymentStatus() {
         payment_submitted_at: string | null;
         payment_validated_at: string | null;
         payment_admin_note: string | null;
+        plan: PlanId | null;
+        plan_expires_at: string | null;
+        payment_plan: PlanId | null;
       } | null;
     },
     enabled: !!user,
@@ -84,17 +87,19 @@ export function useMyPaymentStatus() {
 export function useSubmitShopPayment() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (params: { reference: string; phone: string; operator: string; amount: number }) => {
-      const { error } = await supabase.rpc('submit_shop_payment', {
+    mutationFn: async (params: { reference: string; phone: string; operator: string; amount: number; plan: PlanId }) => {
+      const { error } = await (supabase as any).rpc('submit_shop_payment', {
         _reference: params.reference,
         _phone: params.phone,
         _operator: params.operator,
         _amount: params.amount,
+        _plan: params.plan,
       });
       if (error) throw error;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['payment-status'] });
+      qc.invalidateQueries({ queryKey: ['my-plan'] });
       qc.invalidateQueries({ queryKey: ['profile'] });
     },
   });
@@ -108,7 +113,7 @@ export function useAdminPendingPayments() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('profiles')
-        .select('user_id,business_name,phone,payment_status,payment_reference,payment_phone,payment_operator,payment_amount,payment_submitted_at,payment_admin_note')
+        .select('user_id,business_name,phone,payment_status,payment_reference,payment_phone,payment_operator,payment_amount,payment_submitted_at,payment_admin_note,plan,plan_expires_at,payment_plan')
         .in('payment_status', ['submitted', 'pending', 'rejected'])
         .order('payment_submitted_at', { ascending: false, nullsFirst: false });
       if (error) throw error;
@@ -120,17 +125,19 @@ export function useAdminPendingPayments() {
 export function useValidatePayment() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (params: { userId: string; decision: 'paid' | 'rejected' | 'offered' | 'pending'; note?: string }) => {
-      const { error } = await supabase.rpc('validate_shop_payment', {
+    mutationFn: async (params: { userId: string; decision: 'paid' | 'rejected' | 'offered' | 'pending'; note?: string; plan?: PlanId | null }) => {
+      const { error } = await (supabase as any).rpc('validate_shop_payment', {
         _target_user: params.userId,
         _decision: params.decision,
         _note: params.note ?? null,
+        _plan: params.plan ?? null,
       });
       if (error) throw error;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['admin-payments'] });
       qc.invalidateQueries({ queryKey: ['admin-profiles'] });
+      qc.invalidateQueries({ queryKey: ['my-plan'] });
     },
   });
 }
@@ -138,8 +145,9 @@ export function useValidatePayment() {
 export function useUpdatePaymentSettings() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (params: { fee?: ActivationFee; accounts?: MomoAccounts }) => {
+    mutationFn: async (params: { fee?: ActivationFee; accounts?: MomoAccounts; plans?: ShopPlansSetting }) => {
       const rows: { key: string; value: any }[] = [];
+      if (params.plans) rows.push({ key: 'shop_plans', value: params.plans });
       if (params.fee) rows.push({ key: 'shop_activation_fee', value: params.fee });
       if (params.accounts) rows.push({ key: 'momo_accounts', value: params.accounts });
       if (rows.length === 0) return;
