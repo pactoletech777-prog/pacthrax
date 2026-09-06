@@ -39,6 +39,7 @@ export function ActivationCodesTab() {
   const revoke = useRevokeActivationCode();
   const [count, setCount] = useState('10');
   const [note, setNote] = useState('');
+  const [plan, setPlan] = useState<PlanId>('pro');
   const [copied, setCopied] = useState<string | null>(null);
   const [filter, setFilter] = useState<'all' | 'unused' | 'used' | 'revoked'>('unused');
 
@@ -58,7 +59,7 @@ export function ActivationCodesTab() {
     const n = parseInt(count, 10);
     if (!n || n < 1 || n > 500) return toast.error('Entre 1 et 500');
     try {
-      const created = await gen.mutateAsync({ count: n, note: note.trim() || undefined });
+      const created = await gen.mutateAsync({ count: n, note: note.trim() || undefined, plan });
       toast.success(`${created.length} codes générés`);
       setNote('');
     } catch (e: any) {
@@ -116,6 +117,19 @@ export function ActivationCodesTab() {
               className="col-span-2"
             />
           </div>
+          <div className="grid grid-cols-3 gap-2">
+            {PLAN_ORDER.map((id) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setPlan(id)}
+                className={`px-2 py-2 rounded-lg text-xs font-medium border transition ${plan === id ? 'bg-primary text-primary-foreground border-primary' : 'bg-card text-foreground border-border'}`}
+              >
+                {PLANS[id].label}
+                <span className="block text-[10px] opacity-80">{PLANS[id].days} j</span>
+              </button>
+            ))}
+          </div>
           <div className="flex gap-2">
             <Button onClick={handleGenerate} disabled={gen.isPending} className="flex-1 gap-2">
               <Plus className="w-4 h-4" />
@@ -126,7 +140,7 @@ export function ActivationCodesTab() {
             </Button>
           </div>
           <p className="text-[11px] text-muted-foreground">
-            Chaque code (8 chiffres) est valable 60 jours et débloque une boutique.
+            Chaque code (8 chiffres) est valable 60 jours et active la formule {PLANS[plan].label} ({PLANS[plan].days} jours).
           </p>
         </CardContent>
       </Card>
@@ -179,7 +193,7 @@ export function ActivationCodesTab() {
                       </Badge>
                     </div>
                     <p className="text-[11px] text-muted-foreground truncate">
-                      {c.note ? `${c.note} · ` : ''}exp. {new Date(c.expires_at).toLocaleDateString('fr-FR')}
+                      {(c as any).plan ? `${PLANS[(c as any).plan as PlanId].label} · ` : ''}{c.note ? `${c.note} · ` : ''}exp. {new Date(c.expires_at).toLocaleDateString('fr-FR')}
                     </p>
                   </div>
                   <div className="flex flex-col gap-1">
