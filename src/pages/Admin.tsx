@@ -4,6 +4,7 @@ import { useIsAdmin, useAllProfiles, useAllOrders } from '@/hooks/useAdmin';
 import { useAdminBanners, useCreateBanner, useToggleBanner, useDeleteBanner, useUpdateBannerSchedule, uploadBannerImage } from '@/hooks/useBanners';
 import { ScheduleFields, ScheduleBadge } from '@/components/admin/ScheduleFields';
 import { localToIso, isoToLocal } from '@/lib/schedule';
+import { PLAN_ORDER, PLANS, PlanId } from '@/lib/plans';
 import { useAdminPendingPayments, useValidatePayment, usePaymentSettings, useUpdatePaymentSettings } from '@/hooks/useShopPayment';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
@@ -56,6 +57,7 @@ export default function Admin() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [feeAmount, setFeeAmount] = useState<string>('');
+  const [planChoice, setPlanChoice] = useState<Record<string, PlanId>>({});
   const [mtn, setMtn] = useState('');
   const [moov, setMoov] = useState('');
   const [celtiis, setCeltiis] = useState('');
@@ -86,7 +88,7 @@ export default function Admin() {
 
   const decide = async (userId: string, decision: 'paid' | 'rejected' | 'offered') => {
     try {
-      await validatePayment.mutateAsync({ userId, decision, note: rejectNote[userId] });
+      await validatePayment.mutateAsync({ userId, decision, note: rejectNote[userId], plan: planChoice[userId] ?? null });
       toast.success(decision === 'paid' ? 'Paiement validé ✅' : decision === 'offered' ? 'Accès offert 🎁' : 'Paiement rejeté');
     } catch (e: any) {
       toast.error(e?.message ?? 'Erreur');
@@ -315,6 +317,27 @@ export default function Admin() {
                         <div className="flex justify-between"><span className="text-muted-foreground">Envoyé le</span><span className="font-medium">{p.payment_submitted_at ? new Date(p.payment_submitted_at).toLocaleString('fr-FR') : '—'}</span></div>
                       </div>
                     )}
+                    <div className="space-y-1">
+                      <p className="text-xs text-muted-foreground">
+                        Formule demandée : <span className="font-medium text-foreground">{p.payment_plan ? PLANS[p.payment_plan as PlanId].label : '—'}</span>
+                      </p>
+                      <div className="grid grid-cols-3 gap-2">
+                        {PLAN_ORDER.map((id) => {
+                          const selected = (planChoice[p.user_id] ?? p.payment_plan ?? 'pro') === id;
+                          return (
+                            <button
+                              key={id}
+                              type="button"
+                              onClick={() => setPlanChoice({ ...planChoice, [p.user_id]: id })}
+                              className={`px-2 py-2 rounded-lg text-xs font-medium border transition ${selected ? 'bg-primary text-primary-foreground border-primary' : 'bg-card text-foreground border-border'}`}
+                            >
+                              {PLANS[id].label}
+                              <span className="block text-[10px] opacity-80">{PLANS[id].days} j</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
                     <Input
                       placeholder="Note (visible si rejet)"
                       value={rejectNote[p.user_id] || ''}
