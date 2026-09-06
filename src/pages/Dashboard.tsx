@@ -247,11 +247,11 @@ export default function Dashboard() {
               enabled={{
                 whatsapp: (profile as any).share_enabled_whatsapp ?? true,
                 telegram: (profile as any).share_enabled_telegram ?? true,
-                messenger: (profile as any).share_enabled_messenger ?? true,
-                instagram: (profile as any).share_enabled_instagram ?? true,
-                tiktok: (profile as any).share_enabled_tiktok ?? true,
-                facebook: (profile as any).share_enabled_facebook ?? true,
-                facebook_marketplace: (profile as any).share_enabled_facebook_marketplace ?? true,
+                messenger: can('share_all') && ((profile as any).share_enabled_messenger ?? true),
+                instagram: can('share_all') && ((profile as any).share_enabled_instagram ?? true),
+                tiktok: can('share_all') && ((profile as any).share_enabled_tiktok ?? true),
+                facebook: can('share_all') && ((profile as any).share_enabled_facebook ?? true),
+                facebook_marketplace: can('share_all') && ((profile as any).share_enabled_facebook_marketplace ?? true),
               }}
               messageTemplate={(profile as any).share_message_template ?? null}
             />
