@@ -12,6 +12,7 @@ export interface ActivationCode {
   created_by: string | null;
   note: string | null;
   created_at: string;
+  plan: 'basic' | 'pro' | 'business';
 }
 
 export function formatCode(c: string) {
@@ -42,11 +43,12 @@ export function useActivationCodes() {
 export function useGenerateActivationCodes() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (params: { count: number; note?: string; days?: number }) => {
+    mutationFn: async (params: { count: number; note?: string; days?: number; plan?: 'basic' | 'pro' | 'business' }) => {
       const { data, error } = await (supabase as any).rpc('generate_activation_codes', {
         _count: params.count,
         _note: params.note ?? null,
         _days: params.days ?? 60,
+        _plan: params.plan ?? 'pro',
       });
       if (error) throw error;
       return (data ?? []) as ActivationCode[];
@@ -77,6 +79,7 @@ export function useRedeemActivationCode() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['payment-status'] });
       qc.invalidateQueries({ queryKey: ['profile'] });
+      qc.invalidateQueries({ queryKey: ['my-plan'] });
     },
   });
 }
