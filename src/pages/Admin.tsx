@@ -63,6 +63,11 @@ export default function Admin() {
   const [celtiis, setCeltiis] = useState('');
   const [instructions, setInstructions] = useState('');
   const [rejectNote, setRejectNote] = useState<Record<string, string>>({});
+  const [planPrices, setPlanPrices] = useState<Record<PlanId, { amount: string; days: string }>>({
+    basic: { amount: '', days: '' },
+    pro: { amount: '', days: '' },
+    business: { amount: '', days: '' },
+  });
 
   useEffect(() => {
     if (paySettings) {
@@ -71,6 +76,12 @@ export default function Admin() {
       setMoov(paySettings.accounts.moov ?? '');
       setCeltiis(paySettings.accounts.celtiis ?? '');
       setInstructions(paySettings.accounts.instructions ?? '');
+      const p = (paySettings as any).plans ?? {};
+      setPlanPrices({
+        basic: { amount: String(p.basic?.amount ?? PLANS.basic.amount), days: String(p.basic?.days ?? PLANS.basic.days) },
+        pro: { amount: String(p.pro?.amount ?? PLANS.pro.amount), days: String(p.pro?.days ?? PLANS.pro.days) },
+        business: { amount: String(p.business?.amount ?? PLANS.business.amount), days: String(p.business?.days ?? PLANS.business.days) },
+      });
     }
   }, [paySettings]);
 
@@ -79,7 +90,13 @@ export default function Admin() {
       await updatePaySettings.mutateAsync({
         fee: { amount: parseInt(feeAmount || '0', 10), currency: 'FCFA', enabled: true },
         accounts: { mtn: mtn.trim(), moov: moov.trim(), celtiis: celtiis.trim(), instructions: instructions.trim() },
-      });
+        plans: {
+          currency: 'FCFA',
+          basic: { label: PLANS.basic.label, amount: parseInt(planPrices.basic.amount || '0', 10), days: parseInt(planPrices.basic.days || '0', 10) },
+          pro: { label: PLANS.pro.label, amount: parseInt(planPrices.pro.amount || '0', 10), days: parseInt(planPrices.pro.days || '0', 10) },
+          business: { label: PLANS.business.label, amount: parseInt(planPrices.business.amount || '0', 10), days: parseInt(planPrices.business.days || '0', 10) },
+        },
+      } as any);
       toast.success('Paramètres sauvegardés');
     } catch (e: any) {
       toast.error(e?.message ?? 'Erreur');
@@ -369,6 +386,32 @@ export default function Admin() {
                   <Input type="number" min={0} value={feeAmount} onChange={(e) => setFeeAmount(e.target.value)} placeholder="2000" />
                   <span className="text-sm text-muted-foreground">FCFA</span>
                 </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-4 space-y-3">
+                <p className="text-sm font-semibold">Tarifs des formules</p>
+                {PLAN_ORDER.map((id) => (
+                  <div key={id} className="grid grid-cols-[1fr_auto_auto] items-center gap-2">
+                    <span className="text-sm text-foreground">{PLANS[id].label}</span>
+                    <Input
+                      type="number"
+                      min={0}
+                      className="w-28"
+                      value={planPrices[id].amount}
+                      onChange={(e) => setPlanPrices({ ...planPrices, [id]: { ...planPrices[id], amount: e.target.value } })}
+                      placeholder="FCFA"
+                    />
+                    <Input
+                      type="number"
+                      min={1}
+                      className="w-20"
+                      value={planPrices[id].days}
+                      onChange={(e) => setPlanPrices({ ...planPrices, [id]: { ...planPrices[id], days: e.target.value } })}
+                      placeholder="jours"
+                    />
+                  </div>
+                ))}
               </CardContent>
             </Card>
             <Card>
