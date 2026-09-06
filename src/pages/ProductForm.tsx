@@ -17,6 +17,8 @@ import { enqueueProduct } from '@/lib/offline-queue';
 import { addLocalProduct } from '@/lib/local-account';
 import { useLocalAccount } from '@/hooks/useLocalAccount';
 import { logError } from '@/lib/error-log';
+import { useMyPlan } from '@/hooks/usePlan';
+import { PLANS, minPlanFor } from '@/lib/plans';
 
 export default function ProductForm() {
   const { id } = useParams();
@@ -29,6 +31,9 @@ export default function ProductForm() {
   const addProduct = useAddProduct();
   const updateProduct = useUpdateProduct();
   const deleteProduct = useDeleteProduct();
+  const { productLimit, plan } = useMyPlan();
+  const productCount = products?.length ?? 0;
+  const limitReached = !isEdit && productLimit !== null && productCount >= productLimit;
 
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
@@ -81,6 +86,13 @@ export default function ProductForm() {
   const handleSubmit = () => {
     if (!name.trim() || !price) {
       toast.error('Nom et prix sont obligatoires');
+      return;
+    }
+    if (limitReached) {
+      toast.error(`Formule ${plan ? PLANS[plan].label : ''} : ${productLimit} produits maximum`, {
+        description: `Passe en ${PLANS[minPlanFor('stats')].label} pour des produits illimités.`,
+      });
+      navigate('/paiement');
       return;
     }
     const priceNum = parseInt(price, 10);
