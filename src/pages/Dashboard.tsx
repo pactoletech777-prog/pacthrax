@@ -24,6 +24,10 @@ import { useLocalAccount, useLocalProfile, useLocalProducts } from '@/hooks/useL
 import { toast } from 'sonner';
 import { useEffect, useRef } from 'react';
 import { MultiShareCard } from '@/components/share/MultiShareCard';
+import { useMyPlan } from '@/hooks/usePlan';
+import { LockedHint } from '@/components/plan/PlanGate';
+import { PLANS, expiryLabel } from '@/lib/plans';
+import { Megaphone, Crown, Lock } from 'lucide-react';
 import { PayLinkQrDialog } from '@/components/share/PayLinkQrDialog';
 
 export default function Dashboard() {
@@ -41,6 +45,8 @@ export default function Dashboard() {
   const displayProfile = profile ?? (localProfile ? { ...localProfile, business_name: localProfile.business_name } : null);
   const displayProducts = products ?? localProducts;
   const updateProfile = useUpdateProfile();
+  const { plan, daysLeft: planDaysLeft, expiresAt, can } = useMyPlan();
+  const goLocked = (path: string, allowed: boolean) => () => navigate(allowed ? path : '/paiement');
   const isLive = !!(profile as any)?.tiktok_is_live;
   const toggleLive = (v: boolean) => {
     if (!profile) return;
@@ -145,6 +151,28 @@ export default function Dashboard() {
             Mode hors ligne actif — ton compte et tes produits restent sur cet appareil et seront synchronisés dès que le serveur répondra.
           </div>
         )}
+        {plan && (
+          <button
+            onClick={() => navigate('/paiement')}
+            className="w-full text-left rounded-2xl border border-primary/30 bg-primary/5 p-4 flex items-center gap-3 active:scale-[0.99] transition-transform"
+          >
+            <div className="w-11 h-11 rounded-xl bg-primary text-primary-foreground flex items-center justify-center">
+              <Crown className="w-5 h-5" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="font-semibold text-foreground text-sm">Formule {PLANS[plan].label}</p>
+              <p className="text-xs text-muted-foreground">
+                {expiresAt ? expiryLabel(expiresAt) : 'Accès actif'}
+                {plan !== 'business' ? ' · Améliore ta formule' : ''}
+              </p>
+            </div>
+            {planDaysLeft !== null && planDaysLeft <= 3 && (
+              <Badge className="bg-destructive text-destructive-foreground">Bientôt fini</Badge>
+            )}
+            <ChevronRight className="w-5 h-5 text-muted-foreground" />
+          </button>
+        )}
+
         <div className="grid grid-cols-2 gap-3">
           <Button onClick={() => navigate('/products/new')} className="h-20 flex-col gap-1 rounded-xl shadow-sm" variant="default">
             <Plus className="w-6 h-6" />
@@ -178,15 +206,28 @@ export default function Dashboard() {
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <Button onClick={() => navigate('/drivers')} variant="outline" className="h-14 rounded-xl gap-2">
-            <Truck className="w-5 h-5" />
-            Livreurs
+          <Button onClick={goLocked('/drivers', can('drivers'))} variant="outline" className="h-14 rounded-xl gap-2 flex-col">
+            <span className="flex items-center gap-2">
+              {can('drivers') ? <Truck className="w-5 h-5" /> : <Lock className="w-4 h-4" />}
+              Livreurs
+            </span>
+            {!can('drivers') && <LockedHint feature="drivers" />}
           </Button>
-          <Button onClick={() => navigate('/stats')} variant="outline" className="h-14 rounded-xl gap-2">
-            <BarChart3 className="w-5 h-5" />
-            Statistiques
+          <Button onClick={goLocked('/stats', can('stats'))} variant="outline" className="h-14 rounded-xl gap-2 flex-col">
+            <span className="flex items-center gap-2">
+              {can('stats') ? <BarChart3 className="w-5 h-5" /> : <Lock className="w-4 h-4" />}
+              Statistiques
+            </span>
+            {!can('stats') && <LockedHint feature="stats" />}
           </Button>
         </div>
+
+        {can('own_ads') && (
+          <Button onClick={() => navigate('/mes-publicites')} variant="outline" className="w-full h-14 rounded-xl gap-2 border-accent text-accent">
+            <Megaphone className="w-5 h-5" />
+            Mes publicités
+          </Button>
+        )}
 
         {profile?.slug && (
           <div ref={shareRef} className="scroll-mt-4">
@@ -218,7 +259,7 @@ export default function Dashboard() {
         )}
 
 
-        {profile && (
+        {profile && can('tiktok_live') && (
           <div className={`rounded-2xl p-4 border flex items-center gap-3 ${isLive ? 'border-red-500/50 bg-red-500/10' : 'border-border bg-card'}`}>
             <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${isLive ? 'bg-red-500 text-white animate-pulse' : 'bg-muted text-muted-foreground'}`}>
               <Radio className="w-5 h-5" />
@@ -232,7 +273,7 @@ export default function Dashboard() {
         )}
 
         <button
-          onClick={() => navigate('/parrainage')}
+          onClick={goLocked('/parrainage', can('referral'))}
           className="w-full text-left rounded-2xl p-4 bg-gradient-to-br from-primary via-primary to-accent/70 text-primary-foreground shadow-lg relative overflow-hidden active:scale-[0.99] transition-transform"
         >
           <div className="absolute inset-0 opacity-30 pointer-events-none" style={{ background: 'radial-gradient(circle at 90% 0%, hsl(var(--accent) / 0.6), transparent 50%)' }} />
