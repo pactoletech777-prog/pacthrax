@@ -178,11 +178,13 @@ export default function SellerAds() {
             </div>
 
             <ScheduleFields
-              startsAt={startsAt}
-              endsAt={endsAt}
+              idPrefix="seller-ad"
+              startValue={startsAt}
+              endValue={endsAt}
               onStartChange={setStartsAt}
               onEndChange={setEndsAt}
             />
+
 
             <Button onClick={submit} disabled={createAd.isPending || uploading || reachedLimit} className="w-full h-12 rounded-xl gap-2">
               <Plus className="w-4 h-4" /> {reachedLimit ? `Limite de ${MAX_ADS} atteinte` : 'Publier'}

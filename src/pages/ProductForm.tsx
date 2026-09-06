@@ -17,6 +17,8 @@ import { enqueueProduct } from '@/lib/offline-queue';
 import { addLocalProduct } from '@/lib/local-account';
 import { useLocalAccount } from '@/hooks/useLocalAccount';
 import { logError } from '@/lib/error-log';
+import { useMyPlan } from '@/hooks/usePlan';
+import { PLANS, minPlanFor } from '@/lib/plans';
 
 export default function ProductForm() {
   const { id } = useParams();
@@ -29,6 +31,9 @@ export default function ProductForm() {
   const addProduct = useAddProduct();
   const updateProduct = useUpdateProduct();
   const deleteProduct = useDeleteProduct();
+  const { productLimit, plan } = useMyPlan();
+  const productCount = products?.length ?? 0;
+  const limitReached = !isEdit && productLimit !== null && productCount >= productLimit;
 
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
@@ -81,6 +86,13 @@ export default function ProductForm() {
   const handleSubmit = () => {
     if (!name.trim() || !price) {
       toast.error('Nom et prix sont obligatoires');
+      return;
+    }
+    if (limitReached) {
+      toast.error(`Formule ${plan ? PLANS[plan].label : ''} : ${productLimit} produits maximum`, {
+        description: `Passe en ${PLANS[minPlanFor('stats')].label} pour des produits illimités.`,
+      });
+      navigate('/paiement');
       return;
     }
     const priceNum = parseInt(price, 10);
@@ -157,6 +169,14 @@ export default function ProductForm() {
       <div className="px-6 space-y-6">
         <BackendStatusBanner />
         <OfflineQueueBanner />
+        {productLimit !== null && !isEdit && (
+          <div className={`rounded-xl border p-3 text-sm ${limitReached ? 'border-destructive/40 bg-destructive/10 text-foreground' : 'border-border bg-muted/50 text-muted-foreground'}`}>
+            {limitReached
+              ? `Tu as atteint la limite de ${productLimit} produits de ta formule. Passe en Pro pour des produits illimités.`
+              : `${productCount}/${productLimit} produits utilisés sur ta formule.`}
+          </div>
+        )}
+
         {/* Photo */}
         <label className="block cursor-pointer">
           {imageUrl ? (

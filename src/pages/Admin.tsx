@@ -4,6 +4,7 @@ import { useIsAdmin, useAllProfiles, useAllOrders } from '@/hooks/useAdmin';
 import { useAdminBanners, useCreateBanner, useToggleBanner, useDeleteBanner, useUpdateBannerSchedule, uploadBannerImage } from '@/hooks/useBanners';
 import { ScheduleFields, ScheduleBadge } from '@/components/admin/ScheduleFields';
 import { localToIso, isoToLocal } from '@/lib/schedule';
+import { PLAN_ORDER, PLANS, PlanId } from '@/lib/plans';
 import { useAdminPendingPayments, useValidatePayment, usePaymentSettings, useUpdatePaymentSettings } from '@/hooks/useShopPayment';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
@@ -56,11 +57,17 @@ export default function Admin() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [feeAmount, setFeeAmount] = useState<string>('');
+  const [planChoice, setPlanChoice] = useState<Record<string, PlanId>>({});
   const [mtn, setMtn] = useState('');
   const [moov, setMoov] = useState('');
   const [celtiis, setCeltiis] = useState('');
   const [instructions, setInstructions] = useState('');
   const [rejectNote, setRejectNote] = useState<Record<string, string>>({});
+  const [planPrices, setPlanPrices] = useState<Record<PlanId, { amount: string; days: string }>>({
+    basic: { amount: '', days: '' },
+    pro: { amount: '', days: '' },
+    business: { amount: '', days: '' },
+  });
 
   useEffect(() => {
     if (paySettings) {
@@ -69,6 +76,12 @@ export default function Admin() {
       setMoov(paySettings.accounts.moov ?? '');
       setCeltiis(paySettings.accounts.celtiis ?? '');
       setInstructions(paySettings.accounts.instructions ?? '');
+      const p = (paySettings as any).plans ?? {};
+      setPlanPrices({
+        basic: { amount: String(p.basic?.amount ?? PLANS.basic.amount), days: String(p.basic?.days ?? PLANS.basic.days) },
+        pro: { amount: String(p.pro?.amount ?? PLANS.pro.amount), days: String(p.pro?.days ?? PLANS.pro.days) },
+        business: { amount: String(p.business?.amount ?? PLANS.business.amount), days: String(p.business?.days ?? PLANS.business.days) },
+      });
     }
   }, [paySettings]);
 
@@ -77,7 +90,13 @@ export default function Admin() {
       await updatePaySettings.mutateAsync({
         fee: { amount: parseInt(feeAmount || '0', 10), currency: 'FCFA', enabled: true },
         accounts: { mtn: mtn.trim(), moov: moov.trim(), celtiis: celtiis.trim(), instructions: instructions.trim() },
-      });
+        plans: {
+          currency: 'FCFA',
+          basic: { label: PLANS.basic.label, amount: parseInt(planPrices.basic.amount || '0', 10), days: parseInt(planPrices.basic.days || '0', 10) },
+          pro: { label: PLANS.pro.label, amount: parseInt(planPrices.pro.amount || '0', 10), days: parseInt(planPrices.pro.days || '0', 10) },
+          business: { label: PLANS.business.label, amount: parseInt(planPrices.business.amount || '0', 10), days: parseInt(planPrices.business.days || '0', 10) },
+        },
+      } as any);
       toast.success('Paramètres sauvegardés');
     } catch (e: any) {
       toast.error(e?.message ?? 'Erreur');
@@ -86,7 +105,7 @@ export default function Admin() {
 
   const decide = async (userId: string, decision: 'paid' | 'rejected' | 'offered') => {
     try {
-      await validatePayment.mutateAsync({ userId, decision, note: rejectNote[userId] });
+      await validatePayment.mutateAsync({ userId, decision, note: rejectNote[userId], plan: planChoice[userId] ?? null });
       toast.success(decision === 'paid' ? 'Paiement validé ✅' : decision === 'offered' ? 'Accès offert 🎁' : 'Paiement rejeté');
     } catch (e: any) {
       toast.error(e?.message ?? 'Erreur');
@@ -315,6 +334,27 @@ export default function Admin() {
                         <div className="flex justify-between"><span className="text-muted-foreground">Envoyé le</span><span className="font-medium">{p.payment_submitted_at ? new Date(p.payment_submitted_at).toLocaleString('fr-FR') : '—'}</span></div>
                       </div>
                     )}
+                    <div className="space-y-1">
+                      <p className="text-xs text-muted-foreground">
+                        Formule demandée : <span className="font-medium text-foreground">{p.payment_plan ? PLANS[p.payment_plan as PlanId].label : '—'}</span>
+                      </p>
+                      <div className="grid grid-cols-3 gap-2">
+                        {PLAN_ORDER.map((id) => {
+                          const selected = (planChoice[p.user_id] ?? p.payment_plan ?? 'pro') === id;
+                          return (
+                            <button
+                              key={id}
+                              type="button"
+                              onClick={() => setPlanChoice({ ...planChoice, [p.user_id]: id })}
+                              className={`px-2 py-2 rounded-lg text-xs font-medium border transition ${selected ? 'bg-primary text-primary-foreground border-primary' : 'bg-card text-foreground border-border'}`}
+                            >
+                              {PLANS[id].label}
+                              <span className="block text-[10px] opacity-80">{PLANS[id].days} j</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
                     <Input
                       placeholder="Note (visible si rejet)"
                       value={rejectNote[p.user_id] || ''}
@@ -346,6 +386,32 @@ export default function Admin() {
                   <Input type="number" min={0} value={feeAmount} onChange={(e) => setFeeAmount(e.target.value)} placeholder="2000" />
                   <span className="text-sm text-muted-foreground">FCFA</span>
                 </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-4 space-y-3">
+                <p className="text-sm font-semibold">Tarifs des formules</p>
+                {PLAN_ORDER.map((id) => (
+                  <div key={id} className="grid grid-cols-[1fr_auto_auto] items-center gap-2">
+                    <span className="text-sm text-foreground">{PLANS[id].label}</span>
+                    <Input
+                      type="number"
+                      min={0}
+                      className="w-28"
+                      value={planPrices[id].amount}
+                      onChange={(e) => setPlanPrices({ ...planPrices, [id]: { ...planPrices[id], amount: e.target.value } })}
+                      placeholder="FCFA"
+                    />
+                    <Input
+                      type="number"
+                      min={1}
+                      className="w-20"
+                      value={planPrices[id].days}
+                      onChange={(e) => setPlanPrices({ ...planPrices, [id]: { ...planPrices[id], days: e.target.value } })}
+                      placeholder="jours"
+                    />
+                  </div>
+                ))}
               </CardContent>
             </Card>
             <Card>
