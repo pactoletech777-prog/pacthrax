@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Copy, Check, Ban, Download, Plus, QrCode, KeyRound } from 'lucide-react';
 import { toast } from 'sonner';
+import { PLAN_ORDER, PLANS, PlanId } from '@/lib/plans';
 import {
   useActivationCodes,
   useGenerateActivationCodes,
