@@ -66,7 +66,7 @@ export default function AdSlot({ placement, className }: AdSlotProps) {
           <VideoAd
             ad={currentAd}
             isActive={activeVideoId === currentAd.id}
-            onPlay={() => setActiveVideoId(currentAd.id)}
+            onPlay={() => { void trackPromoClick('ad', currentAd.id); setActiveVideoId(currentAd.id); }}
           />
         )}
 
