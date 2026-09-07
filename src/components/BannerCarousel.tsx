@@ -35,7 +35,12 @@ export default function BannerCarousel() {
             <Slide
               key={b.id}
               {...(b.link_url
-                ? { href: b.link_url, target: '_blank', rel: 'noopener noreferrer' }
+                ? {
+                    href: b.link_url,
+                    target: '_blank',
+                    rel: 'noopener noreferrer',
+                    onClick: () => { void trackPromoClick('banner', b.id); },
+                  }
                 : {})}
               className="relative w-full flex-shrink-0"
             >
