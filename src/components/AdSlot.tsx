@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAds, type Ad } from '@/hooks/useAds';
 import { parseVideoEmbed } from '@/lib/video-embed';
+import { trackPromoClick } from '@/lib/promo-clicks';
 import { ExternalLink, Play } from 'lucide-react';
 
 interface AdSlotProps {
