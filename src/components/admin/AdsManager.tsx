@@ -253,6 +253,9 @@ export function AdsManager() {
                       {ad.priority > 0 && (
                         <Badge variant="outline" className="text-[10px]">P{ad.priority}</Badge>
                       )}
+                      <Badge variant="outline" className="text-[10px]">
+                        {((ad as any).click_count ?? 0)} clic{(((ad as any).click_count ?? 0) > 1) ? 's' : ''}
+                      </Badge>
                       <ScheduleBadge item={ad} />
                     </div>
                     {editing[ad.id] ? (
