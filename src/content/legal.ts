@@ -238,7 +238,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     title: 'Conditions Générales de Vente',
     metaTitle: 'CGV — Activation de boutique PayLink',
     description:
-      "Frais d'activation de 2 000 FCFA, paiement Mobile Money, codes d'activation, remboursement et service client PayLink.",
+      "Frais d'activation de 3 000 FCFA, paiement Mobile Money, codes d'activation, remboursement et service client PayLink.",
     updatedAt: UPDATED,
     blocks: [
       { type: 'h2', text: 'Préambule' },
@@ -249,7 +249,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
       { type: 'h2', text: 'Article 1 — Offre et prix' },
       {
         type: 'p',
-        text: "L'accès aux fonctionnalités vendeur (boutique publique, gestion des produits, lien PayLink, QR code, tableau de bord, statistiques, parrainage, livraison) est soumis au paiement de frais d'activation de 2 000 FCFA, réglés une seule fois à l'ouverture de la boutique. Le montant applicable est celui affiché dans l'application au moment du paiement.",
+        text: "L'accès aux fonctionnalités vendeur (boutique publique, gestion des produits, lien PayLink, QR code, tableau de bord, statistiques, parrainage, livraison) est soumis au paiement de frais d'activation de 3 000 FCFA, réglés une seule fois à l'ouverture de la boutique. Le montant applicable est celui affiché dans l'application au moment du paiement.",
       },
       { type: 'h2', text: 'Article 2 — Moyens de paiement' },
       {

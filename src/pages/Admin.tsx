@@ -558,6 +558,9 @@ export default function Admin() {
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-foreground truncate">{b.title || 'Sans titre'}</p>
                       <p className="text-xs text-muted-foreground truncate">{b.link_url || 'Pas de lien'}</p>
+                      <p className="text-xs font-medium text-foreground mt-1">
+                        {(b.click_count ?? 0).toLocaleString('fr-FR')} clic{(b.click_count ?? 0) > 1 ? 's' : ''}
+                      </p>
                       <div className="mt-1"><ScheduleBadge item={b} /></div>
                       {bannerEdit[b.id] ? (
                         <div className="mt-2 space-y-2">

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useBanners } from '@/hooks/useBanners';
+import { trackPromoClick } from '@/lib/promo-clicks';
 import { ExternalLink } from 'lucide-react';
 
 export default function BannerCarousel() {
@@ -34,7 +35,12 @@ export default function BannerCarousel() {
             <Slide
               key={b.id}
               {...(b.link_url
-                ? { href: b.link_url, target: '_blank', rel: 'noopener noreferrer' }
+                ? {
+                    href: b.link_url,
+                    target: '_blank',
+                    rel: 'noopener noreferrer',
+                    onClick: () => { void trackPromoClick('banner', b.id); },
+                  }
                 : {})}
               className="relative w-full flex-shrink-0"
             >

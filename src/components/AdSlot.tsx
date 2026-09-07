@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAds, type Ad } from '@/hooks/useAds';
 import { parseVideoEmbed } from '@/lib/video-embed';
+import { trackPromoClick } from '@/lib/promo-clicks';
 import { ExternalLink, Play } from 'lucide-react';
 
 interface AdSlotProps {
@@ -42,6 +43,7 @@ export default function AdSlot({ placement, className }: AdSlotProps) {
             href={currentAd.link_url || undefined}
             target={currentAd.link_url ? '_blank' : undefined}
             rel="noopener noreferrer"
+            onClick={() => { if (currentAd.link_url) void trackPromoClick('ad', currentAd.id); }}
             className="block w-full h-full"
           >
             <img
@@ -64,7 +66,7 @@ export default function AdSlot({ placement, className }: AdSlotProps) {
           <VideoAd
             ad={currentAd}
             isActive={activeVideoId === currentAd.id}
-            onPlay={() => setActiveVideoId(currentAd.id)}
+            onPlay={() => { void trackPromoClick('ad', currentAd.id); setActiveVideoId(currentAd.id); }}
           />
         )}
 
