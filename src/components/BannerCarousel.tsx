@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useBanners } from '@/hooks/useBanners';
+import { trackPromoClick } from '@/lib/promo-clicks';
 import { ExternalLink } from 'lucide-react';
 
 export default function BannerCarousel() {
