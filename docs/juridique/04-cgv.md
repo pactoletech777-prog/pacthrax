@@ -10,7 +10,7 @@ le Vendeur auprès de ses propres clients.
 
 L'accès aux fonctionnalités vendeur (boutique publique, gestion des produits, lien
 PayLink, QR code, tableau de bord, statistiques, parrainage, livraison) est soumis au
-paiement de frais d'activation d'un montant de **2 000 FCFA**, réglés une fois lors de
+paiement de frais d'activation d'un montant de **3 000 FCFA**, réglés une fois lors de
 l'ouverture de la boutique.
 
 Le montant applicable est celui affiché dans l'application au moment du paiement.
