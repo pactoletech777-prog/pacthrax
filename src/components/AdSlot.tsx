@@ -43,6 +43,7 @@ export default function AdSlot({ placement, className }: AdSlotProps) {
             href={currentAd.link_url || undefined}
             target={currentAd.link_url ? '_blank' : undefined}
             rel="noopener noreferrer"
+            onClick={() => { if (currentAd.link_url) void trackPromoClick('ad', currentAd.id); }}
             className="block w-full h-full"
           >
             <img
