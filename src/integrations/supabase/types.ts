@@ -79,6 +79,7 @@ export type Database = {
       }
       ads: {
         Row: {
+          click_count: number
           created_at: string
           ends_at: string | null
           id: string
@@ -95,6 +96,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          click_count?: number
           created_at?: string
           ends_at?: string | null
           id?: string
@@ -111,6 +113,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          click_count?: number
           created_at?: string
           ends_at?: string | null
           id?: string
@@ -148,6 +151,7 @@ export type Database = {
       }
       banners: {
         Row: {
+          click_count: number
           created_at: string
           ends_at: string | null
           id: string
@@ -159,6 +163,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          click_count?: number
           created_at?: string
           ends_at?: string | null
           id?: string
@@ -170,6 +175,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          click_count?: number
           created_at?: string
           ends_at?: string | null
           id?: string
@@ -902,6 +908,10 @@ export type Database = {
           _plan?: string
           _reference: string
         }
+        Returns: undefined
+      }
+      track_promo_click: {
+        Args: { _id: string; _kind: string }
         Returns: undefined
       }
       track_referral_click: { Args: { _code: string }; Returns: undefined }
