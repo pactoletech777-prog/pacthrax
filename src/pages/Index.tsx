@@ -87,11 +87,11 @@ export default function Index() {
       {/* CTA */}
       <div className="px-6 py-8 space-y-3">
         <Button onClick={() => navigate('/login')} className="w-full h-14 text-lg rounded-xl gap-2" size="lg">
-          Créer ma boutique gratuite
+          Créer ma boutique maintenant
           <ArrowRight className="w-5 h-5" />
         </Button>
         <p className="text-center text-xs text-muted-foreground">
-          Gratuit • Sans carte bancaire • Prêt en 2 min
+          Sans carte bancaire • Prêt en 2 min • Rejoins des centaines de vendeurs
         </p>
       </div>
       <CartButton floating />
