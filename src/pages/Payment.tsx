@@ -207,7 +207,7 @@ export default function Payment() {
                   })}
                   {!accounts.mtn && !accounts.moov && !accounts.celtiis && (
                     <div className="p-4 rounded-xl bg-muted text-sm text-muted-foreground">
-                      Numéros MoMo non encore configurés. Contacte le support PayLink.
+                      Numéros MoMo non encore configurés. Contacte le support PACTHRAX STORE.
                     </div>
                   )}
                 </div>

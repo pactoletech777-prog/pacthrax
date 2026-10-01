@@ -12,7 +12,7 @@ export function ReferralCard({ url, code }: { url: string; code: string }) {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'Rejoins-moi sur PayLink',
+          title: 'Rejoins-moi sur PACTHRAX STORE',
           text: 'Crée ta boutique en ligne gratuitement avec mon code 🎁',
           url,
         });

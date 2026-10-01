@@ -133,12 +133,12 @@ export default function Shop() {
 
   const shopDescription =
     profile.description?.slice(0, 155) ||
-    `Découvre les produits de ${profile.business_name} sur PayLink et commande directement via WhatsApp en un clic.`;
+    `Découvre les produits de ${profile.business_name} sur PACTHRAX STORE et commande directement via WhatsApp en un clic.`;
 
   return (
     <div className="min-h-screen bg-background pb-8">
       <Seo
-        title={`${profile.business_name} — Boutique PayLink`}
+        title={`${profile.business_name} — Boutique PACTHRAX STORE`}
         description={shopDescription}
         path={`/shop/${profile.slug}`}
         image={profile.logo_url || undefined}

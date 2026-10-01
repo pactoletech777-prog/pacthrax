@@ -1,4 +1,4 @@
-# Mentions légales — PayLink
+# Mentions légales — PACTHRAX STORE
 
 _Dernière mise à jour : 3 septembre 2026_
 
@@ -17,7 +17,7 @@ _Dernière mise à jour : 3 septembre 2026_
 
 ## 2. Nom commercial du service
 
-Le service est exploité sous la marque **PayLink** ("le Service"), accessible à l'adresse
+Le service est exploité sous la marque **PACTHRAX STORE** ("le Service"), accessible à l'adresse
 https://pocket-store-africa.lovable.app et tout autre nom de domaine ultérieurement rattaché.
 
 ## 3. Hébergement

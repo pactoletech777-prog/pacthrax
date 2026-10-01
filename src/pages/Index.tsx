@@ -29,22 +29,22 @@ export default function Index() {
     <div className="min-h-screen bg-background flex flex-col">
 
       <Seo
-        title="PayLink — Créez votre boutique et vendez via WhatsApp"
-        description="PayLink permet aux vendeurs d'Afrique de l'Ouest de créer une boutique en ligne en 2 minutes, de partager un lien unique et de recevoir leurs commandes directement sur WhatsApp."
+        title="PACTHRAX STORE — Créez votre boutique et vendez via WhatsApp"
+        description="PACTHRAX STORE permet aux vendeurs d'Afrique de l'Ouest de créer une boutique en ligne en 2 minutes, de partager un lien unique et de recevoir leurs commandes directement sur WhatsApp."
         path="/"
         jsonLd={[
           {
             '@context': 'https://schema.org',
             '@type': 'WebSite',
-            name: 'PayLink',
+            name: 'PACTHRAX STORE',
             url: SITE_URL,
             description:
-              "Créez votre boutique en ligne en 2 minutes et vendez via WhatsApp avec un lien PayLink unique.",
+              "Créez votre boutique en ligne en 2 minutes et vendez via WhatsApp avec un lien PACTHRAX STORE unique.",
           },
           {
             '@context': 'https://schema.org',
             '@type': 'Organization',
-            name: 'PayLink',
+            name: 'PACTHRAX STORE',
             url: SITE_URL,
             description:
               "Plateforme mobile-first de boutiques en ligne et de commandes WhatsApp pour les vendeurs d'Afrique de l'Ouest.",
@@ -56,7 +56,7 @@ export default function Index() {
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary-foreground/20 mb-6">
           <ShoppingBag className="w-8 h-8 text-primary-foreground" />
         </div>
-        <h1 className="text-3xl font-bold text-primary-foreground mb-3">PayLink — Vendez sur WhatsApp</h1>
+        <h1 className="text-3xl font-bold text-primary-foreground mb-3">PACTHRAX STORE — Vendez sur WhatsApp</h1>
         <p className="text-primary-foreground/80 text-lg max-w-xs mx-auto leading-relaxed">
           Crée ta boutique en ligne et vends via WhatsApp en 2 minutes
         </p>

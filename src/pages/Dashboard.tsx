@@ -28,7 +28,7 @@ import { useMyPlan } from '@/hooks/usePlan';
 import { LockedHint } from '@/components/plan/PlanGate';
 import { PLANS, expiryLabel } from '@/lib/plans';
 import { Megaphone, Crown, Lock } from 'lucide-react';
-import { PayLinkQrDialog } from '@/components/share/PayLinkQrDialog';
+import { PACTHRAX STOREQrDialog } from '@/components/share/PACTHRAX STOREQrDialog';
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -73,7 +73,7 @@ export default function Dashboard() {
   const shareRef = useRef<HTMLDivElement | null>(null);
   const shareLink = () => {
     if (!displayProfile?.slug) {
-      toast.error("Configure d'abord ton lien PayLink");
+      toast.error("Configure d'abord ton lien PACTHRAX STORE");
       return;
     }
     shareRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -196,7 +196,7 @@ export default function Dashboard() {
             <span className="text-xs">Partager</span>
           </Button>
           {displayProfile?.slug && (
-            <PayLinkQrDialog
+            <PACTHRAX STOREQrDialog
               publicUrl={`${window.location.origin}/shop/${displayProfile.slug}`}
               businessName={displayProfile?.business_name}
               className="h-14 rounded-xl gap-2 col-span-2"

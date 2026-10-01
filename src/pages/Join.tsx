@@ -87,7 +87,7 @@ export default function Join() {
       }
     } else {
       try { localStorage.removeItem('paylink_ref'); } catch { /* ignore */ }
-      toast.success('Compte créé ! 🎉 Bienvenue sur PayLink');
+      toast.success('Compte créé ! 🎉 Bienvenue sur PACTHRAX STORE');
       navigate('/setup');
     }
   };
@@ -105,7 +105,7 @@ export default function Join() {
         <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary-foreground/20 mb-4">
           <ShoppingBag className="w-7 h-7 text-primary-foreground" />
         </div>
-        <h1 className="text-2xl font-bold text-primary-foreground mb-2">Rejoins PayLink 🚀</h1>
+        <h1 className="text-2xl font-bold text-primary-foreground mb-2">Rejoins PACTHRAX STORE 🚀</h1>
         <p className="text-primary-foreground/80 text-sm max-w-xs mx-auto leading-relaxed">
           Crée ta boutique en ligne gratuitement et commence à vendre via WhatsApp dès aujourd'hui
         </p>

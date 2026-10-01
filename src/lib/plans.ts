@@ -1,5 +1,5 @@
 /**
- * Formules d'abonnement PayLink.
+ * Formules d'abonnement PACTHRAX STORE.
  * Une seule source de vérité pour les prix, durées et fonctionnalités.
  */
 
@@ -43,7 +43,7 @@ export const PLANS: Record<PlanId, PlanDef> = {
     productLimit: 10,
     features: ['shop', 'orders', 'qr', 'share_basic'],
     highlights: [
-      'Boutique en ligne + lien PayLink',
+      'Boutique en ligne + lien PACTHRAX STORE',
       "Jusqu'à 10 produits",
       'Commandes WhatsApp',
       'QR code de la boutique',

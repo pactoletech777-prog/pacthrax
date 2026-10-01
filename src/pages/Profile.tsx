@@ -264,7 +264,7 @@ export default function Profile() {
         {displaySlug && (
           <div className="flex items-center gap-2 bg-muted rounded-xl p-3">
             <p className="flex-1 text-sm text-foreground truncate">
-              paylink.app/<span className="font-semibold text-primary">{displaySlug}</span>
+              pacthrax.store/<span className="font-semibold text-primary">{displaySlug}</span>
             </p>
             <button onClick={copyLink} className="text-primary">
               <Copy className="w-5 h-5" />
@@ -456,7 +456,7 @@ export default function Profile() {
               className="rounded-xl font-mono text-xs"
               rows={6}
               maxLength={600}
-              placeholder={'🛍️ {business} — Ma boutique PayLink\n\n✨ Produits phares :\n{products}\n\n👉 Commande ici : {link}'}
+              placeholder={'🛍️ {business} — Ma boutique PACTHRAX STORE\n\n✨ Produits phares :\n{products}\n\n👉 Commande ici : {link}'}
             />
             <p className="text-[11px] text-muted-foreground">
               Variables : <code>{'{business}'}</code>, <code>{'{link}'}</code>, <code>{'{products}'}</code>. Laisse vide pour utiliser le message par défaut.

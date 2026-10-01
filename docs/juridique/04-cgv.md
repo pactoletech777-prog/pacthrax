@@ -1,15 +1,15 @@
-# Conditions Générales de Vente (CGV) — Abonnement PayLink
+# Conditions Générales de Vente (CGV) — Abonnement PACTHRAX STORE
 
 _Dernière mise à jour : 3 septembre 2026_
 
-Les présentes CGV régissent la relation entre l'Éditeur de **PayLink** et le Vendeur, au
+Les présentes CGV régissent la relation entre l'Éditeur de **PACTHRAX STORE** et le Vendeur, au
 titre des frais d'activation du Service. Elles ne régissent pas les ventes réalisées par
 le Vendeur auprès de ses propres clients.
 
 ## Article 1 — Offre
 
 L'accès aux fonctionnalités vendeur (boutique publique, gestion des produits, lien
-PayLink, QR code, tableau de bord, statistiques, parrainage, livraison) est soumis au
+PACTHRAX STORE, QR code, tableau de bord, statistiques, parrainage, livraison) est soumis au
 paiement de frais d'activation d'un montant de **3 000 FCFA**, réglés une fois lors de
 l'ouverture de la boutique.
 

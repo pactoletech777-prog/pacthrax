@@ -60,9 +60,9 @@ export function InstallAppBanner() {
 
   return (
     <div className="fixed bottom-3 left-3 right-3 z-50 flex items-center gap-3 rounded-xl border border-border bg-card p-3 shadow-lg md:left-auto md:w-96">
-      <img src="/icons/icon-192.png" alt="Logo PayLink" className="h-10 w-10 rounded-lg" width={40} height={40} />
+      <img src="/icons/icon-192.png" alt="Logo PACTHRAX STORE" className="h-10 w-10 rounded-lg" width={40} height={40} />
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-foreground">Installer PayLink</p>
+        <p className="text-sm font-semibold text-foreground">Installer PACTHRAX STORE</p>
         <p className="text-xs text-muted-foreground">
           {deferred
             ? "Ajoutez l'app à votre écran d'accueil."

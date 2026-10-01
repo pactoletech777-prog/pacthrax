@@ -84,7 +84,7 @@ export function StoryShareDialog({ open, onOpenChange, product, shop }: Props) {
       const link = shop.slug ? `paylink/${shop.slug}` : 'paylink';
       ctx.font = '500 38px Montserrat, system-ui, sans-serif';
       ctx.fillStyle = 'rgba(255,255,255,0.85)';
-      ctx.fillText('Commandez sur PayLink', W / 2, H - 200);
+      ctx.fillText('Commandez sur PACTHRAX STORE', W / 2, H - 200);
       ctx.font = 'bold 44px Montserrat, system-ui, sans-serif';
       ctx.fillStyle = '#ffffff';
       ctx.fillText(link, W / 2, H - 140);

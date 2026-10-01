@@ -1,15 +1,15 @@
-# PayLink
+# PACTHRAX STORE
 
-> PayLink permet aux vendeurs d'Afrique de l'Ouest de créer une boutique en ligne en 2 minutes et de vendre via WhatsApp grâce à un lien public unique.
+> PACTHRAX STORE permet aux vendeurs d'Afrique de l'Ouest de créer une boutique en ligne en 2 minutes et de vendre via WhatsApp grâce à un lien public unique.
 
-PayLink est une application web mobile-first : le vendeur crée sa boutique, ajoute ses produits, partage son lien PayLink (ou son QR code) et reçoit les commandes de ses clients directement sur WhatsApp.
+PACTHRAX STORE est une application web mobile-first : le vendeur crée sa boutique, ajoute ses produits, partage son lien PACTHRAX STORE (ou son QR code) et reçoit les commandes de ses clients directement sur WhatsApp.
 
 ## Pages
 
-- [Accueil](/): Présentation de PayLink, création d'une boutique gratuite en 2 minutes.
+- [Accueil](/): Présentation de PACTHRAX STORE, création d'une boutique gratuite en 2 minutes.
 - [Boutique publique](/shop/exemple): Page publique d'un vendeur avec ses produits et la commande via WhatsApp.
 - [Panier](/cart): Panier multi-vendeurs pour envoyer une commande groupée.
 
 ## Optional
 
-- [Rejoindre](/join): Page d'invitation pour rejoindre PayLink via un parrainage.
+- [Rejoindre](/join): Page d'invitation pour rejoindre PACTHRAX STORE via un parrainage.

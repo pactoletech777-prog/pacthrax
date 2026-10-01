@@ -27,7 +27,7 @@ export default function Legal() {
           url: `${SITE_URL}${doc.path}`,
           description: doc.description,
           inLanguage: 'fr',
-          isPartOf: { '@type': 'WebSite', name: 'PayLink', url: SITE_URL },
+          isPartOf: { '@type': 'WebSite', name: 'PACTHRAX STORE', url: SITE_URL },
         }}
       />
 
