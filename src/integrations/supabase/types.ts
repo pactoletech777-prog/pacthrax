@@ -392,6 +392,7 @@ export type Database = {
           name: string
           price: number
           seller_id: string
+          stock: number
           updated_at: string
         }
         Insert: {
@@ -403,6 +404,7 @@ export type Database = {
           name: string
           price?: number
           seller_id: string
+          stock?: number
           updated_at?: string
         }
         Update: {
@@ -414,6 +416,7 @@ export type Database = {
           name?: string
           price?: number
           seller_id?: string
+          stock?: number
           updated_at?: string
         }
         Relationships: [
