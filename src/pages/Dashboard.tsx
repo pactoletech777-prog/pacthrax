@@ -341,6 +341,9 @@ export default function Dashboard() {
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-foreground truncate">{product.name}</p>
                       <p className="text-sm font-semibold text-primary">{formatPrice(product.price)}</p>
+                      <p className={`text-xs ${product.stock > 0 ? 'text-muted-foreground' : 'text-destructive font-medium'}`}>
+                        {product.stock > 0 ? `Stock : ${product.stock}` : 'Rupture de stock'}
+                      </p>
                     </div>
                     <ChevronRight className="w-5 h-5 text-muted-foreground flex-shrink-0" />
                   </CardContent>

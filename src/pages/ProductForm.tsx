@@ -218,6 +218,19 @@ export default function ProductForm() {
           </div>
 
           <div className="space-y-2">
+            <label className="text-sm font-medium">Quantité en stock *</label>
+            <Input
+              type="number"
+              inputMode="numeric"
+              placeholder="10"
+              value={stock}
+              onChange={(e) => setStock(e.target.value)}
+              className="h-14 rounded-xl text-lg"
+              min="0"
+            />
+          </div>
+
+          <div className="space-y-2">
             <label className="text-sm font-medium">Description (optionnel)</label>
             <Textarea
               placeholder="Décris ton produit..."
