@@ -11,7 +11,7 @@ import {
 import { QrCodeCard } from '@/components/referral/QrCodeCard';
 import { QrCode } from 'lucide-react';
 
-interface PACTHRAX STOREQrDialogProps {
+interface PayLinkQrDialogProps {
   publicUrl: string;
   businessName?: string;
   trigger?: React.ReactNode;
@@ -19,13 +19,13 @@ interface PACTHRAX STOREQrDialogProps {
   className?: string;
 }
 
-export function PACTHRAX STOREQrDialog({
+export function PayLinkQrDialog({
   publicUrl,
   businessName,
   trigger,
   variant = 'outline',
   className,
-}: PACTHRAX STOREQrDialogProps) {
+}: PayLinkQrDialogProps) {
   const [open, setOpen] = useState(false);
 
   return (

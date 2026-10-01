@@ -28,7 +28,7 @@ import { useMyPlan } from '@/hooks/usePlan';
 import { LockedHint } from '@/components/plan/PlanGate';
 import { PLANS, expiryLabel } from '@/lib/plans';
 import { Megaphone, Crown, Lock } from 'lucide-react';
-import { PACTHRAX STOREQrDialog } from '@/components/share/PACTHRAX STOREQrDialog';
+import { PayLinkQrDialog } from '@/components/share/PayLinkQrDialog';
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -196,7 +196,7 @@ export default function Dashboard() {
             <span className="text-xs">Partager</span>
           </Button>
           {displayProfile?.slug && (
-            <PACTHRAX STOREQrDialog
+            <PayLinkQrDialog
               publicUrl={`${window.location.origin}/shop/${displayProfile.slug}`}
               businessName={displayProfile?.business_name}
               className="h-14 rounded-xl gap-2 col-span-2"
