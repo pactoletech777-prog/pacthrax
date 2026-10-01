@@ -1,4 +1,4 @@
-# Pack juridique PayLink
+# Pack juridique PACTHRAX STORE
 
 Documents de référence à compléter (champs `[...]`), faire relire par un conseil juridique
 local, puis publier dans l'application.

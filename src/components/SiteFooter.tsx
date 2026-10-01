@@ -19,7 +19,7 @@ export function SiteFooter({ className = '' }: { className?: string }) {
         </ul>
       </nav>
       <p className="mt-4 text-xs text-muted-foreground">
-        © {new Date().getFullYear()} PayLink — Vendez sur WhatsApp
+        © {new Date().getFullYear()} PACTHRAX STORE — Vendez sur WhatsApp
       </p>
     </footer>
   );

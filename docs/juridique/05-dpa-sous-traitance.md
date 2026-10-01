@@ -1,9 +1,9 @@
-# Accord de sous-traitance des données (DPA) — PayLink
+# Accord de sous-traitance des données (DPA) — PACTHRAX STORE
 
 _Dernière mise à jour : 3 septembre 2026_
 
 Cet accord complète les CGU lorsque le Vendeur agit en qualité de **responsable de
-traitement** des données de ses propres clients et que l'Éditeur de PayLink agit en
+traitement** des données de ses propres clients et que l'Éditeur de PACTHRAX STORE agit en
 qualité de **sous-traitant** pour l'hébergement et le traitement technique de ces données.
 
 ## 1. Objet et durée
@@ -37,7 +37,7 @@ L'Éditeur s'engage à :
 ## 5. Obligations du Vendeur (responsable de traitement)
 
 1. Disposer d'une base légale valable pour la collecte des données de ses clients ;
-2. informer ses clients du traitement et de l'existence de PayLink comme sous-traitant ;
+2. informer ses clients du traitement et de l'existence de PACTHRAX STORE comme sous-traitant ;
 3. ne transmettre aucune donnée sensible (santé, opinions, biométrie) via le Service ;
 4. documenter ses instructions et respecter la réglementation applicable.
 

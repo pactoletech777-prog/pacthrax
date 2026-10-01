@@ -1,11 +1,11 @@
-# Conditions Générales d'Utilisation (CGU) — PayLink
+# Conditions Générales d'Utilisation (CGU) — PACTHRAX STORE
 
 _Dernière mise à jour : 3 septembre 2026_
 
 ## Article 1 — Objet
 
 Les présentes CGU définissent les conditions d'accès et d'utilisation de la plateforme
-**PayLink** ("le Service"), qui permet à un vendeur de créer une boutique en ligne, de
+**PACTHRAX STORE** ("le Service"), qui permet à un vendeur de créer une boutique en ligne, de
 publier des produits, de générer un lien public unique et un QR code, et de recevoir des
 commandes via WhatsApp.
 
@@ -13,7 +13,7 @@ L'utilisation du Service implique l'acceptation pleine et entière des présente
 
 ## Article 2 — Définitions
 
-- **Éditeur** : la société exploitant PayLink.
+- **Éditeur** : la société exploitant PACTHRAX STORE.
 - **Vendeur** : utilisateur professionnel ou particulier disposant d'un compte et d'une boutique.
 - **Client** : visiteur consultant une boutique publique et passant commande.
 - **Livreur** : utilisateur disposant d'un accès restreint aux commandes qui lui sont assignées.
@@ -66,7 +66,7 @@ tiers, dispositifs frauduleux, schémas pyramidaux et services financiers non au
 
 ## Article 7 — Rôle de l'Éditeur
 
-7.1 PayLink est un outil technique de mise en relation. L'Éditeur n'est pas partie au
+7.1 PACTHRAX STORE est un outil technique de mise en relation. L'Éditeur n'est pas partie au
 contrat de vente conclu entre le Vendeur et le Client.
 
 7.2 L'Éditeur n'encaisse pas le prix des produits vendus : les paiements des commandes se

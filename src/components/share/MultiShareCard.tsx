@@ -39,7 +39,7 @@ function buildMessage(
       .split('{products}').join(productsBlock);
   }
   const lines: string[] = [];
-  lines.push(`🛍️ ${businessName} — Ma boutique PayLink`);
+  lines.push(`🛍️ ${businessName} — Ma boutique PACTHRAX STORE`);
   lines.push('');
   if (productsBlock) {
     lines.push('✨ Produits phares :');

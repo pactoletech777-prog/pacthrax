@@ -73,7 +73,7 @@ export default function Dashboard() {
   const shareRef = useRef<HTMLDivElement | null>(null);
   const shareLink = () => {
     if (!displayProfile?.slug) {
-      toast.error("Configure d'abord ton lien PayLink");
+      toast.error("Configure d'abord ton lien PACTHRAX STORE");
       return;
     }
     shareRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });

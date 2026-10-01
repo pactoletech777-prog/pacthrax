@@ -69,8 +69,8 @@ export default function Cart() {
   return (
     <div className="min-h-screen bg-background pb-10">
       <Seo
-        title="Mon panier — PayLink"
-        description="Retrouve les produits ajoutés à ton panier PayLink et envoie ta commande directement au vendeur sur WhatsApp en un clic."
+        title="Mon panier — PACTHRAX STORE"
+        description="Retrouve les produits ajoutés à ton panier PACTHRAX STORE et envoie ta commande directement au vendeur sur WhatsApp en un clic."
         path="/cart"
       />
       <div className="bg-primary px-4 pt-6 pb-8 rounded-b-3xl flex items-center gap-3">

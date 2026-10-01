@@ -242,7 +242,7 @@ export default function Admin() {
               <p className="text-sm font-semibold text-foreground">Lien d'invitation</p>
             </div>
             <p className="text-xs text-muted-foreground mb-3">
-              Partagez ce lien pour inviter des commerçants, artisans et freelances à rejoindre PayLink.
+              Partagez ce lien pour inviter des commerçants, artisans et freelances à rejoindre PACTHRAX STORE.
             </p>
             <div className="flex gap-2">
               <Input value={inviteLink} readOnly className="text-xs bg-muted" />
@@ -254,7 +254,7 @@ export default function Admin() {
                 className="flex-shrink-0 bg-[#25D366] hover:bg-[#20bd5a] text-white"
                 onClick={() => {
                   const text = encodeURIComponent(
-                    `🚀 Rejoins PayLink et crée ta boutique en ligne gratuitement !\n\n👉 ${inviteLink}`
+                    `🚀 Rejoins PACTHRAX STORE et crée ta boutique en ligne gratuitement !\n\n👉 ${inviteLink}`
                   );
                   window.open(`https://wa.me/?text=${text}`, '_blank');
                 }}

@@ -1,4 +1,4 @@
-# Politique de confidentialité — PayLink
+# Politique de confidentialité — PACTHRAX STORE
 
 _Dernière mise à jour : 3 septembre 2026_
 
@@ -77,7 +77,7 @@ contre les mots de passe compromis, désactivation des inscriptions anonymes.
 
 ## 9. Cookies et stockage local
 
-PayLink n'utilise pas de cookies publicitaires ni de traceurs tiers. Le stockage local du
+PACTHRAX STORE n'utilise pas de cookies publicitaires ni de traceurs tiers. Le stockage local du
 navigateur est utilisé pour : la session d'authentification, le panier, le mode hors ligne
 (file de synchronisation) et les préférences d'affichage (mode sombre). Ces usages sont
 strictement nécessaires au fonctionnement du Service.

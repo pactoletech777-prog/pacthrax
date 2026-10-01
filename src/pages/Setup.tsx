@@ -118,7 +118,7 @@ export default function Setup() {
         onSuccess: () => {
           const url = `${window.location.origin}/shop/${slug}`;
           navigator.clipboard?.writeText(url).catch(() => {});
-          toast.success(`Boutique créée ! Lien copié : paylink.app/${slug}`);
+          toast.success(`Boutique créée ! Lien copié : pacthrax.store/${slug}`);
           navigate('/dashboard');
         },
         onError: (err) => {
@@ -169,7 +169,7 @@ export default function Setup() {
             </div>
             {businessName && (
               <p className="text-xs text-muted-foreground">
-                Ton lien : paylink.app/<span className="text-primary font-medium">{shortSlug(businessName)}</span>
+                Ton lien : pacthrax.store/<span className="text-primary font-medium">{shortSlug(businessName)}</span>
               </p>
             )}
           </div>

@@ -41,7 +41,7 @@ export function PayLinkQrDialog({
         <DialogHeader>
           <DialogTitle>QR code de ta boutique</DialogTitle>
           <DialogDescription>
-            Les clients scannent ce code pour ouvrir directement ta boutique PayLink.
+            Les clients scannent ce code pour ouvrir directement ta boutique PACTHRAX STORE.
           </DialogDescription>
         </DialogHeader>
         <div className="py-2">

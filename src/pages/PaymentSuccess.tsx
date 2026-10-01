@@ -45,8 +45,8 @@ export default function PaymentSuccess() {
   const share = async () => {
     if (!publicUrl) return;
     const shareData = {
-      title: profile?.business_name || 'Ma boutique PayLink',
-      text: `Découvre ma boutique sur PayLink : ${profile?.business_name ?? ''}`,
+      title: profile?.business_name || 'Ma boutique PACTHRAX STORE',
+      text: `Découvre ma boutique sur PACTHRAX STORE : ${profile?.business_name ?? ''}`,
       url: publicUrl,
     };
     try {
@@ -142,7 +142,7 @@ export default function PaymentSuccess() {
             <CardContent className="p-5 space-y-3">
               <div className="flex items-center gap-2">
                 <ExternalLink className="w-4 h-4 text-accent" />
-                <p className="font-semibold text-foreground">Ton lien PayLink public</p>
+                <p className="font-semibold text-foreground">Ton lien PACTHRAX STORE public</p>
               </div>
               <button
                 onClick={copyLink}
@@ -179,7 +179,7 @@ export default function PaymentSuccess() {
             <CardContent className="p-5 flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
               <div className="flex-1">
-                <p className="font-semibold text-foreground">Choisis d'abord ton lien PayLink</p>
+                <p className="font-semibold text-foreground">Choisis d'abord ton lien PACTHRAX STORE</p>
                 <p className="text-xs text-muted-foreground mt-1">
                   Complète ton profil pour générer ton lien public partageable.
                 </p>

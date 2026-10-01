@@ -22,17 +22,17 @@ export const LEGAL_DOCS: LegalDoc[] = [
     path: '/mentions-legales',
     navLabel: 'Mentions légales',
     title: 'Mentions légales',
-    metaTitle: 'Mentions légales — PayLink',
+    metaTitle: 'Mentions légales — PACTHRAX STORE',
     description:
-      "Éditeur, hébergement, propriété intellectuelle et signalement de contenus sur la plateforme PayLink.",
+      "Éditeur, hébergement, propriété intellectuelle et signalement de contenus sur la plateforme PACTHRAX STORE.",
     updatedAt: UPDATED,
     blocks: [
       { type: 'h2', text: '1. Éditeur du service' },
       {
         type: 'p',
-        text: "Le service PayLink est édité par Pactole Tech, dont les coordonnées complètes (forme juridique, siège social, RCCM, IFU, capital social) sont communiquées sur simple demande à l'adresse de contact ci-dessous.",
+        text: "Le service PACTHRAX STORE est édité par Pactole Tech, dont les coordonnées complètes (forme juridique, siège social, RCCM, IFU, capital social) sont communiquées sur simple demande à l'adresse de contact ci-dessous.",
       },
-      { type: 'ul', items: ['Nom commercial : PayLink', 'Directeur de la publication : le représentant légal de l\'éditeur', 'Contact : support@paylink.app'] },
+      { type: 'ul', items: ['Nom commercial : PACTHRAX STORE', 'Directeur de la publication : le représentant légal de l\'éditeur', 'Contact : support@pacthrax.store'] },
       { type: 'h2', text: '2. Hébergement' },
       {
         type: 'p',
@@ -41,7 +41,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
       { type: 'h2', text: '3. Propriété intellectuelle' },
       {
         type: 'p',
-        text: "Le code source, les interfaces, le logo, la charte graphique et les bases de données de PayLink sont protégés par le droit de la propriété intellectuelle et demeurent la propriété exclusive de l'éditeur. Toute reproduction ou extraction non autorisée est interdite.",
+        text: "Le code source, les interfaces, le logo, la charte graphique et les bases de données de PACTHRAX STORE sont protégés par le droit de la propriété intellectuelle et demeurent la propriété exclusive de l'éditeur. Toute reproduction ou extraction non autorisée est interdite.",
       },
       { type: 'h2', text: '4. Contenus publiés par les vendeurs' },
       {
@@ -51,7 +51,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
       { type: 'h2', text: '5. Signalement d’un contenu illicite' },
       {
         type: 'p',
-        text: "Tout contenu illicite peut être signalé à support@paylink.app en précisant l'adresse de la boutique concernée, la description du contenu et le motif du signalement. Tout signalement est traité sous 72 heures ouvrées.",
+        text: "Tout contenu illicite peut être signalé à support@pacthrax.store en précisant l'adresse de la boutique concernée, la description du contenu et le motif du signalement. Tout signalement est traité sous 72 heures ouvrées.",
       },
       { type: 'h2', text: '6. Droit applicable' },
       {
@@ -65,15 +65,15 @@ export const LEGAL_DOCS: LegalDoc[] = [
     path: '/cgu',
     navLabel: 'CGU',
     title: "Conditions Générales d'Utilisation",
-    metaTitle: "CGU — Conditions d'utilisation PayLink",
+    metaTitle: "CGU — Conditions d'utilisation PACTHRAX STORE",
     description:
-      "Règles d'accès et d'utilisation de PayLink : compte vendeur, contenus autorisés, parrainage, modération et responsabilité.",
+      "Règles d'accès et d'utilisation de PACTHRAX STORE : compte vendeur, contenus autorisés, parrainage, modération et responsabilité.",
     updatedAt: UPDATED,
     blocks: [
       { type: 'h2', text: 'Article 1 — Objet' },
       {
         type: 'p',
-        text: "Les présentes conditions définissent l'accès et l'utilisation de PayLink, plateforme permettant à un vendeur de créer une boutique en ligne, de publier des produits, de générer un lien public unique et un QR code, puis de recevoir des commandes via WhatsApp. L'utilisation du service implique leur acceptation pleine et entière.",
+        text: "Les présentes conditions définissent l'accès et l'utilisation de PACTHRAX STORE, plateforme permettant à un vendeur de créer une boutique en ligne, de publier des produits, de générer un lien public unique et un QR code, puis de recevoir des commandes via WhatsApp. L'utilisation du service implique leur acceptation pleine et entière.",
       },
       { type: 'h2', text: 'Article 2 — Définitions' },
       {
@@ -115,7 +115,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
       { type: 'h2', text: 'Article 7 — Rôle de l’éditeur' },
       {
         type: 'p',
-        text: "PayLink est un outil technique de mise en relation. L'éditeur n'est pas partie au contrat de vente conclu entre le vendeur et le client, n'encaisse pas le prix des produits vendus et ne garantit ni la qualité, ni la conformité, ni la livraison des produits proposés.",
+        text: "PACTHRAX STORE est un outil technique de mise en relation. L'éditeur n'est pas partie au contrat de vente conclu entre le vendeur et le client, n'encaisse pas le prix des produits vendus et ne garantit ni la qualité, ni la conformité, ni la livraison des produits proposés.",
       },
       { type: 'h2', text: 'Article 8 — Programme de parrainage' },
       {
@@ -154,15 +154,15 @@ export const LEGAL_DOCS: LegalDoc[] = [
     path: '/confidentialite',
     navLabel: 'Confidentialité',
     title: 'Politique de confidentialité',
-    metaTitle: 'Politique de confidentialité — PayLink',
+    metaTitle: 'Politique de confidentialité — PACTHRAX STORE',
     description:
-      "Données collectées, finalités, durées de conservation, sous-traitants, sécurité et exercice de vos droits sur PayLink.",
+      "Données collectées, finalités, durées de conservation, sous-traitants, sécurité et exercice de vos droits sur PACTHRAX STORE.",
     updatedAt: UPDATED,
     blocks: [
       { type: 'h2', text: '1. Responsable de traitement' },
       {
         type: 'p',
-        text: "PayLink, édité par Pactole Tech. Contact vie privée : support@paylink.app.",
+        text: "PACTHRAX STORE, édité par Pactole Tech. Contact vie privée : support@pacthrax.store.",
       },
       { type: 'h2', text: '2. Données collectées' },
       {
@@ -212,7 +212,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
       { type: 'h2', text: '7. Vos droits' },
       {
         type: 'p',
-        text: "Vous disposez des droits d'accès, de rectification, d'effacement, de limitation, d'opposition et de portabilité. Écrivez à support@paylink.app : une réponse vous est apportée sous 30 jours. Vous pouvez également saisir l'autorité de protection des données compétente.",
+        text: "Vous disposez des droits d'accès, de rectification, d'effacement, de limitation, d'opposition et de portabilité. Écrivez à support@pacthrax.store : une réponse vous est apportée sous 30 jours. Vous pouvez également saisir l'autorité de protection des données compétente.",
       },
       { type: 'h2', text: '8. Sécurité' },
       {
@@ -222,7 +222,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
       { type: 'h2', text: '9. Cookies et stockage local' },
       {
         type: 'p',
-        text: "PayLink n'utilise ni cookie publicitaire ni traceur tiers. Le stockage local du navigateur sert uniquement à la session d'authentification, au panier, au mode hors ligne et aux préférences d'affichage : ces usages sont strictement nécessaires au fonctionnement du service.",
+        text: "PACTHRAX STORE n'utilise ni cookie publicitaire ni traceur tiers. Le stockage local du navigateur sert uniquement à la session d'authentification, au panier, au mode hors ligne et aux préférences d'affichage : ces usages sont strictement nécessaires au fonctionnement du service.",
       },
       { type: 'h2', text: '10. Mineurs et violations de données' },
       {
@@ -236,20 +236,20 @@ export const LEGAL_DOCS: LegalDoc[] = [
     path: '/cgv',
     navLabel: 'CGV',
     title: 'Conditions Générales de Vente',
-    metaTitle: 'CGV — Activation de boutique PayLink',
+    metaTitle: 'CGV — Activation de boutique PACTHRAX STORE',
     description:
-      "Frais d'activation de 3 000 FCFA, paiement Mobile Money, codes d'activation, remboursement et service client PayLink.",
+      "Frais d'activation de 3 000 FCFA, paiement Mobile Money, codes d'activation, remboursement et service client PACTHRAX STORE.",
     updatedAt: UPDATED,
     blocks: [
       { type: 'h2', text: 'Préambule' },
       {
         type: 'p',
-        text: "Les présentes conditions régissent la relation entre l'éditeur de PayLink et le vendeur au titre des frais d'activation du service. Elles ne régissent pas les ventes réalisées par le vendeur auprès de ses propres clients.",
+        text: "Les présentes conditions régissent la relation entre l'éditeur de PACTHRAX STORE et le vendeur au titre des frais d'activation du service. Elles ne régissent pas les ventes réalisées par le vendeur auprès de ses propres clients.",
       },
       { type: 'h2', text: 'Article 1 — Offre et prix' },
       {
         type: 'p',
-        text: "L'accès aux fonctionnalités vendeur (boutique publique, gestion des produits, lien PayLink, QR code, tableau de bord, statistiques, parrainage, livraison) est soumis au paiement de frais d'activation de 3 000 FCFA, réglés une seule fois à l'ouverture de la boutique. Le montant applicable est celui affiché dans l'application au moment du paiement.",
+        text: "L'accès aux fonctionnalités vendeur (boutique publique, gestion des produits, lien PACTHRAX STORE, QR code, tableau de bord, statistiques, parrainage, livraison) est soumis au paiement de frais d'activation de 3 000 FCFA, réglés une seule fois à l'ouverture de la boutique. Le montant applicable est celui affiché dans l'application au moment du paiement.",
       },
       { type: 'h2', text: 'Article 2 — Moyens de paiement' },
       {
@@ -274,7 +274,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
       { type: 'h2', text: 'Article 6 — Suspension et service client' },
       {
         type: 'p',
-        text: "En cas de fraude au paiement, d'usage abusif des codes d'activation ou de violation des conditions d'utilisation, la boutique peut être suspendue sans remboursement. Service client : support@paylink.app, délai de réponse cible de 48 heures ouvrées.",
+        text: "En cas de fraude au paiement, d'usage abusif des codes d'activation ou de violation des conditions d'utilisation, la boutique peut être suspendue sans remboursement. Service client : support@pacthrax.store, délai de réponse cible de 48 heures ouvrées.",
       },
       { type: 'h2', text: 'Article 7 — Droit applicable' },
       {
