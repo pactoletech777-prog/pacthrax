@@ -451,7 +451,7 @@ export default function Shop() {
 }
 
 interface ProductCardProps {
-  product: { id: string; name: string; price: number; image_url?: string | null };
+  product: { id: string; name: string; price: number; image_url?: string | null; stock?: number };
   onOpen: () => void;
   onOrder: () => void;
   onAddToCart: () => void;
@@ -459,6 +459,8 @@ interface ProductCardProps {
 
 function ProductCard({ product, onOpen, onOrder, onAddToCart }: ProductCardProps) {
   const { avg, count } = useProductRatingSummary(product.id);
+  const stock = product.stock ?? 0;
+  const soldOut = stock <= 0;
   return (
     <Card className="overflow-hidden rounded-2xl border-0 shadow-md transition-all duration-300 hover:shadow-glow-soft hover:-translate-y-0.5 animate-fade-in">
       <button onClick={onOpen} className="block w-full text-left">
@@ -478,18 +480,23 @@ function ProductCard({ product, onOpen, onOrder, onAddToCart }: ProductCardProps
           <p className="text-primary font-bold text-sm">{formatPrice(product.price)}</p>
           <ProductRating avg={avg} count={count} />
         </div>
+        <p className={`text-xs ${soldOut ? 'text-destructive font-medium' : 'text-muted-foreground'}`}>
+          {soldOut ? 'Rupture de stock' : stock <= 5 ? `Plus que ${stock} en stock` : 'En stock'}
+        </p>
         <div className="grid grid-cols-[1fr_auto] gap-1.5">
           <button
             onClick={onOrder}
-            className="flex items-center justify-center gap-1.5 bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-xl py-2 text-xs font-semibold transition-colors"
+            disabled={soldOut}
+            className="flex items-center justify-center gap-1.5 bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-xl py-2 text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <MessageCircle className="w-3.5 h-3.5" />
-            Commander
+            {soldOut ? 'Épuisé' : 'Commander'}
           </button>
           <button
             onClick={onAddToCart}
+            disabled={soldOut}
             aria-label="Ajouter au panier"
-            className="w-9 h-9 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary flex items-center justify-center transition-colors"
+            className="w-9 h-9 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary flex items-center justify-center transition-colors disabled:opacity-50"
           >
             <ShoppingCart className="w-4 h-4" />
           </button>

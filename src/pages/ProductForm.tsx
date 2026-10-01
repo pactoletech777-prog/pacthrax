@@ -37,6 +37,7 @@ export default function ProductForm() {
 
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
+  const [stock, setStock] = useState('');
   const [description, setDescription] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [uploading, setUploading] = useState(false);
@@ -47,6 +48,7 @@ export default function ProductForm() {
       if (p) {
         setName(p.name);
         setPrice(String(p.price));
+        setStock(String(p.stock ?? 0));
         setDescription(p.description ?? '');
         setImageUrl(p.image_url ?? '');
       }
@@ -100,10 +102,15 @@ export default function ProductForm() {
       toast.error('Prix invalide');
       return;
     }
+    const stockNum = parseInt(stock || '0', 10);
+    if (isNaN(stockNum) || stockNum < 0) {
+      toast.error('Stock invalide');
+      return;
+    }
 
     if (isEdit) {
       updateProduct.mutate(
-        { id, name, price: priceNum, description, image_url: imageUrl },
+        { id, name, price: priceNum, stock: stockNum, description, image_url: imageUrl },
         {
           onSuccess: () => { toast.success('Produit mis à jour !'); navigate('/dashboard'); },
           onError: (err) => {
@@ -127,7 +134,7 @@ export default function ProductForm() {
         return;
       }
       addProduct.mutate(
-        { seller_id: user!.id, name, price: priceNum, description, image_url: imageUrl },
+        { seller_id: user!.id, name, price: priceNum, stock: stockNum, description, image_url: imageUrl },
         {
           onSuccess: () => { toast.success('Produit ajouté ! 🎉'); navigate('/dashboard'); },
           onError: (err) => {
@@ -212,6 +219,19 @@ export default function ProductForm() {
               placeholder="5000"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
+              className="h-14 rounded-xl text-lg"
+              min="0"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Quantité en stock *</label>
+            <Input
+              type="number"
+              inputMode="numeric"
+              placeholder="10"
+              value={stock}
+              onChange={(e) => setStock(e.target.value)}
               className="h-14 rounded-xl text-lg"
               min="0"
             />
