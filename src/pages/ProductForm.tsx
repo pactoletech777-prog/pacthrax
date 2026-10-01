@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { compressImage } from '@/lib/image-utils';
 import { toast } from 'sonner';
-import { ArrowLeft, Camera, Trash2, Save } from 'lucide-react';
+import { ArrowLeft, Camera, Trash2, Save, Sparkles } from 'lucide-react';
 import { BackendStatusBanner } from '@/components/BackendStatusBanner';
 import { OfflineQueueBanner } from '@/components/OfflineQueueBanner';
 import { isBackendAvailable, looksLikeBackendDown } from '@/lib/backend-status';
@@ -41,6 +41,7 @@ export default function ProductForm() {
   const [description, setDescription] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
     if (isEdit && products) {
@@ -238,7 +239,38 @@ export default function ProductForm() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium">Description (optionnel)</label>
+            <div className="flex items-center justify-between gap-2">
+              <label className="text-sm font-medium">Description (optionnel)</label>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="rounded-full h-8 gap-1"
+                disabled={generating || !name.trim()}
+                onClick={async () => {
+                  setGenerating(true);
+                  try {
+                    const { data, error } = await supabase.functions.invoke('generate-product-description', {
+                      body: { name, price, imageUrl },
+                    });
+                    let msg = (data as any)?.error;
+                    if (error && !msg) {
+                      try { msg = (await (error as any).context?.json())?.error; } catch { /* ignore */ }
+                    }
+                    if (error || msg) throw new Error(msg || 'La génération a échoué.');
+                    setDescription((data as any).description);
+                    toast.success('Description générée ✨');
+                  } catch (e) {
+                    toast.error((e as Error).message);
+                  } finally {
+                    setGenerating(false);
+                  }
+                }}
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                {generating ? 'Rédaction…' : 'Rédiger avec l’IA'}
+              </Button>
+            </div>
             <Textarea
               placeholder="Décris ton produit..."
               value={description}
