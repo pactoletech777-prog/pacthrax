@@ -6,7 +6,7 @@ PACTHRAX STORE est une application web mobile-first : le vendeur crée sa boutiq
 
 ## Pages
 
-- [Accueil](/): Présentation de PACTHRAX STORE, création d'une boutique gratuite en 2 minutes.
+- [Accueil](/): Présentation de PACTHRAX STORE, création d'une boutique en 2 minutes.
 - [Boutique publique](/shop/exemple): Page publique d'un vendeur avec ses produits et la commande via WhatsApp.
 - [Panier](/cart): Panier multi-vendeurs pour envoyer une commande groupée.
 
