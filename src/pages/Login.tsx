@@ -148,6 +148,22 @@ export default function Login() {
                 onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
               />
             </div>
+            {!isSignUp && (
+              <button
+                type="button"
+                className="text-sm text-primary underline py-1"
+                onClick={async () => {
+                  if (!email.trim()) { toast.error('Saisis ton email d’abord'); return; }
+                  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+                    redirectTo: `${window.location.origin}/reset-password`,
+                  });
+                  if (error) toast.error('Envoi impossible, réessaye');
+                  else toast.success('Email de réinitialisation envoyé 📩');
+                }}
+              >
+                Mot de passe oublié ?
+              </button>
+            )}
           </div>
 
           <Button

@@ -16,6 +16,11 @@ export function SiteFooter({ className = '' }: { className?: string }) {
               </Link>
             </li>
           ))}
+          <li>
+            <Link to="/mentions-legales" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+              Aide & contact
+            </Link>
+          </li>
         </ul>
       </nav>
       <p className="mt-4 text-xs text-muted-foreground">
