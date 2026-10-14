@@ -12,6 +12,7 @@ import { SyncStatusIndicator } from "@/components/SyncStatusIndicator";
 import { InstallAppBanner } from "@/components/InstallAppBanner";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
+import ResetPassword from "./pages/ResetPassword";
 import Setup from "./pages/Setup";
 import Dashboard from "./pages/Dashboard";
 import Profile from "./pages/Profile";
@@ -76,6 +77,7 @@ const AppRoutes = () => {
     <Routes>
     <Route path="/" element={<Index />} />
     <Route path="/login" element={<Login />} />
+    <Route path="/reset-password" element={<ResetPassword />} />
     <Route path="/join" element={<Join />} />
     <Route path="/shop/:slug" element={<Shop />} />
     <Route path="/setup" element={<Setup />} />
