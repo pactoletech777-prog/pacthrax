@@ -15,6 +15,13 @@
       "when": 1790905672300,
       "tag": "0001_allow_privileged_in_trusted_rpcs",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791991098512,
+      "tag": "0002_payment_architecture",
+      "breakpoints": true
     }
   ]
 }
