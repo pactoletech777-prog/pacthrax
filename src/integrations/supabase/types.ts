@@ -382,6 +382,104 @@ export type Database = {
           },
         ]
       }
+      payment_providers: {
+        Row: {
+          countries: string[]
+          id: string
+          is_enabled: boolean
+          label: string
+          methods: Json
+          mode: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          countries?: string[]
+          id: string
+          is_enabled?: boolean
+          label: string
+          methods?: Json
+          mode?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          countries?: string[]
+          id?: string
+          is_enabled?: boolean
+          label?: string
+          methods?: Json
+          mode?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      payment_transactions: {
+        Row: {
+          admin_note: string | null
+          amount: number
+          country: string
+          created_at: string
+          currency: string
+          id: string
+          method: string
+          payer_phone: string | null
+          product: string
+          provider: string
+          provider_response: Json | null
+          reference: string | null
+          status: Database["public"]["Enums"]["payment_tx_status"]
+          updated_at: string
+          user_id: string
+          validated_at: string | null
+        }
+        Insert: {
+          admin_note?: string | null
+          amount: number
+          country: string
+          created_at?: string
+          currency?: string
+          id?: string
+          method: string
+          payer_phone?: string | null
+          product: string
+          provider: string
+          provider_response?: Json | null
+          reference?: string | null
+          status?: Database["public"]["Enums"]["payment_tx_status"]
+          updated_at?: string
+          user_id: string
+          validated_at?: string | null
+        }
+        Update: {
+          admin_note?: string | null
+          amount?: number
+          country?: string
+          created_at?: string
+          currency?: string
+          id?: string
+          method?: string
+          payer_phone?: string | null
+          product?: string
+          provider?: string
+          provider_response?: Json | null
+          reference?: string | null
+          status?: Database["public"]["Enums"]["payment_tx_status"]
+          updated_at?: string
+          user_id?: string
+          validated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_transactions_provider_fkey"
+            columns: ["provider"]
+            isOneToOne: false
+            referencedRelation: "payment_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           created_at: string
@@ -776,6 +874,7 @@ export type Database = {
           phone: string | null
           premium_until: string | null
           slug: string | null
+          subscription_active: boolean | null
           telegram_url: string | null
           tiktok_is_live: boolean | null
           tiktok_live_started_at: string | null
@@ -802,6 +901,7 @@ export type Database = {
           phone?: string | null
           premium_until?: string | null
           slug?: string | null
+          subscription_active?: never
           telegram_url?: string | null
           tiktok_is_live?: boolean | null
           tiktok_live_started_at?: string | null
@@ -811,7 +911,7 @@ export type Database = {
           updated_at?: string | null
           user_id?: string | null
           visibility_boost_until?: string | null
-          whatsapp_number?: string | null
+          whatsapp_number?: never
         }
         Update: {
           business_name?: string | null
@@ -828,6 +928,7 @@ export type Database = {
           phone?: string | null
           premium_until?: string | null
           slug?: string | null
+          subscription_active?: never
           telegram_url?: string | null
           tiktok_is_live?: boolean | null
           tiktok_live_started_at?: string | null
@@ -837,7 +938,7 @@ export type Database = {
           updated_at?: string | null
           user_id?: string | null
           visibility_boost_until?: string | null
-          whatsapp_number?: string | null
+          whatsapp_number?: never
         }
         Relationships: []
       }
@@ -852,6 +953,17 @@ export type Database = {
     }
     Functions: {
       claim_referral_reward: { Args: { _kind: string }; Returns: Json }
+      create_payment_transaction: {
+        Args: {
+          _country: string
+          _method: string
+          _phone?: string
+          _plan: string
+          _provider: string
+          _reference?: string
+        }
+        Returns: string
+      }
       current_plan: { Args: { _user: string }; Returns: string }
       driver_get_profile: {
         Args: { _token: string }
@@ -903,6 +1015,15 @@ export type Database = {
       plan_duration_days: { Args: { _plan: string }; Returns: number }
       redeem_activation_code: { Args: { _code: string }; Returns: Json }
       revoke_activation_code: { Args: { _id: string }; Returns: undefined }
+      set_payment_transaction_status: {
+        Args: {
+          _id: string
+          _note?: string
+          _provider_response?: Json
+          _status: Database["public"]["Enums"]["payment_tx_status"]
+        }
+        Returns: undefined
+      }
       submit_shop_payment: {
         Args: {
           _amount: number
@@ -934,6 +1055,13 @@ export type Database = {
       ad_placement: "home" | "shop" | "both"
       app_role: "admin" | "user"
       driver_status: "available" | "busy" | "offline"
+      payment_tx_status:
+        | "PENDING"
+        | "SUCCESS"
+        | "FAILED"
+        | "CANCELLED"
+        | "EXPIRED"
+        | "REFUNDED"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1066,6 +1194,14 @@ export const Constants = {
       ad_placement: ["home", "shop", "both"],
       app_role: ["admin", "user"],
       driver_status: ["available", "busy", "offline"],
+      payment_tx_status: [
+        "PENDING",
+        "SUCCESS",
+        "FAILED",
+        "CANCELLED",
+        "EXPIRED",
+        "REFUNDED",
+      ],
     },
   },
 } as const
