@@ -16,6 +16,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { SellersTab } from '@/components/admin/SellersTab';
+import { TransactionsTab } from '@/components/admin/TransactionsTab';
 import { ArrowLeft, Users, ShoppingBag, Crown, TrendingUp, Image, Link2, Trash2, Plus, Copy, Check, Megaphone, Wallet, CheckCircle2, XCircle, Gift, Settings2, KeyRound, AlertTriangle } from 'lucide-react';
 import { ActivationCodesTab } from '@/components/admin/ActivationCodesTab';
 import { ErrorLogsTab } from '@/components/admin/ErrorLogsTab';
@@ -285,6 +286,7 @@ export default function Admin() {
                 </Badge>
               )}
             </TabsTrigger>
+            <TabsTrigger value="transactions" className="flex-1">Transactions</TabsTrigger>
             <TabsTrigger value="sellers" className="flex-1">Vendeurs</TabsTrigger>
             <TabsTrigger value="users" className="flex-1">Utilisateurs</TabsTrigger>
             <TabsTrigger value="codes" className="flex-1 gap-1"><KeyRound className="w-3.5 h-3.5" />Codes</TabsTrigger>
