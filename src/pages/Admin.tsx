@@ -304,6 +304,9 @@ export default function Admin() {
             </TabsTrigger>
           </TabsList>
 
+          <TabsContent value="transactions" className="mt-4">
+            <TransactionsTab />
+          </TabsContent>
           <TabsContent value="sellers" className="mt-4">
             <SellersTab profiles={profiles as any[]} />
           </TabsContent>
