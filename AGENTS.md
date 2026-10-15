@@ -1,0 +1,2 @@
+- Paiements : toute transaction passe par payment_transactions (créée PENDING via RPC, statut changé uniquement par admin ou service_role) ; seul SUCCESS active la formule. Pourquoi : un clic « payer » ne doit jamais valider un accès.
+- Clés des agrégateurs : uniquement en secrets serveur, jamais dans le code ni dans payment_providers. Pourquoi : éviter les fuites de clés.
