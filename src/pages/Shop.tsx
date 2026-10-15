@@ -91,6 +91,10 @@ export default function Shop() {
 
   const confirmOrder = () => {
     if (!profile || !orderDialog) return;
+    if (!profile.whatsapp_number) {
+      toast.error("Cette boutique n'accepte pas encore les commandes WhatsApp.");
+      return;
+    }
     persistOrder();
     const msg = buildOrderMessage();
     const cleanSellerPhone = (profile.whatsapp_number || '').replace(/[^0-9]/g, '');

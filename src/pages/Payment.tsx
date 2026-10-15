@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,7 +7,9 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ArrowLeft, Copy, Check, Clock, ShieldCheck, XCircle, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
-import { usePaymentSettings, useMyPaymentStatus, useSubmitShopPayment } from '@/hooks/useShopPayment';
+import { usePaymentSettings, useMyPaymentStatus } from '@/hooks/useShopPayment';
+import { useCreateTransaction, useMyTransactions, usePaymentProviders } from '@/hooks/usePaymentTransactions';
+import { COUNTRIES, METHOD_TYPE_LABEL, TX_STATUS_LABEL, methodsFor, providersForCountry } from '@/lib/payments/providers';
 import { useMyPlan } from '@/hooks/usePlan';
 import { PlanPicker } from '@/components/plan/PlanPicker';
 import { PLANS, PlanId, expiryLabel, formatAmount } from '@/lib/plans';
@@ -26,14 +28,28 @@ export default function Payment() {
   const { signOut } = useAuth();
   const { data: settings, isLoading: sLoad } = usePaymentSettings();
   const { data: status, isLoading: stLoad } = useMyPaymentStatus();
-  const submit = useSubmitShopPayment();
+  const createTx = useCreateTransaction();
+  const { data: providers = [] } = usePaymentProviders();
+  const { data: myTx } = useMyTransactions();
 
   const { plan: activePlan, expiresAt, expired } = useMyPlan();
   const [plan, setPlan] = useState<PlanId>('pro');
-  const [operator, setOperator] = useState<string>('mtn');
+  const [country, setCountry] = useState('BJ');
+  const [providerId, setProviderId] = useState('');
+  const [methodId, setMethodId] = useState('');
   const [reference, setReference] = useState('');
   const [phone, setPhone] = useState('');
   const [copied, setCopied] = useState<string | null>(null);
+
+  const availableProviders = useMemo(() => providersForCountry(providers, country), [providers, country]);
+  const currentProvider = availableProviders.find((p) => p.id === providerId);
+  const availableMethods = methodsFor(currentProvider, country);
+  useEffect(() => {
+    if (!availableProviders.some((p) => p.id === providerId)) setProviderId(availableProviders[0]?.id ?? '');
+  }, [availableProviders, providerId]);
+  useEffect(() => {
+    if (!availableMethods.some((m) => m.id === methodId)) setMethodId(availableMethods[0]?.id ?? '');
+  }, [availableMethods, methodId]);
 
   const pricing = settings?.plans;
   const fee = pricing?.[plan]?.amount ?? PLANS[plan].amount;
@@ -58,8 +74,9 @@ export default function Payment() {
       return;
     }
     try {
-      await submit.mutateAsync({ reference: reference.trim(), phone: phone.trim(), operator, amount: fee, plan });
-      toast.success('Paiement soumis ! On te répond sous 24h.', { duration: 4000 });
+      await createTx.mutateAsync({ provider: providerId, method: methodId, country, plan, reference: reference.trim(), phone: phone.trim() });
+      toast.success('Paiement enregistré : en attente de confirmation.', { duration: 4000 });
+      setReference('');
     } catch (e: any) {
       toast.error(e?.message ?? 'Erreur');
     }
@@ -218,59 +235,69 @@ export default function Payment() {
               </CardContent>
             </Card>
 
-            {/* Étape 2 : coller référence */}
+            {/* Étape 2 : pays / agrégateur / moyen + référence */}
             <Card>
               <CardContent className="p-5 space-y-4">
                 <div className="flex items-center gap-2">
                   <Badge className="bg-primary text-primary-foreground">2</Badge>
-                  <p className="font-semibold text-foreground">Colle la référence de transaction</p>
+                  <p className="font-semibold text-foreground">Déclare ton paiement</p>
                 </div>
 
-                <div className="grid grid-cols-4 gap-2">
-                  {OPERATORS.map((o) => (
-                    <button
-                      key={o.id}
-                      type="button"
-                      onClick={() => setOperator(o.id)}
-                      className={`px-2 py-2 rounded-lg text-xs font-medium border transition ${
-                        operator === o.id ? 'bg-primary text-primary-foreground border-primary' : 'bg-card text-foreground border-border'
-                      }`}
-                    >
-                      {o.label.split(' ')[0]}
-                    </button>
-                  ))}
+                <label className="block text-xs font-medium text-muted-foreground">Pays
+                  <select value={country} onChange={(e) => setCountry(e.target.value)}
+                    className="mt-1 w-full h-12 rounded-xl border border-border bg-card text-foreground px-3 text-base">
+                    {COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.flag} {c.label}</option>)}
+                  </select>
+                </label>
+
+                <label className="block text-xs font-medium text-muted-foreground">Agrégateur
+                  <select value={providerId} onChange={(e) => setProviderId(e.target.value)}
+                    className="mt-1 w-full h-12 rounded-xl border border-border bg-card text-foreground px-3 text-base">
+                    {availableProviders.length === 0 && <option value="">Aucun disponible pour ce pays</option>}
+                    {availableProviders.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+                  </select>
+                </label>
+
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground mb-1">Moyen de paiement</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {availableMethods.map((m) => (
+                      <button key={m.id} type="button" onClick={() => setMethodId(m.id)}
+                        className={`px-2 py-2 rounded-lg text-xs font-medium border transition text-left ${
+                          methodId === m.id ? 'bg-primary text-primary-foreground border-primary' : 'bg-card text-foreground border-border'}`}>
+                        {m.label}<span className="block opacity-70 text-[10px]">{METHOD_TYPE_LABEL[m.type]}</span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
-                <Input
-                  placeholder="Ex : ABC123456789"
-                  value={reference}
-                  onChange={(e) => setReference(e.target.value)}
-                  className="h-12 text-base font-mono"
-                  maxLength={64}
-                />
+                <Input placeholder="Référence de transaction (SMS) — ex : ABC123456789" value={reference}
+                  onChange={(e) => setReference(e.target.value)} className="h-12 text-base font-mono" maxLength={64} />
+                <Input placeholder="Ton numéro payeur (optionnel)" value={phone}
+                  onChange={(e) => setPhone(e.target.value)} className="h-12 text-base" inputMode="tel" maxLength={20} />
 
-                <Input
-                  placeholder="Ton numéro payeur (optionnel)"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="h-12 text-base"
-                  inputMode="tel"
-                  maxLength={20}
-                />
-
-                <Button
-                  onClick={handleSubmit}
-                  disabled={submit.isPending}
-                  className="w-full h-13 rounded-xl text-base"
-                >
-                  {submit.isPending ? 'Envoi…' : 'Envoyer pour vérification'}
+                <Button onClick={handleSubmit} disabled={createTx.isPending || !providerId || !methodId}
+                  className="w-full h-13 rounded-xl text-base">
+                  {createTx.isPending ? 'Envoi…' : 'Envoyer pour vérification'}
                 </Button>
 
                 <p className="text-[11px] text-muted-foreground text-center">
-                  Validation sous 24h ouvrées. Aucun débit automatique.
+                  Ta boutique et ton bouton WhatsApp s'ouvrent uniquement quand le paiement est confirmé.
                 </p>
               </CardContent>
             </Card>
+
+            {myTx && myTx.length > 0 && (
+              <Card><CardContent className="p-4 space-y-2">
+                <p className="font-semibold text-sm text-foreground">Mes paiements</p>
+                {myTx.map((t) => (
+                  <div key={t.id} className="flex justify-between text-xs">
+                    <span className="text-muted-foreground">{new Date(t.created_at).toLocaleDateString('fr-FR')} · {t.amount.toLocaleString('fr-FR')} {t.currency}</span>
+                    <span className="font-medium text-foreground">{TX_STATUS_LABEL[t.status]}</span>
+                  </div>
+                ))}
+              </CardContent></Card>
+            )}
           </>
         )}
 
