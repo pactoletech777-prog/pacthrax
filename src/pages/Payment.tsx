@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ArrowLeft, Copy, Check, Clock, ShieldCheck, XCircle, Sparkles } from 'lucide-react';
+import { ArrowLeft, Copy, Check, Clock, ShieldCheck, XCircle, Sparkles, ExternalLink } from 'lucide-react';
 import { toast } from 'sonner';
 import { usePaymentSettings, useMyPaymentStatus } from '@/hooks/useShopPayment';
 import { useCreateTransaction, useMyTransactions, usePaymentProviders } from '@/hooks/usePaymentTransactions';
@@ -200,9 +200,21 @@ export default function Payment() {
               <CardContent className="p-5 space-y-4">
                 <div className="flex items-center gap-2">
                   <Badge className="bg-primary text-primary-foreground">1</Badge>
-                  <p className="font-semibold text-foreground">Envoie {formatAmount(fee)} ({PLANS[plan].label}) au numéro ci-dessous</p>
+                  <p className="font-semibold text-foreground">Paie {formatAmount(fee)} ({PLANS[plan].label})</p>
                 </div>
 
+                <Button asChild className="w-full h-12">
+                  <a href="https://link.saspay.me/pmn_h4xllt4" target="_blank" rel="noopener noreferrer">
+                    Payer avec SasPay
+                    <ExternalLink className="ml-2 h-4 w-4 shrink-0" aria-hidden="true" />
+                  </a>
+                </Button>
+                <div role="note" className="rounded-lg border border-accent/40 bg-accent/5 p-3 text-sm text-foreground space-y-2">
+                  <p>Attention : le lien SasPay a été configuré en AED sous le nom ZENTHRA TECH. Vérifie le bénéficiaire, la devise, le montant converti et les frais avant de confirmer. Ne saisis pas le tarif FCFA dans un champ AED.</p>
+                  <p>Après paiement, conserve ta référence et reviens la déclarer ci-dessous. L’ouverture de SasPay ne valide pas le paiement : ta formule reste bloquée jusqu’à la vérification par l’administrateur.</p>
+                </div>
+
+                <p className="text-sm font-medium text-muted-foreground">Ou envoie le montant par Mobile Money au numéro ci-dessous</p>
                 <div className="grid gap-2">
                   {(['mtn', 'moov', 'celtiis'] as const).map((op) => {
                     const n = numberFor(op);
