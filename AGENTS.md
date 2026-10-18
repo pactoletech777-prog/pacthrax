@@ -1,2 +1,3 @@
 - Paiements : toute transaction passe par payment_transactions (créée PENDING via RPC, statut changé uniquement par admin ou service_role) ; seul SUCCESS active la formule. Pourquoi : un clic « payer » ne doit jamais valider un accès.
 - Clés des agrégateurs : uniquement en secrets serveur, jamais dans le code ni dans payment_providers. Pourquoi : éviter les fuites de clés.
+- Prepare SasPay WhatsApp alerts in a dedicated authenticated edge function with a server-only recipient; keep sending disabled until a Business connection and approved template exist, because preparation must not imply delivery or payment validation.
