@@ -22,6 +22,8 @@ export interface PaymentProviderRow {
   is_enabled: boolean;
   mode: 'manual' | 'sandbox' | 'live';
   sort_order: number;
+  /** Lien de paiement public de l'agrégateur (aucune clé). */
+  payment_url?: string | null;
 }
 
 /** Interface que chaque agrégateur implémente côté serveur. */

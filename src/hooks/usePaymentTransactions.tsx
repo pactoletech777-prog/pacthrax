@@ -49,6 +49,10 @@ export function useCreateTransaction() {
         _reference: p.reference ?? null, _phone: p.phone ?? null,
       });
       if (error) throw error;
+      if (p.provider === 'saspay') {
+        // Alerte admin (préparée côté serveur ; envoi désactivé tant que le domaine n'est pas configuré)
+        supabase.functions.invoke('notify-admin-payment', { body: { transactionId: data } }).catch(() => {});
+      }
       return data as string;
     },
     onSuccess: () => {
