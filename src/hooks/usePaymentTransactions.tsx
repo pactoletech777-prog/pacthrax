@@ -50,8 +50,12 @@ export function useCreateTransaction() {
       });
       if (error) throw error;
       if (p.provider === 'saspay') {
-        // Alerte admin (préparée côté serveur ; envoi désactivé tant que le domaine n'est pas configuré)
+        // Alerts stay separate from payment validation; preparation never opens access.
         supabase.functions.invoke('notify-admin-payment', { body: { transactionId: data } }).catch(() => {});
+        const { error: alertError } = await supabase.functions.invoke('notify-admin-payment-whatsapp', {
+          body: { transactionId: data },
+        });
+        if (alertError) console.error('WhatsApp alert preparation failed:', alertError.message);
       }
       return data as string;
     },
