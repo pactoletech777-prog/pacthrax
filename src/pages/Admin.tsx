@@ -275,7 +275,7 @@ export default function Admin() {
 
       {/* Tabs */}
       <div className="px-6">
-        <Tabs defaultValue="payments" className="w-full">
+        <Tabs defaultValue={new URLSearchParams(window.location.search).get('tab') ?? 'payments'} className="w-full">
           <TabsList className="w-full rounded-xl flex-wrap h-auto">
             <TabsTrigger value="payments" className="flex-1 gap-1">
               <Wallet className="w-3.5 h-3.5" />
