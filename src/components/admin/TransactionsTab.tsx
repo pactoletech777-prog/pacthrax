@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -11,8 +11,12 @@ import { PLANS } from '@/lib/plans';
 const FILTERS: (TxStatus | 'ALL')[] = ['PENDING', 'SUCCESS', 'FAILED', 'ALL'];
 
 export function TransactionsTab() {
-  const [filter, setFilter] = useState<TxStatus | 'ALL'>('PENDING');
+  const focusId = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tx') : null;
+  const [filter, setFilter] = useState<TxStatus | 'ALL'>(focusId ? 'ALL' : 'PENDING');
   const { data: txs, isLoading } = useAdminTransactions(filter);
+  useEffect(() => {
+    if (focusId && txs?.length) document.getElementById(`tx-${focusId}`)?.scrollIntoView({ block: 'center' });
+  }, [focusId, txs]);
   const { data: providers } = usePaymentProviders();
   const setStatus = useSetTransactionStatus();
   const toggle = useToggleProvider();
@@ -48,7 +52,7 @@ export function TransactionsTab() {
       {isLoading && <p className="text-sm text-muted-foreground">Chargement…</p>}
       {txs?.length === 0 && <p className="text-sm text-muted-foreground">Aucune transaction.</p>}
       {txs?.map((t) => (
-        <Card key={t.id}><CardContent className="p-4 space-y-2 text-sm">
+        <Card key={t.id} id={`tx-${t.id}`} className={t.id === focusId ? 'ring-2 ring-primary' : ''}><CardContent className="p-4 space-y-2 text-sm">
           <div className="flex justify-between items-center">
             <span className="font-semibold text-foreground">{t.amount.toLocaleString('fr-FR')} {t.currency} · {PLANS[t.product]?.label}</span>
             <Badge variant={t.status === 'SUCCESS' ? 'default' : t.status === 'PENDING' ? 'secondary' : 'destructive'}>{TX_STATUS_LABEL[t.status]}</Badge>

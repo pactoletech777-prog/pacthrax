@@ -203,16 +203,25 @@ export default function Payment() {
                   <p className="font-semibold text-foreground">Paie {formatAmount(fee)} ({PLANS[plan].label})</p>
                 </div>
 
-                <Button asChild className="w-full h-12">
-                  <a href="https://link.saspay.me/pmn_h4xllt4" target="_blank" rel="noopener noreferrer">
-                    Payer avec SasPay
-                    <ExternalLink className="ml-2 h-4 w-4 shrink-0" aria-hidden="true" />
-                  </a>
-                </Button>
-                <div role="note" className="rounded-lg border border-accent/40 bg-accent/5 p-3 text-sm text-foreground space-y-2">
-                  <p>Attention : le lien SasPay a été configuré en AED sous le nom ZENTHRA TECH. Vérifie le bénéficiaire, la devise, le montant converti et les frais avant de confirmer. Ne saisis pas le tarif FCFA dans un champ AED.</p>
-                  <p>Après paiement, conserve ta référence et reviens la déclarer ci-dessous. L’ouverture de SasPay ne valide pas le paiement : ta formule reste bloquée jusqu’à la vérification par l’administrateur.</p>
-                </div>
+                {(() => {
+                  const sas = providers.find((p) => p.id === 'saspay' && p.is_enabled && p.payment_url);
+                  if (!sas) return null;
+                  return (
+                    <>
+                      <Button asChild className="w-full h-12">
+                        <a href={sas.payment_url!} target="_blank" rel="noopener noreferrer"
+                          onClick={() => { setProviderId('saspay'); setCountry('BJ'); }}>
+                          Payer avec SasPay
+                          <ExternalLink className="ml-2 h-4 w-4 shrink-0" aria-hidden="true" />
+                        </a>
+                      </Button>
+                      <div role="note" className="rounded-lg border border-accent/40 bg-accent/5 p-3 text-sm text-foreground space-y-2">
+                        <p>Bénéficiaire : <b>PACTHRAX</b>. Saisis exactement {formatAmount(fee)} et vérifie les frais affichés par SasPay avant de confirmer.</p>
+                        <p>Après paiement, choisis « SasPay » à l'étape 2 et colle ta référence. Ta formule reste bloquée jusqu'à la vérification par l'administrateur.</p>
+                      </div>
+                    </>
+                  );
+                })()}
 
                 <p className="text-sm font-medium text-muted-foreground">Ou envoie le montant par Mobile Money au numéro ci-dessous</p>
                 <div className="grid gap-2">
