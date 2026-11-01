@@ -2,6 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
 import { buildWhatsAppAlert } from './message.ts';
+import { buildSasPayTemplateParameters, SASPAY_WHATSAPP_SENDING_ENABLED } from './template.ts';
 
 const bodySchema = z.object({ transactionId: z.string().uuid() }).strict();
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
@@ -36,8 +37,10 @@ Deno.serve(async (req) => {
     const recipientConfigured = /^\+?[1-9]\d{7,14}$/.test(recipient ?? '');
     // Preparation only: automatic sending requires a linked WhatsApp Business
     // connection and a Meta-approved template for business-initiated alerts.
+    const template = buildSasPayTemplateParameters(tx.reference, tx.amount, tx.currency, alert.link);
     return json({ prepared: true, sent: false, skipped: 'sending_disabled',
-      recipientConfigured, transactionId: tx.id, ...alert });
+      sendingEnabled: SASPAY_WHATSAPP_SENDING_ENABLED, templateStatus: 'DRAFT_NOT_SUBMITTED',
+      recipientConfigured, transactionId: tx.id, ...alert, template });
   } catch (error) {
     console.error('WhatsApp payment alert preparation failed', error instanceof Error ? error.message : 'Unknown error');
     return json({ error: 'Alert preparation failed' }, 500);
