@@ -7,6 +7,7 @@ import { useSellerDeliveryZones, calculateDeliveryFee } from '@/hooks/useDeliver
 import { useAuth } from '@/hooks/useAuth';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
 import { formatPrice } from '@/lib/image-utils';
@@ -410,10 +411,10 @@ export default function Shop() {
                 </div>
               </div>
 
-              <button onClick={confirmOrder}
-                className="w-full flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-xl py-3 text-sm font-semibold transition-colors">
+              {profile.whatsapp_number && <Button onClick={confirmOrder}
+                className="w-full gap-2">
                 <MessageCircle className="w-5 h-5" /> Commander via WhatsApp
-              </button>
+              </Button>}
 
               {(() => {
                 const extraLinks = getSellerSocialLinks(profile as SellerSocialProfile, {
