@@ -5,3 +5,4 @@
 - [x] Préparer l’alerte WhatsApp SasPay et tester lien, déclaration, transaction ciblée et blocage avant validation avec un compte dédié ; nettoyer les seules données de test.
 - [x] Enregistrer le numéro de réception WhatsApp fourni dans la configuration privée du serveur.
 - [ ] Activer l’envoi WhatsApp — attend connexion WhatsApp Business et modèle approuvé.
+- [x] Préparer le modèle WhatsApp SasPay à soumettre : référence, montant, lien exact, exemples fictifs et verrou d’envoi désactivé.
