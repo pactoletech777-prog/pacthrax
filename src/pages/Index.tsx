@@ -51,6 +51,9 @@ export default function Index() {
           },
         ]}
       />
+      <nav aria-label="Assistance" className="flex justify-end px-6 py-2">
+        <Button variant="ghost" onClick={() => navigate('/contact')} className="normal-case tracking-normal">Contact</Button>
+      </nav>
       {/* Hero */}
       <div className="bg-primary px-6 pt-12 pb-16 rounded-b-[2.5rem] text-center">
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary-foreground/20 mb-6">

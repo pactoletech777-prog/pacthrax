@@ -31,6 +31,7 @@ import Referral from "./pages/Referral";
 import Payment from "./pages/Payment";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import Legal from "./pages/Legal";
+import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 
 import { PaymentGuard } from "./components/PaymentGuard";
@@ -98,6 +99,7 @@ const AppRoutes = () => {
     <Route path="/cart" element={<Cart />} />
     <Route path="/parrainage" element={<ProtectedRoute><PaymentGuard><PlanGate feature="referral"><Referral /></PlanGate></PaymentGuard></ProtectedRoute>} />
     <Route path="/mentions-legales" element={<Legal />} />
+    <Route path="/contact" element={<Contact />} />
     <Route path="/cgu" element={<Legal />} />
     <Route path="/confidentialite" element={<Legal />} />
     <Route path="/cgv" element={<Legal />} />
