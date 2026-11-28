@@ -6,7 +6,6 @@ export interface Review {
   product_id: string;
   shop_id: string;
   author_name: string;
-  author_phone_hash: string | null;
   rating: number;
   comment: string | null;
   created_at: string;
@@ -32,7 +31,7 @@ export function useProductReviews(productId: string | undefined) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('reviews')
-        .select('*')
+        .select('id, product_id, shop_id, author_name, rating, comment, created_at')
         .eq('product_id', productId!)
         .order('created_at', { ascending: false });
       if (error) throw error;

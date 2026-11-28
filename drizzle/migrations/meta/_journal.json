@@ -36,6 +36,13 @@
       "when": 1792283837661,
       "tag": "0004_seed_saspay_provider",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795829365874,
+      "tag": "0005_restrict_reviews_select_and_hide_phone_hash",
+      "breakpoints": true
     }
   ]
 }
