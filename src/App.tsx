@@ -39,6 +39,7 @@ import { PlanGate } from "./components/plan/PlanGate";
 import SellerAds from "./pages/SellerAds";
 import { useEffect } from "react";
 import { trackReferralClick } from "./hooks/useReferral";
+import { PrivateRouteSeo } from "./components/PrivateRouteSeo";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -73,6 +74,7 @@ const AppRoutes = () => {
   }, []);
   return (
   <>
+    <PrivateRouteSeo />
     <SyncStatusIndicator />
     <InstallAppBanner />
     <Routes>

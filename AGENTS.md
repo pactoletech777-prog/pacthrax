@@ -3,3 +3,4 @@
 - Prepare SasPay WhatsApp alerts in a dedicated authenticated edge function with a server-only recipient; keep sending disabled until a Business connection and approved template exist, because preparation must not imply delivery or payment validation.
 - Keep the WhatsApp submission draft and positional parameter mapping in the alert function’s template module; no send path exists until approval is verified, to prevent draft preparation from enabling delivery.
 - Public contact requests use a schema-validated, encoded WhatsApp handoff with no database storage or automatic delivery; keep the public support contact separate from private payment alerts to preserve their security boundaries.
+- Keep private-route SEO outside access guards and private URLs out of the static sitemap; this avoids indexing account screens while sessions load, without blocking public pages.

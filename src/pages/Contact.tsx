@@ -6,7 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Seo } from '@/components/Seo';
+import { Seo, SITE_URL } from '@/components/Seo';
+import { LOCAL_SEO } from '@/lib/seo';
 import { SiteFooter } from '@/components/SiteFooter';
 import { buildContactWhatsAppUrl, contactSchema, CONTACT_SUBJECTS, SUPPORT_WHATSAPP } from '@/lib/contact';
 
@@ -36,7 +37,12 @@ export default function Contact() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <Seo title="Contact — PACTHRAX STORE" description="Contactez PACTHRAX STORE sur WhatsApp pour créer votre boutique, choisir une formule ou obtenir de l’aide, sans inscription." path="/contact" />
+      <Seo title={LOCAL_SEO.contactTitle} description={LOCAL_SEO.contactDescription} path="/contact" jsonLd={{
+        '@context': 'https://schema.org', '@type': 'ContactPage',
+        '@id': `${SITE_URL}/contact#webpage`, url: `${SITE_URL}/contact`,
+        name: LOCAL_SEO.contactTitle, description: LOCAL_SEO.contactDescription,
+        inLanguage: 'fr', about: { '@id': `${SITE_URL}/#organization` },
+      }} />
       <header className="border-b px-6 py-4">
         <nav aria-label="Navigation contact" className="mx-auto max-w-4xl flex items-center justify-between gap-3">
           <Button asChild variant="ghost" className="normal-case tracking-normal"><Link to="/"><ArrowLeft />Accueil</Link></Button>
@@ -51,7 +57,7 @@ export default function Contact() {
           <section aria-labelledby="support-title" className="space-y-5">
             <MessageCircle className="w-9 h-9 text-primary" aria-hidden="true" />
             <h2 id="support-title" className="text-xl font-semibold">À votre écoute</h2>
-            <p className="text-muted-foreground">Création de boutique, formules, paiement SasPay ou aide au quotidien.</p>
+            <p className="text-muted-foreground">Assistance aux vendeurs du Bénin et d’Afrique de l’Ouest : création de boutique, formules et paiement SasPay.</p>
             <Button asChild variant="outline" className="normal-case tracking-normal h-auto py-3 whitespace-normal">
               <a href={`https://wa.me/${SUPPORT_WHATSAPP}`} target="_blank" rel="noopener noreferrer"><MessageCircle />+229 01 40 32 73 73</a>
             </Button>

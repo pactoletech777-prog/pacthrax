@@ -8,6 +8,7 @@ import AdSlot from '@/components/AdSlot';
 import { CartButton } from '@/components/cart/CartButton';
 import { Seo, SITE_URL } from '@/components/Seo';
 import { SiteFooter } from '@/components/SiteFooter';
+import { LOCAL_SEO } from '@/lib/seo';
 
 
 
@@ -29,8 +30,8 @@ export default function Index() {
     <div className="min-h-screen bg-background flex flex-col">
 
       <Seo
-        title="PACTHRAX STORE — Créez votre boutique et vendez via WhatsApp"
-        description="PACTHRAX STORE permet aux vendeurs d'Afrique de l'Ouest de créer une boutique en ligne en 2 minutes, de partager un lien unique et de recevoir leurs commandes directement sur WhatsApp."
+        title={LOCAL_SEO.title}
+        description={LOCAL_SEO.description}
         path="/"
         jsonLd={[
           {
@@ -39,15 +40,18 @@ export default function Index() {
             name: 'PACTHRAX STORE',
             url: SITE_URL,
             description:
-              "Créez votre boutique en ligne en 2 minutes et vendez via WhatsApp avec un lien PACTHRAX STORE unique.",
+              LOCAL_SEO.description,
+            inLanguage: 'fr',
           },
           {
             '@context': 'https://schema.org',
             '@type': 'Organization',
             name: 'PACTHRAX STORE',
+            '@id': `${SITE_URL}/#organization`,
             url: SITE_URL,
+            areaServed: [{ '@type': 'Country', name: 'Bénin' }, { '@type': 'Place', name: 'Afrique de l’Ouest' }],
             description:
-              "Plateforme mobile-first de boutiques en ligne et de commandes WhatsApp pour les vendeurs d'Afrique de l'Ouest.",
+              LOCAL_SEO.description,
           },
         ]}
       />
@@ -61,7 +65,7 @@ export default function Index() {
         </div>
         <h1 className="text-3xl font-bold text-primary-foreground mb-3">PACTHRAX STORE — Vendez sur WhatsApp</h1>
         <p className="text-primary-foreground/80 text-lg max-w-xs mx-auto leading-relaxed">
-          Crée ta boutique en ligne et vends via WhatsApp en 2 minutes
+          Crée ta boutique en ligne au Bénin et en Afrique de l’Ouest, puis vends via WhatsApp
         </p>
       </div>
 
