@@ -293,7 +293,7 @@ export function useOfflineSync() {
     window.addEventListener('online', onOnline);
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('focus', onFocus);
-    window.addEventListener('paylink:sync-now', onManualSync);
+    window.addEventListener('pacthrax:sync-now', onManualSync);
 
 
     return () => {
@@ -303,7 +303,7 @@ export function useOfflineSync() {
       window.removeEventListener('online', onOnline);
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('focus', onFocus);
-      window.removeEventListener('paylink:sync-now', onManualSync);
+      window.removeEventListener('pacthrax:sync-now', onManualSync);
 
     };
   }, [user?.id, queryClient]);

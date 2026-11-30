@@ -18,7 +18,7 @@ import {
 import { toast } from 'sonner';
 import { useProfile } from '@/hooks/useProfile';
 import { MultiShareCard } from '@/components/share/MultiShareCard';
-import { PayLinkQrDialog } from '@/components/share/PayLinkQrDialog';
+import { PacThraxQrDialog } from '@/components/share/PacThraxQrDialog';
 
 export default function PaymentSuccess() {
   const navigate = useNavigate();
@@ -160,7 +160,7 @@ export default function PaymentSuccess() {
                 >
                   <Share2 className="w-4 h-4" /> Partager
                 </Button>
-                <PayLinkQrDialog
+                <PacThraxQrDialog
                   publicUrl={publicUrl}
                   businessName={profile?.business_name}
                   className="h-12 rounded-xl gap-2 px-2 w-full"

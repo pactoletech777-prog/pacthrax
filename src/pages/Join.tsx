@@ -1,3 +1,4 @@
+import { brandedStorage } from '@/lib/branded-storage';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { supabase } from '@/integrations/supabase/client';
@@ -45,7 +46,7 @@ export default function Join() {
 
     setLoading(true);
     setStatusMsg(null);
-    const refCode = (() => { try { return localStorage.getItem('paylink_ref') || undefined; } catch { return undefined; } })();
+    const refCode = (() => { try { return brandedStorage.getItem('pacthrax_ref') || undefined; } catch { return undefined; } })();
     const { result, attempts } = await retryAuthCall(
       () =>
         supabase.auth.signUp({
@@ -86,7 +87,7 @@ export default function Join() {
         toast.error(msg);
       }
     } else {
-      try { localStorage.removeItem('paylink_ref'); } catch { /* ignore */ }
+      try { brandedStorage.removeItem('pacthrax_ref'); } catch { /* ignore */ }
       toast.success('Compte créé ! 🎉 Bienvenue sur PACTHRAX STORE');
       navigate('/setup');
     }

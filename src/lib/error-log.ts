@@ -1,3 +1,4 @@
+import { brandedStorage } from '@/lib/branded-storage';
 import { supabase } from '@/integrations/supabase/client';
 import { isBackendAvailable, looksLikeBackendDown } from '@/lib/backend-status';
 
@@ -23,7 +24,7 @@ export interface LoggedError {
   at: number;
 }
 
-const LOCAL_KEY = 'paylink_error_log_v1';
+const LOCAL_KEY = 'pacthrax_error_log_v1';
 const LOCAL_MAX = 50;
 const THROTTLE_MS = 10_000;
 
@@ -49,7 +50,7 @@ function toMessage(err: unknown): string {
 
 function readLocal(): LoggedError[] {
   try {
-    const raw = localStorage.getItem(LOCAL_KEY);
+    const raw = brandedStorage.getItem(LOCAL_KEY);
     return raw ? (JSON.parse(raw) as LoggedError[]) : [];
   } catch {
     return [];
@@ -58,7 +59,7 @@ function readLocal(): LoggedError[] {
 
 function writeLocal(entries: LoggedError[]) {
   try {
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(entries.slice(0, LOCAL_MAX)));
+    brandedStorage.setItem(LOCAL_KEY, JSON.stringify(entries.slice(0, LOCAL_MAX)));
   } catch {
     /* quota plein : on ignore */
   }
@@ -71,7 +72,7 @@ export function getLocalErrors(): LoggedError[] {
 
 export function clearLocalErrors() {
   try {
-    localStorage.removeItem(LOCAL_KEY);
+    brandedStorage.removeItem(LOCAL_KEY);
   } catch {
     /* ignore */
   }
@@ -107,7 +108,7 @@ export function logError(
   };
 
   // eslint-disable-next-line no-console
-  console.error(`[paylink:${area}] ${message}`, options.details ?? '');
+  console.error(`[pacthrax:${area}] ${message}`, options.details ?? '');
 
   writeLocal([entry, ...readLocal()]);
   listeners.forEach((l) => {

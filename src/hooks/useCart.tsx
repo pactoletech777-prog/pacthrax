@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { brandedStorage } from '@/lib/branded-storage';
 
 export interface CartItem {
   productId: string;
@@ -50,7 +51,7 @@ export const useCart = create<CartState>()(
       clearSeller: (sellerId) =>
         set((s) => ({ items: s.items.filter((i) => i.sellerId !== sellerId) })),
     }),
-    { name: 'paylink-cart-v1' },
+    { name: 'pacthrax-cart-v1', storage: createJSONStorage(() => brandedStorage) },
   ),
 );
 

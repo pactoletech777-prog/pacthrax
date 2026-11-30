@@ -1,3 +1,4 @@
+import { brandedStorage } from '@/lib/branded-storage';
 import { useState } from 'react';
 import { Star } from 'lucide-react';
 import { Input } from '@/components/ui/input';
@@ -12,7 +13,7 @@ interface Props {
   onPosted?: () => void;
 }
 
-const REVIEW_LOCK_KEY = (id: string) => `paylink-review-${id}`;
+const REVIEW_LOCK_KEY = (id: string) => `pacthrax-review-${id}`;
 
 export function ReviewForm({ productId, shopId, onPosted }: Props) {
   const [rating, setRating] = useState(0);
@@ -31,7 +32,7 @@ export function ReviewForm({ productId, shopId, onPosted }: Props) {
       toast.error('Votre prénom est requis');
       return;
     }
-    if (localStorage.getItem(REVIEW_LOCK_KEY(productId))) {
+    if (brandedStorage.getItem(REVIEW_LOCK_KEY(productId))) {
       toast.info('Vous avez déjà laissé un avis sur ce produit.');
       onPosted?.();
       return;
@@ -45,7 +46,7 @@ export function ReviewForm({ productId, shopId, onPosted }: Props) {
         rating,
         comment: comment.trim() || undefined,
       });
-      localStorage.setItem(REVIEW_LOCK_KEY(productId), '1');
+      brandedStorage.setItem(REVIEW_LOCK_KEY(productId), '1');
       toast.success('Merci pour votre avis ✨');
       setRating(0); setName(''); setPhone(''); setComment('');
       onPosted?.();

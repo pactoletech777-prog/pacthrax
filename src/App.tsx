@@ -1,3 +1,4 @@
+import { brandedStorage } from '@/lib/branded-storage';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, Navigate } from "react-router";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -67,7 +68,7 @@ const AppRoutes = () => {
       const params = new URLSearchParams(window.location.search);
       const ref = params.get('ref');
       if (ref) {
-        localStorage.setItem('paylink_ref', ref);
+        brandedStorage.setItem('pacthrax_ref', ref);
         trackReferralClick(ref);
       }
     } catch { /* ignore */ }

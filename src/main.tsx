@@ -1,3 +1,4 @@
+import "./lib/branded-storage";
 import { createRoot } from "react-dom/client";
 import { HelmetProvider } from "react-helmet-async";
 import App from "./App.tsx";
@@ -7,7 +8,10 @@ import { installGlobalErrorHandlers } from "./lib/error-log";
 
 installGlobalErrorHandlers();
 
-createRoot(document.getElementById("root")!).render(
+const root = document.getElementById("root");
+if (!root) throw new Error("Point de montage introuvable");
+
+createRoot(root).render(
   <HelmetProvider>
     <ErrorBoundary>
       <App />

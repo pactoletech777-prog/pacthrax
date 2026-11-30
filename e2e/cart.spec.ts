@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { stubBackend } from './utils';
 
-const CART_KEY = 'paylink-cart-v1';
+const CART_KEY = 'pacthrax-cart-v1';
 
 const SELLERS = [
   {

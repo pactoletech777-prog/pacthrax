@@ -1,3 +1,4 @@
+import { brandedStorage } from '@/lib/branded-storage';
 /**
  * Compte 100% local : créé quand le backend d'auth est KO.
  * Permet à l'utilisateur d'accéder à son profil et son catalogue
@@ -36,9 +37,9 @@ export type LocalProduct = {
   created_at: string;
 };
 
-const ACCOUNT_KEY = 'paylink.local.account.v1';
-const PROFILE_KEY = 'paylink.local.profile.v1';
-const PRODUCTS_KEY = 'paylink.local.products.v1';
+const ACCOUNT_KEY = 'pacthrax.local.account.v1';
+const PROFILE_KEY = 'pacthrax.local.profile.v1';
+const PRODUCTS_KEY = 'pacthrax.local.products.v1';
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -56,7 +57,7 @@ export function subscribeLocalAccount(fn: Listener): () => void {
 
 function readJSON<T>(key: string): T | null {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = brandedStorage.getItem(key);
     return raw ? (JSON.parse(raw) as T) : null;
   } catch {
     return null;
@@ -65,7 +66,7 @@ function readJSON<T>(key: string): T | null {
 
 function writeJSON(key: string, value: unknown) {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    brandedStorage.setItem(key, JSON.stringify(value));
   } catch {
     /* quota plein */
   }
@@ -107,9 +108,9 @@ export function createLocalAccount(email: string): LocalAccount {
 
 export function clearLocalAccount() {
   try {
-    localStorage.removeItem(ACCOUNT_KEY);
-    localStorage.removeItem(PROFILE_KEY);
-    localStorage.removeItem(PRODUCTS_KEY);
+    brandedStorage.removeItem(ACCOUNT_KEY);
+    brandedStorage.removeItem(PROFILE_KEY);
+    brandedStorage.removeItem(PRODUCTS_KEY);
   } catch {
     /* ignore */
   }

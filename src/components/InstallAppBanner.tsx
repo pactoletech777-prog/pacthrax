@@ -1,3 +1,4 @@
+import { brandedStorage } from '@/lib/branded-storage';
 import { useEffect, useState } from 'react';
 import { Download, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -7,14 +8,14 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-const DISMISS_KEY = 'paylink_install_dismissed';
+const DISMISS_KEY = 'pacthrax_install_dismissed';
 
 export function InstallAppBanner() {
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [iosHint, setIosHint] = useState(false);
   const [hidden, setHidden] = useState(() => {
     try {
-      return localStorage.getItem(DISMISS_KEY) === '1';
+      return brandedStorage.getItem(DISMISS_KEY) === '1';
     } catch {
       return false;
     }
@@ -50,7 +51,7 @@ export function InstallAppBanner() {
   const dismiss = () => {
     setHidden(true);
     try {
-      localStorage.setItem(DISMISS_KEY, '1');
+      brandedStorage.setItem(DISMISS_KEY, '1');
     } catch {
       /* ignore */
     }

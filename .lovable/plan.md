@@ -42,7 +42,7 @@ Objectif: chaque vendeur dispose d'un lien et d'un QR code uniques. Quand un ami
 - `useMyReferralStats()`, `useClaimReward()`, `useReferralLeaderboard()`
 
 **Capture du code à l'inscription**
-- `src/App.tsx`: au mount, si `?ref=CODE` dans l'URL → `localStorage.setItem('paylink_ref', code)` + appel RPC `track_referral_click(code)`
+- `src/App.tsx`: au mount, si `?ref=CODE` dans l'URL → `localStorage.setItem('pacthrax_ref', code)` + appel RPC `track_referral_click(code)`
 - `src/pages/Join.tsx` (signup): à la création du compte, passer `options.data.ref` = code stocké
 - Trigger DB lie automatiquement parrain ↔ filleul
 

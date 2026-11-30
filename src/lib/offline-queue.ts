@@ -1,3 +1,4 @@
+import { brandedStorage } from '@/lib/branded-storage';
 /**
  * File d'attente locale pour les actions à synchroniser quand le backend revient.
  * Stockée en localStorage afin de survivre aux rechargements.
@@ -40,13 +41,13 @@ export type QueueItem =
   | { id: string; type: 'profile'; payload: ProfilePayload; createdAt: number; attempts: number }
   | { id: string; type: 'product'; payload: ProductPayload; createdAt: number; attempts: number };
 
-const STORAGE_KEY = 'paylink.offline.queue.v1';
+const STORAGE_KEY = 'pacthrax.offline.queue.v1';
 type Listener = (items: QueueItem[]) => void;
 const listeners = new Set<Listener>();
 
 function read(): QueueItem[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = brandedStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
@@ -57,7 +58,7 @@ function read(): QueueItem[] {
 
 function write(items: QueueItem[]) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    brandedStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   } catch {
     /* quota plein, on ignore */
   }
@@ -130,7 +131,7 @@ export function resetAllAttempts() {
 
 /** Demande à la boucle de synchronisation de retenter immédiatement. */
 export function requestSyncNow() {
-  window.dispatchEvent(new CustomEvent('paylink:sync-now'));
+  window.dispatchEvent(new CustomEvent('pacthrax:sync-now'));
 }
 
 export function clearQueue() {
