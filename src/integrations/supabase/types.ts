@@ -29,6 +29,7 @@ export type Database = {
           used_at: string | null
           used_by: string | null
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -65,6 +66,7 @@ export type Database = {
           user_id: string
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           user_id: string
@@ -95,6 +97,7 @@ export type Database = {
           title: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           click_count?: number
           created_at?: string
@@ -135,17 +138,18 @@ export type Database = {
         Row: {
           key: string
           updated_at: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -162,6 +166,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           click_count?: number
           created_at?: string
@@ -200,6 +205,7 @@ export type Database = {
           updated_at: string
           zone_name: string
         }
+        ComputedFields: never
         Insert: {
           base_fee?: number
           created_at?: string
@@ -239,6 +245,7 @@ export type Database = {
           vehicle_type: string
           zone: string
         }
+        ComputedFields: never
         Insert: {
           access_token?: string
           created_at?: string
@@ -282,6 +289,7 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           app_version?: string | null
           area: string
@@ -323,6 +331,7 @@ export type Database = {
           seller_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_name?: string | null
@@ -388,18 +397,19 @@ export type Database = {
           id: string
           is_enabled: boolean
           label: string
-          methods: Json
+          methods: NonNullable<Json>
           mode: string
           payment_url: string | null
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           countries?: string[]
           id: string
           is_enabled?: boolean
           label: string
-          methods?: Json
+          methods?: NonNullable<Json>
           mode?: string
           payment_url?: string | null
           sort_order?: number
@@ -410,7 +420,7 @@ export type Database = {
           id?: string
           is_enabled?: boolean
           label?: string
-          methods?: Json
+          methods?: NonNullable<Json>
           mode?: string
           payment_url?: string | null
           sort_order?: number
@@ -437,6 +447,7 @@ export type Database = {
           user_id: string
           validated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           amount: number
@@ -496,6 +507,7 @@ export type Database = {
           stock: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -585,6 +597,7 @@ export type Database = {
           visibility_boost_until: string | null
           whatsapp_number: string
         }
+        ComputedFields: never
         Insert: {
           business_name?: string
           category?: string | null
@@ -687,6 +700,7 @@ export type Database = {
           ip: unknown
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           ip: unknown
@@ -706,6 +720,7 @@ export type Database = {
           referred_id: string
           referrer_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           phone: string
@@ -729,6 +744,7 @@ export type Database = {
           points_spent: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -760,6 +776,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           clicks?: number
           code: string
@@ -797,6 +814,7 @@ export type Database = {
           rating: number
           shop_id: string
         }
+        ComputedFields: never
         Insert: {
           author_name: string
           author_phone_hash?: string | null
@@ -847,6 +865,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -889,6 +908,7 @@ export type Database = {
           visibility_boost_until: string | null
           whatsapp_number: string | null
         }
+        ComputedFields: never
         Insert: {
           business_name?: string | null
           category?: string | null
@@ -906,7 +926,7 @@ export type Database = {
           slug?: string | null
           subscription_active?: never
           telegram_url?: string | null
-          tiktok_is_live?: boolean | null
+          tiktok_is_live?: never
           tiktok_live_started_at?: string | null
           tiktok_live_url?: string | null
           tiktok_url?: string | null
@@ -933,7 +953,7 @@ export type Database = {
           slug?: string | null
           subscription_active?: never
           telegram_url?: string | null
-          tiktok_is_live?: boolean | null
+          tiktok_is_live?: never
           tiktok_live_started_at?: string | null
           tiktok_live_url?: string | null
           tiktok_url?: string | null
@@ -951,6 +971,7 @@ export type Database = {
           referrals_count: number | null
           slug: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
@@ -1006,7 +1027,10 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      generate_referral_code: { Args: never; Returns: string }
+      generate_referral_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_driver_id_by_token: { Args: { _token: string }; Returns: string }
       has_role: {
         Args: {
@@ -1018,6 +1042,10 @@ export type Database = {
       plan_duration_days: { Args: { _plan: string }; Returns: number }
       redeem_activation_code: { Args: { _code: string }; Returns: Json }
       revoke_activation_code: { Args: { _id: string }; Returns: undefined }
+      seller_has_pro_entitlement: {
+        Args: { _seller: string }
+        Returns: boolean
+      }
       set_payment_transaction_status: {
         Args: {
           _id: string

@@ -10,6 +10,7 @@ import { ArrowLeft, Package, Clock, CheckCircle2, Truck, Download, UserPlus } fr
 import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { csvRows } from '@/lib/csv';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle
 } from '@/components/ui/dialog';
@@ -59,17 +60,15 @@ export default function Orders() {
 
   const exportCSV = () => {
     if (!orders?.length) return;
-    const header = 'Date,Produit,Prix (FCFA),Client,Téléphone,Statut\n';
     const rows = orders.map((o: any) => {
       const date = new Date(o.created_at).toLocaleDateString('fr-FR');
-      const name = (o.products?.name ?? 'Produit').replace(/,/g, ' ');
+      const name = o.products?.name ?? 'Produit';
       const price = o.products?.price ?? 0;
       const status = STATUS_CONFIG[o.status]?.label ?? o.status;
-      const customer = (o.customer_name || '').replace(/,/g, ' ');
-      const phone = (o.customer_phone || '').replace(/,/g, ' ');
-      return `${date},${name},${price},${customer},${phone},${status}`;
-    }).join('\n');
-    const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+      return [date, name, price, o.customer_name || '', o.customer_phone || '', status];
+    });
+    const csv = csvRows([['Date', 'Produit', 'Prix (FCFA)', 'Client', 'Téléphone', 'Statut'], ...rows]);
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
