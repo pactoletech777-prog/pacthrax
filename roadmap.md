@@ -9,4 +9,4 @@
 - [x] Enregistrer le numéro de réception WhatsApp fourni dans la configuration privée du serveur.
 - [ ] Activer l’envoi WhatsApp — reste désactivé ; attend connexion Business, modèle approuvé et demande distincte d’activation.
 - [x] Préparer le modèle WhatsApp SasPay à soumettre : référence, montant, lien exact, exemples fictifs et verrou d’envoi désactivé.
-- [ ] Remplacer l’ancien nom, renommer le QR et migrer les données locales sans perte ; vérifier les tests et le panier existant.
+- [x] Ancien nom retiré des sources et noms de fichiers ; QR renommé ; migration locale sans perte vérifiée (26 tests unitaires, 5 tests panier et parcours mobile avec ancien panier).

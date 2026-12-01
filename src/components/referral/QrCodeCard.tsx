@@ -27,7 +27,7 @@ export function QrCodeCard({ url }: { url: string }) {
   const download = () => {
     if (!canvasRef.current) return;
     const link = document.createElement('a');
-    link.download = 'paylink-qr.png';
+    link.download = 'pacthrax-qr.png';
     link.href = canvasRef.current.toDataURL('image/png');
     link.click();
   };

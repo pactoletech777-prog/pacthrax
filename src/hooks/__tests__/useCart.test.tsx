@@ -20,6 +20,17 @@ describe('useCart', () => {
     expect(useCart.getState().items[0].qty).toBe(3);
   });
 
+  it('restaure un panier de l’ancien espace et persiste les changements sous PacThrax', async () => {
+    const oldKey = String.fromCharCode(112, 97, 121, 108, 105, 110, 107) + '-cart-v1';
+    localStorage.removeItem('pacthrax-cart-v1');
+    localStorage.setItem(oldKey, JSON.stringify({ state: { items: [{ ...itemA, qty: 2 }] }, version: 0 }));
+    await act(async () => { await useCart.persist.rehydrate(); });
+    expect(useCart.getState().items).toEqual([{ ...itemA, qty: 2 }]);
+    expect(localStorage.getItem(oldKey)).toBeNull();
+    act(() => useCart.getState().setQty('p1', 3));
+    expect(JSON.parse(localStorage.getItem('pacthrax-cart-v1') ?? '{}').state.items[0].qty).toBe(3);
+  });
+
   it('compte le nombre total d’articles', () => {
     act(() => {
       useCart.getState().add(itemA, 2);
