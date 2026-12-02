@@ -57,6 +57,13 @@
       "when": 1796164868611,
       "tag": "0007_bind_live_entitlement_to_profile_owner",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796205298249,
+      "tag": "0008_enforce_delivery_entitlement_on_token_access",
+      "breakpoints": true
     }
   ]
 }

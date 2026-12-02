@@ -12,9 +12,9 @@
 - [x] Ancien nom retiré des sources et noms de fichiers ; QR renommé ; migration locale sans perte vérifiée (26 tests unitaires, 5 tests panier et parcours mobile avec ancien panier).
 
 ## Corrections de sécurité sélectionnées
-- [ ] Appliquer les limites produits, LIVE et livraison côté serveur ; limiter l’inspection des rôles.
-- [ ] Restreindre la lecture publique aux produits publiés de boutiques actives.
-- [ ] Neutraliser les formules dans les exports de commandes et tester.
+- [x] Limites produits (concurrence incluse), LIVE, livraison et anciens liens livreur contrôlés côté serveur ; rôles privés avec accès admin préservé.
+- [x] Lecture publique limitée aux produits publiés des boutiques actives ; catalogue propriétaire conservé après expiration.
+- [x] Export de commandes neutralisé : 10 tests CSV et téléchargement réel depuis une commande visiteur vérifiés.
 - [ ] Statistiques : préserver les commandes Basique ; décision sur l’accès aux données nécessaire.
 - [ ] Codes d’activation renforcés : attendre l’accord sur le nouveau format sans invalider les anciens codes.
-- [ ] Vérifier les protections et actualiser uniquement les neuf alertes sélectionnées.
+- [x] Sept alertes résolues ; deux laissées actives en attente des décisions ci-dessus. Tests réels Basique/Pro/Business/expiration réussis, 20 tests unitaires ciblés, données et rôle admin du compte dédié nettoyés ; contrôles rapides sans nouvelle alerte.

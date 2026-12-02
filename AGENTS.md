@@ -5,3 +5,8 @@
 - Public contact requests use a schema-validated, encoded WhatsApp handoff with no database storage or automatic delivery; keep the public support contact separate from private payment alerts to preserve their security boundaries.
 - Keep private-route SEO outside access guards and private URLs out of the static sitemap; this avoids indexing account screens while sessions load, without blocking public pages.
 - Keep browser persistence behind branded-storage with copy-before-delete migration and legacy read fallback; this preserves carts and offline data across namespace changes without displaying retired branding.
+- Enforce catalog quotas with serialized database triggers and subscription-only delivery through policies and token functions; client gates cannot enforce entitlements.
+- Apply active subscription checks in public catalogue and LIVE projections while retaining owner catalogue access; downgrades must not leave paid public features enabled.
+- Keep role inspection limited to the caller or an administrator inside has_role; direct role-table checks avoid recursive policies.
+- Serialize order exports with the shared CSV encoder that neutralizes formula-like cells; quoting alone does not prevent spreadsheet execution.
+- Exercise real entitlement regressions with a fresh agent test account and phased authorized fixture changes; restricted sandbox database access must never be widened for tests.
