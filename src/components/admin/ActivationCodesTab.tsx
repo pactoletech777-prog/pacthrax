@@ -141,7 +141,7 @@ export function ActivationCodesTab() {
             </Button>
           </div>
           <p className="text-[11px] text-muted-foreground">
-            Chaque code (8 chiffres) est valable 60 jours et active la formule {PLANS[plan].label} ({PLANS[plan].days} jours).
+            Chaque nouveau code sécurisé (24 caractères) est valable 60 jours et active la formule {PLANS[plan].label} ({PLANS[plan].days} jours).
           </p>
         </CardContent>
       </Card>
@@ -176,8 +176,8 @@ export function ActivationCodesTab() {
                 <CardContent className="p-3 flex items-center gap-3">
                   <QrPreview code={c} />
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <p className="font-mono text-lg font-bold tracking-widest">{formatCode(c.code)}</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-mono text-sm font-bold break-all">{formatCode(c.code)}</p>
                       <Badge
                         variant="outline"
                         className={

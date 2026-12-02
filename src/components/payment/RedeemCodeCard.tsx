@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useRedeemActivationCode } from '@/hooks/useActivationCodes';
+import { activationCodeFromQr, formatActivationCode, isActivationCode, normalizeActivationCode } from '@/lib/activation-code';
 
 type FeedbackKind = 'idle' | 'loading' | 'success' | 'invalid' | 'expired' | 'used' | 'revoked' | 'ratelimit' | 'already' | 'auth' | 'error';
 
@@ -39,7 +40,7 @@ function classifyError(msg: string): Feedback {
     return { kind: 'revoked', title: 'Ce code a été annulé', hint: 'Le code a été révoqué par l\'administrateur. Demande-en un autre.' };
   }
   if (m.includes('inconnu') || m.includes('invalide')) {
-    return { kind: 'invalid', title: 'Code invalide', hint: 'Vérifie les 8 chiffres et réessaie. Attention aux confusions 0/O et 1/l.' };
+    return { kind: 'invalid', title: 'Code invalide', hint: 'Vérifie le code reçu et réessaie.' };
   }
   if (m.includes('trop de tentatives')) {
     return { kind: 'ratelimit', title: 'Trop de tentatives', hint: 'Patiente une minute avant de réessayer.' };
@@ -105,8 +106,7 @@ export function RedeemCodeCard({ onSuccess }: { onSuccess?: () => void }) {
   }, [params]);
 
   const formatDisplay = (v: string) => {
-    const digits = v.replace(/\D/g, '').slice(0, 8);
-    return digits.length > 4 ? `${digits.slice(0, 4)}-${digits.slice(4)}` : digits;
+    return formatActivationCode(v);
   };
 
   const handleChange = (v: string) => {
@@ -118,12 +118,12 @@ export function RedeemCodeCard({ onSuccess }: { onSuccess?: () => void }) {
   };
 
   const submit = async (raw?: string) => {
-    const val = (raw ?? code).replace(/\D/g, '');
-    if (val.length !== 8) {
+    const val = normalizeActivationCode(raw ?? code);
+    if (!isActivationCode(val)) {
       setFeedback({
         kind: 'invalid',
         title: 'Code incomplet',
-        hint: 'Saisis les 8 chiffres du code au format XXXX-XXXX.',
+        hint: 'Saisis le code complet : 24 caractères, ou 8 chiffres pour un ancien code.',
       });
       return;
     }
@@ -174,11 +174,10 @@ export function RedeemCodeCard({ onSuccess }: { onSuccess?: () => void }) {
             const codes = await detector.detect(videoRef.current);
             if (codes && codes.length > 0) {
               const raw: string = codes[0].rawValue || '';
-              const match = raw.match(/code=(\d{8})/) || raw.match(/(\d{8})/);
-              if (match) {
+              const c = activationCodeFromQr(raw);
+              if (c) {
                 stopScan();
-                const c = match[1];
-                setCode(`${c.slice(0, 4)}-${c.slice(4)}`);
+                setCode(formatDisplay(c));
                 submit(c);
                 return;
               }
@@ -200,7 +199,7 @@ export function RedeemCodeCard({ onSuccess }: { onSuccess?: () => void }) {
   useEffect(() => () => stopScan(), []);
 
   const canSubmit = useMemo(
-    () => !isLoading && !isSuccess && code.replace(/\D/g, '').length === 8,
+    () => !isLoading && !isSuccess && isActivationCode(code),
     [isLoading, isSuccess, code],
   );
 
@@ -217,15 +216,17 @@ export function RedeemCodeCard({ onSuccess }: { onSuccess?: () => void }) {
           <p className="font-semibold text-foreground">J'ai reçu un code d'activation</p>
         </div>
         <p className="text-xs text-muted-foreground -mt-2">
-          Colle le code à 8 chiffres reçu après ton paiement MoMo pour débloquer immédiatement ta boutique.
+          Code d’activation reçu après paiement. Les anciens codes à 8 chiffres restent acceptés.
         </p>
 
         <Input
-          placeholder="XXXX-XXXX"
+          placeholder="Code d’activation"
           value={code}
           onChange={(e) => handleChange(e.target.value)}
-          className="h-14 text-center text-2xl font-mono tracking-[0.3em]"
-          inputMode="numeric"
+          className="h-14 text-center text-sm font-mono tracking-normal"
+          inputMode="text"
+          autoCapitalize="characters"
+          spellCheck={false}
           autoComplete="one-time-code"
           disabled={isLoading || isSuccess}
           aria-invalid={['invalid', 'expired', 'used', 'revoked', 'error', 'ratelimit'].includes(feedback.kind)}

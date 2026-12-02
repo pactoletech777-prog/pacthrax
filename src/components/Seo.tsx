@@ -1,7 +1,7 @@
 import { Helmet } from 'react-helmet-async';
 import { isPrivateSeoPath } from '@/lib/seo';
 
-const SITE_URL = 'https://pocket-store-africa.lovable.app';
+const SITE_URL = 'https://pacthrax.lovable.app';
 
 interface SeoProps {
   title: string;

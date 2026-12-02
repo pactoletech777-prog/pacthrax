@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://pocket-store-africa.lovable.app/sitemap.xml
+Sitemap: https://pacthrax.lovable.app/sitemap.xml

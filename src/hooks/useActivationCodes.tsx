@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { formatActivationCode } from '@/lib/activation-code';
 
 export interface ActivationCode {
   id: string;
@@ -16,8 +17,7 @@ export interface ActivationCode {
 }
 
 export function formatCode(c: string) {
-  const s = c.replace(/\D/g, '');
-  return s.length === 8 ? `${s.slice(0, 4)}-${s.slice(4)}` : c;
+  return formatActivationCode(c);
 }
 
 export function qrPayloadFor(code: string, origin?: string) {
@@ -74,6 +74,7 @@ export function useRedeemActivationCode() {
     mutationFn: async (code: string) => {
       const { data, error } = await (supabase as any).rpc('redeem_activation_code', { _code: code });
       if (error) throw error;
+      if (data?.ok !== true) throw new Error(data?.error ?? 'Vérification impossible');
       return data;
     },
     onSuccess: () => {

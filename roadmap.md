@@ -16,5 +16,6 @@
 - [x] Lecture publique limitée aux produits publiés des boutiques actives ; catalogue propriétaire conservé après expiration.
 - [x] Export de commandes neutralisé : 10 tests CSV et téléchargement réel depuis une commande visiteur vérifiés.
 - [ ] Statistiques : préserver les commandes Basique ; décision sur l’accès aux données nécessaire.
-- [ ] Codes d’activation renforcés : attendre l’accord sur le nouveau format sans invalider les anciens codes.
+- [x] Nouveaux codes cryptographiques de 24 caractères, anciens codes conservés, cinq tentatives par minute persistantes ; tests réels génération/activation/refus réussis et données dédiées nettoyées.
+- [ ] Publier les améliorations SEO locales, le sitemap et la page contact après sécurisation des codes.
 - [x] Sept alertes résolues ; deux laissées actives en attente des décisions ci-dessus. Tests réels Basique/Pro/Business/expiration réussis, 20 tests unitaires ciblés, données et rôle admin du compte dédié nettoyés ; contrôles rapides sans nouvelle alerte.
