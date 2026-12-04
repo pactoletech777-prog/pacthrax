@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { useAuth } from '@/hooks/useAuth';
 import { useAddProduct, useUpdateProduct, useDeleteProduct, useMyProducts } from '@/hooks/useProducts';
@@ -42,11 +42,14 @@ export default function ProductForm() {
   const [imageUrl, setImageUrl] = useState('');
   const [uploading, setUploading] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const initializedProduct = useRef<string | null>(null);
+  const photoInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (isEdit && products) {
+    if (isEdit && products && initializedProduct.current !== id) {
       const p = products.find((p) => p.id === id);
       if (p) {
+        initializedProduct.current = p.id;
         setName(p.name);
         setPrice(String(p.price));
         setStock(String(p.stock ?? 0));
@@ -58,18 +61,21 @@ export default function ProductForm() {
 
   const uploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     setUploading(true);
     try {
       const compressed = await compressImage(file);
       // Mode hors ligne : data URL locale
       if (isLocalOnly || !isBackendAvailable() || !user) {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          setImageUrl(reader.result as string);
-          setUploading(false);
-        };
-        reader.readAsDataURL(compressed);
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => typeof reader.result === 'string'
+            ? resolve(reader.result) : reject(new Error('Photo illisible'));
+          reader.onerror = () => reject(new Error('Photo illisible'));
+          reader.readAsDataURL(compressed);
+        });
+        setImageUrl(dataUrl);
         return;
       }
       const publicUrl = await uploadUserImage({
@@ -81,12 +87,14 @@ export default function ProductForm() {
       setImageUrl(publicUrl);
     } catch (err) {
       logError('upload', err, { details: { bucket: 'product-images' } });
-      toast.error('Erreur upload image');
+      toast.error('La photo n’a pas pu être envoyée. Réessaie avec une connexion active.');
+    } finally {
+      setUploading(false);
     }
-    setUploading(false);
   };
 
   const handleSubmit = () => {
+    if (uploading) return;
     if (!name.trim() || !price) {
       toast.error('Nom et prix sont obligatoires');
       return;
@@ -135,7 +143,7 @@ export default function ProductForm() {
         return;
       }
       addProduct.mutate(
-        { seller_id: user!.id, name, price: priceNum, stock: stockNum, description, image_url: imageUrl },
+        { seller_id: user.id, name, price: priceNum, stock: stockNum, description, image_url: imageUrl },
         {
           onSuccess: () => { toast.success('Produit ajouté ! 🎉'); navigate('/dashboard'); },
           onError: (err) => {
@@ -186,7 +194,7 @@ export default function ProductForm() {
         )}
 
         {/* Photo */}
-        <label className="block cursor-pointer">
+        <div className="space-y-2">
           {imageUrl ? (
             <img src={imageUrl} alt="Produit" className="w-full h-48 rounded-2xl object-cover" />
           ) : (
@@ -197,8 +205,12 @@ export default function ProductForm() {
               </p>
             </div>
           )}
-          <input type="file" accept="image/*" className="hidden" onChange={uploadImage} disabled={uploading} />
-        </label>
+          <Button type="button" variant="outline" className="w-full gap-2" disabled={uploading} onClick={() => photoInput.current?.click()}>
+            <Camera className="w-4 h-4" />
+            {uploading ? 'Envoi de la photo…' : imageUrl ? 'Remplacer la photo' : 'Ajouter une photo'}
+          </Button>
+          <input ref={photoInput} type="file" aria-label="Photo du produit" accept="image/*" className="hidden" onChange={uploadImage} disabled={uploading} />
+        </div>
 
         <div className="space-y-4">
           <div className="space-y-2">
@@ -284,7 +296,7 @@ export default function ProductForm() {
 
         <Button
           onClick={handleSubmit}
-          disabled={addProduct.isPending || updateProduct.isPending}
+          disabled={uploading || addProduct.isPending || updateProduct.isPending}
           className="w-full h-14 rounded-xl text-lg gap-2"
           size="lg"
         >

@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Corriger le remplacement des photos des produits épuisés et vérifier la sauvegarde après réassort.
 - [ ] Connecter WhatsApp Business et soumettre le modèle SasPay — connexion refusée dans cette session ; aucun envoi activé.
 - [x] Optimiser le référencement local de l’accueil/contact et les balises des espaces privés ; sitemap vérifié, 27 tests ciblés réussis, contrôle mobile et session connectée (dashboard redirigé au paiement, administration refusée par les droits existants).
 - [x] Page de contact publique : formulaire WhatsApp, liens accueil/pied de page et tests.
