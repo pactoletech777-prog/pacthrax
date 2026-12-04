@@ -25,6 +25,8 @@ export type LocalProfile = {
   category?: string;
   description?: string;
   logo_url?: string;
+  cover_url?: string;
+  welcome_message?: string;
 };
 
 export type LocalProduct = {

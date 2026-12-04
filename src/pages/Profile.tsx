@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { useProfile, useUpdateProfile } from '@/hooks/useProfile';
 import { useAuth } from '@/hooks/useAuth';
@@ -11,7 +11,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
 import { compressImage, shortSlug } from '@/lib/image-utils';
 import { toast } from 'sonner';
-import { ArrowLeft, Camera, Save, Copy, Share2, Radio } from 'lucide-react';
+import { ArrowLeft, Camera, Save, Copy, Share2, Radio, ImagePlus, Trash2 } from 'lucide-react';
+import { ShopCover } from '@/components/ShopCover';
 import { Switch } from '@/components/ui/switch';
 import { PhoneInput, splitPhone, toE164 } from '@/components/PhoneInput';
 import { BackendStatusBanner } from '@/components/BackendStatusBanner';
@@ -45,6 +46,11 @@ export default function Profile() {
   const [category, setCategory] = useState('');
   const [logoUrl, setLogoUrl] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [coverUrl, setCoverUrl] = useState('');
+  const [welcomeMessage, setWelcomeMessage] = useState('');
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const coverInput = useRef<HTMLInputElement>(null);
+  const initializedProfile = useRef<string | null>(null);
   const [tiktokUrl, setTiktokUrl] = useState('');
   const [tiktokUsername, setTiktokUsername] = useState('');
   const [tiktokLiveUrl, setTiktokLiveUrl] = useState('');
@@ -67,7 +73,9 @@ export default function Profile() {
 
   useEffect(() => {
     const source = profile ?? localProfile;
-    if (source) {
+    const sourceId = profile?.id ?? localAccount?.id;
+    if (source && sourceId && initializedProfile.current !== sourceId) {
+      initializedProfile.current = sourceId;
       setBusinessName(source.business_name);
       const { dial: d, local } = splitPhone(source.whatsapp_number);
       setDial(d);
@@ -75,6 +83,8 @@ export default function Profile() {
       setDescription(source.description ?? '');
       setCategory(source.category ?? '');
       setLogoUrl(source.logo_url ?? '');
+      setCoverUrl(source.cover_url ?? '');
+      setWelcomeMessage(source.welcome_message ?? '');
       const s = source as typeof source & {
         tiktok_url?: string | null;
         tiktok_username?: string | null;
@@ -114,7 +124,39 @@ export default function Profile() {
       });
       setShareTemplate(s.share_message_template ?? '');
     }
-  }, [profile, localProfile]);
+  }, [profile, localProfile, localAccount?.id]);
+
+  const uploadCover = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!user || !backendAvailable) {
+      toast.error('Connectez-vous avec une connexion Internet pour ajouter la couverture.');
+      return;
+    }
+    if (!file.type.startsWith('image/')) {
+      toast.error('Choisissez une image.');
+      return;
+    }
+    setUploadingCover(true);
+    try {
+      let compressed = await compressImage(file, 1200, 0.7);
+      if (compressed.size >= 200 * 1024) compressed = await compressImage(file, 960, 0.5);
+      if (compressed.size >= 200 * 1024) compressed = await compressImage(file, 800, 0.35);
+      if (compressed.size >= 200 * 1024) throw new Error('Image trop volumineuse ; choisissez une photo plus légère.');
+      const url = await uploadUserImage({
+        bucket: 'seller-logos', userId: user.id,
+        fileName: `cover-${crypto.randomUUID()}.webp`, file: compressed,
+      });
+      setCoverUrl(url);
+      toast.success('Couverture prête à sauvegarder !');
+    } catch (err) {
+      logError('upload', err, { details: { bucket: 'seller-logos', purpose: 'shop-cover' } });
+      toast.error(err instanceof Error ? err.message : 'Impossible d’ajouter la couverture.');
+    } finally {
+      setUploadingCover(false);
+    }
+  };
 
   const uploadLogo = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -157,7 +199,8 @@ export default function Profile() {
   };
 
   const handleSave = () => {
-    const slug = shortSlug(businessName);
+    if (uploading || uploadingCover) return;
+    const slug = profile?.slug || localProfile?.slug || shortSlug(businessName);
     const fullWhatsapp = toE164(dial, whatsapp);
     const payload = {
       business_name: businessName,
@@ -165,6 +208,8 @@ export default function Profile() {
       description,
       category,
       logo_url: logoUrl,
+      cover_url: coverUrl,
+      welcome_message: welcomeMessage.trim(),
       slug,
       tiktok_url: tiktokUrl.trim() || null,
       tiktok_username: tiktokUsername.trim().replace(/^@/, '') || null,
@@ -273,6 +318,22 @@ export default function Profile() {
         )}
 
         <div className="space-y-4">
+          <section className="space-y-3 border-b border-border pb-6">
+            <h2 className="text-base font-semibold">Couverture de ma boutique</h2>
+            <div className="overflow-hidden rounded-lg">
+              <ShopCover businessName={businessName} coverUrl={coverUrl} welcomeMessage={welcomeMessage} />
+            </div>
+            <input ref={coverInput} type="file" accept="image/*" aria-label="Photo de couverture" className="hidden" onChange={uploadCover} disabled={uploadingCover} />
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="outline" onClick={() => coverInput.current?.click()} disabled={uploadingCover || !user || !backendAvailable}>
+                <ImagePlus className="mr-2 h-4 w-4" />
+                {uploadingCover ? 'Envoi en cours…' : coverUrl ? 'Remplacer la couverture' : 'Ajouter une couverture'}
+              </Button>
+              {coverUrl && <Button type="button" variant="ghost" aria-label="Retirer la couverture" title="Retirer la couverture" disabled={uploadingCover} onClick={() => setCoverUrl('')}><Trash2 className="h-4 w-4" /></Button>}
+            </div>
+            <label htmlFor="welcome-message" className="block text-sm font-medium">Message de bienvenue</label>
+            <Textarea id="welcome-message" value={welcomeMessage} onChange={e => setWelcomeMessage(e.target.value)} maxLength={200} rows={3} placeholder={`Bienvenue chez ${businessName || 'nous'} !`} />
+          </section>
           <div className="space-y-2">
             <label className="text-sm font-medium">Nom du business</label>
             <Input value={businessName} onChange={(e) => setBusinessName(e.target.value)} className="h-14 rounded-xl text-lg" maxLength={50} />
@@ -465,7 +526,7 @@ export default function Profile() {
         </div>
 
 
-        <Button onClick={handleSave} disabled={updateProfile.isPending || (!backendAvailable && !isLocalOnly)} className="w-full h-14 rounded-xl text-lg gap-2" size="lg">
+        <Button onClick={handleSave} disabled={uploading || uploadingCover || updateProfile.isPending || (!backendAvailable && !isLocalOnly)} className="w-full h-14 rounded-xl text-lg gap-2" size="lg">
           <Save className="w-5 h-5" />
           {updateProfile.isPending ? 'Sauvegarde...' : (isLocalOnly ? 'Enregistrer localement' : 'Sauvegarder')}
         </Button>

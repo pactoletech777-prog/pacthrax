@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Couverture personnalisable et message de bienvenue sur toutes les boutiques ; sauvegarde réelle et affichage public vérifiés sur téléphone, tablette et ordinateur, 10 tests réussis, données de couverture du compte dédié nettoyées.
 - [x] Remplacement des photos après rupture de stock corrigé : brouillon conservé au rafraîchissement, sauvegarde bloquée pendant l’envoi ; 8 tests et parcours réel stock 0 → nouvelle photo → stock 5 → rechargement réussis, données dédiées nettoyées.
 - [ ] Connecter WhatsApp Business et soumettre le modèle SasPay — connexion refusée dans cette session ; aucun envoi activé.
 - [x] Optimiser le référencement local de l’accueil/contact et les balises des espaces privés ; sitemap vérifié, 27 tests ciblés réussis, contrôle mobile et session connectée (dashboard redirigé au paiement, administration refusée par les droits existants).

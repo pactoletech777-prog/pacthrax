@@ -12,3 +12,4 @@
 - Exercise real entitlement regressions with a fresh agent test account and phased authorized fixture changes; restricted sandbox database access must never be widened for tests.
 - Generate activation codes from server-side cryptographic bytes, preserve legacy redemption, and return failed attempts as structured results so rate counters commit instead of rolling back; clients must require explicit success before showing activation.
 - Initialize product edit drafts once per product and block saves during photo upload; catalogue refetches must not overwrite unsaved photos or restocked quantities.
+- Store shop covers and welcome messages on profiles and expose them through the existing safe public projection; reuse owner-scoped image storage and initialize profile drafts once so refetches cannot erase pending changes.

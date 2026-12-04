@@ -553,6 +553,7 @@ export type Database = {
         Row: {
           business_name: string
           category: string | null
+          cover_url: string
           created_at: string
           description: string | null
           facebook_marketplace_url: string | null
@@ -595,12 +596,14 @@ export type Database = {
           updated_at: string
           user_id: string
           visibility_boost_until: string | null
+          welcome_message: string
           whatsapp_number: string
         }
         ComputedFields: never
         Insert: {
           business_name?: string
           category?: string | null
+          cover_url?: string
           created_at?: string
           description?: string | null
           facebook_marketplace_url?: string | null
@@ -643,11 +646,13 @@ export type Database = {
           updated_at?: string
           user_id: string
           visibility_boost_until?: string | null
+          welcome_message?: string
           whatsapp_number?: string
         }
         Update: {
           business_name?: string
           category?: string | null
+          cover_url?: string
           created_at?: string
           description?: string | null
           facebook_marketplace_url?: string | null
@@ -690,6 +695,7 @@ export type Database = {
           updated_at?: string
           user_id?: string
           visibility_boost_until?: string | null
+          welcome_message?: string
           whatsapp_number?: string
         }
         Relationships: []
@@ -884,6 +890,7 @@ export type Database = {
         Row: {
           business_name: string | null
           category: string | null
+          cover_url: string | null
           created_at: string | null
           description: string | null
           facebook_marketplace_url: string | null
@@ -906,12 +913,14 @@ export type Database = {
           updated_at: string | null
           user_id: string | null
           visibility_boost_until: string | null
+          welcome_message: string | null
           whatsapp_number: string | null
         }
         ComputedFields: never
         Insert: {
           business_name?: string | null
           category?: string | null
+          cover_url?: string | null
           created_at?: string | null
           description?: string | null
           facebook_marketplace_url?: string | null
@@ -934,11 +943,13 @@ export type Database = {
           updated_at?: string | null
           user_id?: string | null
           visibility_boost_until?: string | null
+          welcome_message?: string | null
           whatsapp_number?: never
         }
         Update: {
           business_name?: string | null
           category?: string | null
+          cover_url?: string | null
           created_at?: string | null
           description?: string | null
           facebook_marketplace_url?: string | null
@@ -961,6 +972,7 @@ export type Database = {
           updated_at?: string | null
           user_id?: string | null
           visibility_boost_until?: string | null
+          welcome_message?: string | null
           whatsapp_number?: never
         }
         Relationships: []

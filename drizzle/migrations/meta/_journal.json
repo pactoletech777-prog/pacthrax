@@ -71,6 +71,13 @@
       "when": 1796210361243,
       "tag": "0009_secure_activation_codes_and_persist_attempts",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796428278984,
+      "tag": "0010_add_shop_cover_and_welcome",
+      "breakpoints": true
     }
   ]
 }

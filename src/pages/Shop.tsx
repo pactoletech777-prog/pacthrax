@@ -25,6 +25,7 @@ import { ProductSheet } from '@/components/product/ProductSheet';
 import { ProductRating } from '@/components/product/ProductRating';
 import { useProductRatingSummary } from '@/hooks/useReviews';
 import { Seo, SITE_URL } from '@/components/Seo';
+import { ShopCover } from '@/components/ShopCover';
 
 
 export default function Shop() {
@@ -169,7 +170,8 @@ export default function Shop() {
       />
       {/* Header */}
 
-      <div className="bg-primary px-6 pt-8 pb-10 rounded-b-3xl text-center">
+      <ShopCover businessName={profile.business_name} coverUrl={profile.cover_url} welcomeMessage={profile.welcome_message} />
+      <div className="bg-primary px-6 pt-4 pb-10 rounded-b-3xl text-center">
         {profile.logo_url ? (
           <img src={profile.logo_url} alt={profile.business_name} className="w-20 h-20 rounded-full object-cover mx-auto border-4 border-primary-foreground/30 mb-3 shadow-lg" loading="lazy" />
         ) : (

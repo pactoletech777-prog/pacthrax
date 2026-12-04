@@ -28,6 +28,8 @@ export type ProfilePayload = {
   category?: string;
   description?: string;
   logo_url?: string;
+  cover_url?: string;
+  welcome_message?: string;
 };
 export type ProductPayload = {
   name: string;
