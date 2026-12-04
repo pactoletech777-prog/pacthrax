@@ -49,7 +49,7 @@ describe('Modification de la photo après rupture de stock', () => {
     if (!input) throw new Error('Photo absente');
     fireEvent.change(input, { target: { files: [new File(['photo'], 'photo.png')] } });
     await waitFor(() => expect(mocks.upload).toHaveBeenCalledTimes(1));
-    fireEvent.click(screen.getByRole('button', { name: /Mettre à jour|Envoi de la photo/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mettre à jour' }));
     expect(mocks.update).not.toHaveBeenCalled();
     finish('/new.webp');
     await waitFor(() => expect(screen.getByAltText('Produit')).toHaveAttribute('src', '/new.webp'));
