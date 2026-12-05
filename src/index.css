@@ -33,6 +33,10 @@
     --border: 270 50% 25%;
     --input: 270 30% 14%;
     --ring: 270 80% 60%;
+    --hologram-teal: 168 75% 55%;
+    --hologram-rose: 345 85% 70%;
+    --hologram-background: 270 35% 4%;
+    --hologram-transparent: rgba(0, 0, 0, 0);
 
     --radius: 0.875rem;
 
@@ -145,6 +149,15 @@
 }
 
 @layer components {
+  .hologram-stage {
+    --background: var(--hologram-background);
+    --foreground: 270 20% 96%;
+    --muted-foreground: 270 15% 75%;
+    --primary: 270 80% 65%;
+    --secondary: 42 95% 60%;
+    --border: 270 35% 30%;
+  }
+
   .neon-text {
     color: hsl(var(--neon-primary));
     text-shadow: 0 0 10px hsl(var(--neon-primary) / 0.8), 0 0 20px hsl(var(--neon-primary) / 0.5);

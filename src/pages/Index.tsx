@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
-import { ShoppingBag, ArrowRight, Zap, Share2, BarChart3 } from 'lucide-react';
+import { ShoppingBag, ArrowRight, Zap, Share2, BarChart3, Orbit } from 'lucide-react';
 import { useEffect } from 'react';
 import BannerCarousel from '@/components/BannerCarousel';
 import AdSlot from '@/components/AdSlot';
@@ -56,6 +56,7 @@ export default function Index() {
         ]}
       />
       <nav aria-label="Assistance" className="flex justify-end px-6 py-2">
+        <Button variant="ghost" onClick={() => navigate('/hologramme')} className="normal-case tracking-normal"><Orbit />Hologramme</Button>
         <Button variant="ghost" onClick={() => navigate('/contact')} className="normal-case tracking-normal">Contact</Button>
       </nav>
       {/* Hero */}

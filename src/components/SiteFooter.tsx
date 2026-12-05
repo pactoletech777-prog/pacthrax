@@ -17,6 +17,11 @@ export function SiteFooter({ className = '' }: { className?: string }) {
             </li>
           ))}
           <li>
+            <Link to="/hologramme" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+              Hologramme
+            </Link>
+          </li>
+          <li>
             <Link to="/contact" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
               Aide & contact
             </Link>

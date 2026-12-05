@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Graphe holographique 3D intégré dans /hologramme, accessible depuis l’accueil et le pied de page ; rotation, zoom, recentrage et navigation testés à 390, 749 et 1280 px, deux tests unitaires réussis.
 - [x] Couverture personnalisable et message de bienvenue sur toutes les boutiques ; sauvegarde réelle et affichage public vérifiés sur téléphone, tablette et ordinateur, 10 tests réussis, données de couverture du compte dédié nettoyées.
 - [x] Remplacement des photos après rupture de stock corrigé : brouillon conservé au rafraîchissement, sauvegarde bloquée pendant l’envoi ; 8 tests et parcours réel stock 0 → nouvelle photo → stock 5 → rechargement réussis, données dédiées nettoyées.
 - [ ] Connecter WhatsApp Business et soumettre le modèle SasPay — connexion refusée dans cette session ; aucun envoi activé.

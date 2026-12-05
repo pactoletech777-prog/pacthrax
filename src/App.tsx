@@ -34,6 +34,7 @@ import PaymentSuccess from "./pages/PaymentSuccess";
 import Legal from "./pages/Legal";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
+import Hologram from "./pages/Hologram";
 
 import { PaymentGuard } from "./components/PaymentGuard";
 import { PlanGate } from "./components/plan/PlanGate";
@@ -80,6 +81,7 @@ const AppRoutes = () => {
     <InstallAppBanner />
     <Routes>
     <Route path="/" element={<Index />} />
+    <Route path="/hologramme" element={<Hologram />} />
     <Route path="/login" element={<Login />} />
     <Route path="/reset-password" element={<ResetPassword />} />
     <Route path="/join" element={<Join />} />
